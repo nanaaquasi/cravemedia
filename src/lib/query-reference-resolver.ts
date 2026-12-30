@@ -1,7 +1,7 @@
 import { searchAnime } from "./anilist";
 import { searchMovie, searchTV } from "./tmdb";
 import { ContentType, ReferenceTitle } from "./types";
-import { getRedis } from "./redis";
+import { getRedis, reportRedisFailure } from "./redis";
 
 const CACHE_TTL_SEC = 24 * 60 * 60; // 24h
 const REDIS_KEY_PREFIX = "ref-resolve:";
@@ -280,7 +280,8 @@ export async function resolveReferenceTitlesFromQuery(
         const parsed = JSON.parse(raw as string) as ReferenceTitle[];
         if (Array.isArray(parsed)) return parsed;
       }
-    } catch {
+    } catch (error) {
+      reportRedisFailure(error);
       // Fall through to live resolve.
     }
   }
@@ -305,7 +306,8 @@ export async function resolveReferenceTitlesFromQuery(
   if (redis) {
     try {
       await redis.set(cacheKey, JSON.stringify(out), { ex: CACHE_TTL_SEC });
-    } catch {
+    } catch (error) {
+      reportRedisFailure(error);
       // Ignore cache write failures.
     }
   }

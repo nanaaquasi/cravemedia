@@ -25,6 +25,7 @@ export const viewport = {
 function getMetadataBase(): string {
   const raw =
     process.env.NEXT_PUBLIC_APP_URL ||
+    (process.env.VERCEL_ENV === "production" && "https://www.craveo.app") ||
     (process.env.VERCEL_URL
       ? `https://${process.env.VERCEL_URL}`
       : "http://localhost:3000");
@@ -65,10 +66,10 @@ export const metadata: Metadata = {
     siteName: APP_NAME,
     images: [
       {
-        url: "/api/og",
+        url: "/craveo-share.jpg",
         width: 1200,
         height: 630,
-        alt: APP_DEFAULT_TITLE,
+        alt: "Craveo — What are you craving? Movies, TV shows, anime and books.",
       },
     ],
   },
@@ -82,10 +83,10 @@ export const metadata: Metadata = {
       "AI-powered media recommendations based on your mood and preferences.",
     images: [
       {
-        url: "/api/og",
+        url: "/craveo-share.jpg",
         width: 1200,
         height: 630,
-        alt: APP_DEFAULT_TITLE,
+        alt: "Craveo — What are you craving? Movies, TV shows, anime and books.",
       },
     ],
   },

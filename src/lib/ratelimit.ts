@@ -1,5 +1,5 @@
 import { Ratelimit } from "@upstash/ratelimit";
-import { Redis } from "@upstash/redis";
+import { getRedis, reportRedisFailure } from "./redis";
 
 function getClientIP(headers: Headers): string {
   const forwarded = headers.get("x-forwarded-for");
@@ -10,61 +10,58 @@ function getClientIP(headers: Headers): string {
   return realIp ?? "anonymous";
 }
 
-let recommendLimiter: Ratelimit | null = null;
-let refineLimiter: Ratelimit | null = null;
+const limits = { recommend: 10, refine: 20 };
+type Route = keyof typeof limits;
+const limiters: Partial<Record<Route, Ratelimit>> = {};
+const WINDOW_MS = 60_000;
+const MAX_BUCKETS = 10_000;
+const buckets = new Map<string, number[]>();
 
-function getRecommendLimiter(): Ratelimit | null {
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
-  if (!url || !token) return null;
-  if (!recommendLimiter) {
-    const redis = new Redis({ url, token });
-    recommendLimiter = new Ratelimit({
-      redis,
-      limiter: Ratelimit.slidingWindow(10, "1 m"),
-      analytics: true,
-    });
+// Per-process sliding window. Keep buckets ordered by last accepted request
+// so expired entries can be reclaimed without scanning every IP.
+function allowLocally(id: string, limit: number): boolean {
+  const now = Date.now();
+  const cutoff = now - WINDOW_MS;
+  for (const [key, times] of buckets) {
+    if (times[times.length - 1] > cutoff) break;
+    buckets.delete(key);
   }
-  return recommendLimiter;
+  const recent = (buckets.get(id) ?? []).filter((time) => time > cutoff);
+  if (recent.length >= limit) return false;
+  buckets.delete(id);
+  if (buckets.size >= MAX_BUCKETS) return false;
+  recent.push(now);
+  buckets.set(id, recent);
+  return true;
 }
 
-function getRefineLimiter(): Ratelimit | null {
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
-  if (!url || !token) return null;
-  if (!refineLimiter) {
-    const redis = new Redis({ url, token });
-    refineLimiter = new Ratelimit({
-      redis,
-      limiter: Ratelimit.slidingWindow(20, "1 m"),
-      analytics: true,
-    });
+async function checkLimit(route: Route, headers: Headers) {
+  const id = `${route}:${getClientIP(headers)}`;
+  const redis = getRedis("limit");
+  if (redis) {
+    try {
+      const limiter = limiters[route] ??= new Ratelimit({
+        redis,
+        limiter: Ratelimit.slidingWindow(limits[route], "1 m"),
+        analytics: true,
+        // Use the Redis request deadline instead of the SDK's allow-on-timeout.
+        timeout: 0,
+      });
+      const result = await limiter.limit(id);
+      return result.success ? { success: true } : { success: false, status: 429 };
+    } catch (error) {
+      reportRedisFailure(error, "limit");
+    }
   }
-  return refineLimiter;
+  return allowLocally(id, limits[route])
+    ? { success: true }
+    : { success: false, status: 429 };
 }
 
-export async function checkRecommendRateLimit(
-  headers: Headers,
-): Promise<{ success: true } | { success: false; status: number }> {
-  const limiter = getRecommendLimiter();
-  if (!limiter) return { success: true };
-  const identifier = `recommend:${getClientIP(headers)}`;
-  const result = await limiter.limit(identifier);
-  if (!result.success) {
-    return { success: false, status: 429 };
-  }
-  return { success: true };
+export function checkRecommendRateLimit(headers: Headers) {
+  return checkLimit("recommend", headers);
 }
 
-export async function checkRefineRateLimit(
-  headers: Headers,
-): Promise<{ success: true } | { success: false; status: number }> {
-  const limiter = getRefineLimiter();
-  if (!limiter) return { success: true };
-  const identifier = `refine:${getClientIP(headers)}`;
-  const result = await limiter.limit(identifier);
-  if (!result.success) {
-    return { success: false, status: 429 };
-  }
-  return { success: true };
+export function checkRefineRateLimit(headers: Headers) {
+  return checkLimit("refine", headers);
 }

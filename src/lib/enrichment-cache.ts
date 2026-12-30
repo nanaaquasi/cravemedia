@@ -1,4 +1,4 @@
-import { getRedis } from "./redis";
+import { getRedis, reportRedisFailure } from "./redis";
 import { enrichMovieOrTV } from "./tmdb";
 import { enrichAnime } from "./anilist";
 import { enrichBook } from "./books";
@@ -26,7 +26,8 @@ async function getCachedEnrichment(key: string): Promise<EnrichmentResult | null
     if (raw) {
       return JSON.parse(raw as string) as EnrichmentResult;
     }
-  } catch {
+  } catch (error) {
+    reportRedisFailure(error);
     // Fall through
   }
   return null;
@@ -37,7 +38,8 @@ async function setCachedEnrichment(key: string, data: EnrichmentResult): Promise
   if (!redis) return;
   try {
     await redis.set(key, JSON.stringify(data), { ex: ENRICH_TTL_SEC });
-  } catch {
+  } catch (error) {
+    reportRedisFailure(error);
     // Ignore cache write errors
   }
 }

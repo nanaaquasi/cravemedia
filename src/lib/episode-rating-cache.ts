@@ -1,4 +1,4 @@
-import { getRedis } from "./redis";
+import { getRedis, reportRedisFailure } from "./redis";
 
 const EPISODE_TTL_SEC = 7 * 24 * 60 * 60; // 7 days
 const REDIS_KEY_PREFIX = "ep:imdb:";
@@ -19,7 +19,8 @@ export async function getCachedEpisodeRating(
     if (raw == null) return null;
     const n = Number(raw);
     return Number.isNaN(n) ? null : n;
-  } catch {
+  } catch (error) {
+    reportRedisFailure(error);
     return null;
   }
 }
@@ -36,7 +37,8 @@ export async function setCachedEpisodeRating(
     await redis.set(cacheKey(seriesImdbId, season, episode), String(rating), {
       ex: EPISODE_TTL_SEC,
     });
-  } catch {
+  } catch (error) {
+    reportRedisFailure(error);
     // Ignore cache write errors
   }
 }

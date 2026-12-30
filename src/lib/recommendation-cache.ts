@@ -1,5 +1,5 @@
 import { ContentType, JourneyResponse, RecommendationResponse } from "./types";
-import { getRedis } from "./redis";
+import { getRedis, reportRedisFailure } from "./redis";
 
 const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
 const CACHE_TTL_SEC = 3600; // 1 hour for Redis
@@ -129,7 +129,8 @@ export async function getCachedRecommendationAsync(
         const parsed = JSON.parse(raw as string) as RecommendationResponse;
         return parsed;
       }
-    } catch {
+    } catch (error) {
+      reportRedisFailure(error);
       // Fall through to in-memory
     }
   }
@@ -150,7 +151,8 @@ export async function setCachedRecommendationAsync(
     try {
       const redisKey = REDIS_KEY_PREFIX + getCacheKey(query, type, "list");
       await redis.set(redisKey, JSON.stringify(data), { ex: CACHE_TTL_SEC });
-    } catch {
+    } catch (error) {
+      reportRedisFailure(error);
       // In-memory already set
     }
   }
@@ -172,7 +174,8 @@ export async function getCachedJourneyAsync(
         const parsed = JSON.parse(raw as string) as JourneyResponse;
         return parsed;
       }
-    } catch {
+    } catch (error) {
+      reportRedisFailure(error);
       // Fall through to in-memory
     }
   }
@@ -193,7 +196,8 @@ export async function setCachedJourneyAsync(
     try {
       const redisKey = REDIS_KEY_PREFIX + getCacheKey(query, type, "journey");
       await redis.set(redisKey, JSON.stringify(data), { ex: CACHE_TTL_SEC });
-    } catch {
+    } catch (error) {
+      reportRedisFailure(error);
       // In-memory already set
     }
   }

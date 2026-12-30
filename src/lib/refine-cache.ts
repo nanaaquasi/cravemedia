@@ -1,5 +1,5 @@
 import { ContentType, RefineAnswer, RefineResponse } from "./types";
-import { getRedis } from "./redis";
+import { getRedis, reportRedisFailure } from "./redis";
 
 const REFINE_TTL_SEC = 30 * 60; // 30 minutes
 const REDIS_KEY_PREFIX = "refine:";
@@ -43,7 +43,8 @@ export async function getCachedRefine(
     if (raw) {
       return JSON.parse(raw as string) as RefineResponse;
     }
-  } catch {
+  } catch (error) {
+    reportRedisFailure(error);
     // Fall through
   }
   return null;
@@ -61,7 +62,8 @@ export async function setCachedRefine(
   try {
     const key = getCacheKey(query, type, previousAnswers);
     await redis.set(key, JSON.stringify(data), { ex: REFINE_TTL_SEC });
-  } catch {
+  } catch (error) {
+    reportRedisFailure(error);
     // Ignore cache write errors
   }
 }

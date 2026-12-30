@@ -33,13 +33,13 @@ export async function generateMetadata({
 
   const ogParams = new URLSearchParams();
   ogParams.set("title", collection.name);
-    ogParams.set("type", CRAVELIST_LABEL);
+  ogParams.set("type", CRAVELIST_LABEL);
   if (posters.length > 0) {
     ogParams.set("posters", posters.join(","));
   }
 
   const ogImage = {
-    url: `/api/og?${ogParams.toString()}`,
+    url: `/api/og?v=2&${ogParams.toString()}`,
     width: 1200,
     height: 630,
     alt: collection.name,

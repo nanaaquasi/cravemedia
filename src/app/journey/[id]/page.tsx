@@ -35,7 +35,7 @@ export async function generateMetadata({
   }
 
   const ogImage = {
-    url: `/api/og?${ogParams.toString()}`,
+    url: `/api/og?v=2&${ogParams.toString()}`,
     width: 1200,
     height: 630,
     alt: journey.title,
