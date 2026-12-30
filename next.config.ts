@@ -24,7 +24,25 @@ function supabaseImagePattern(): {
 
 const supabaseStorageImagePattern = supabaseImagePattern();
 
+// Observe first. Next injects inline hydration scripts and the app uses inline styles.
+// Do not forward browser reports (which can contain private URLs) to third parties.
+const reportPolicy = [
+  "default-src 'self'",
+  "base-uri 'self'",
+  "object-src 'none'",
+  "frame-ancestors 'self'",
+  "script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com https://vercel.live",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self' data:",
+  "img-src 'self' data: blob: https:",
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://vitals.vercel-insights.com",
+  "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com",
+  "worker-src 'self' blob:",
+  "report-uri /api/csp-report",
+].join("; ");
+
 const securityHeaders = [
+  { key: "Content-Security-Policy-Report-Only", value: reportPolicy },
   { key: "X-DNS-Prefetch-Control", value: "on" },
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -36,8 +54,13 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   async headers() {
     return [
+      {
+        source: "/api/:path(auth|account|lists|favorites|follow|recommend|refine|calendar|discover|user)/:rest*",
+        headers: [{ key: "Cache-Control", value: "private, no-store" }],
+      },
       {
         source: "/:path*",
         headers: securityHeaders,

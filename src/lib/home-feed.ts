@@ -12,10 +12,10 @@ const FALLBACK_PICKS = [
 ];
 
 const posterPaths: Record<number, string> = {
-  550: "/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJk.jpg",
+  550: "/jSziioSwPVrOy9Yow3XhWIBDjq1.jpg",
   238: "/3bhkrj58Vtu7enYsRolD1fZdja1.jpg",
   155: "/qJ2tW6WMUDux911r6m7haRef0WH.jpg",
-  680: "/d5iIlFn5s0ImszYzBPb8KIfgsI4.jpg",
+  680: "/vQWk5YBFWF4bZaofAbv0tShwBvQ.jpg",
   424: "/sF1U4EUQS8YHUYjNl3pMGNIQyr0.jpg",
 };
 

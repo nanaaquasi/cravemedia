@@ -2,6 +2,7 @@
 
 import { Play, Calendar, Star, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRef } from "react";
 import { useCanScroll } from "@/hooks/useCanScroll";
 
@@ -112,10 +113,12 @@ export function JourneyShowcase({
         className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide snap-x snap-mandatory scroll-smooth"
       >
         {journeys.map((journey) => {
-          const items = (journey.items as any[]) || [];
+          const items = Array.isArray(journey.items)
+            ? (journey.items as { position?: number; posterUrl?: string }[])
+            : [];
           const currentPos = journey.current_position || 1;
           const currentStep =
-            items.find((item: any) => item.position === currentPos) || items[0];
+            items.find((item) => item?.position === currentPos) || items[0];
           const thumbnailUrl = currentStep?.posterUrl;
 
           return (
@@ -126,7 +129,10 @@ export function JourneyShowcase({
             >
               <div className="aspect-video relative bg-zinc-800">
                 {thumbnailUrl ? (
-                  <img
+                  <Image
+                    fill
+                    sizes="(max-width: 767px) 288px, 384px"
+                    unoptimized={!thumbnailUrl.startsWith("https://image.tmdb.org/t/p/")}
                     src={thumbnailUrl}
                     alt={journey.title}
                     className="absolute inset-0 w-full h-full object-cover opacity-50 group-hover:opacity-70 transition-opacity"

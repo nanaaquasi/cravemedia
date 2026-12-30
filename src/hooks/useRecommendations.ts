@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { readRecommendations, STREAM_TYPE, type PickPreview } from "@/lib/recommendation-stream";
+import { useSession } from "@/context/SessionContext";
+import { useState, useCallback, useRef } from "react";
 import {
   ContentType,
   JourneyResponse,
@@ -47,6 +49,10 @@ function evictCacheIfNeeded() {
 }
 
 export function useRecommendations() {
+  const { user } = useSession();
+  const userId = user?.id;
+  const requestId = useRef(0);
+  const [previews, setPreviews] = useState<PickPreview[]>([]);
   const [results, setResults] = useState<RecommendationResponse | null>(null);
   const [journeyResults, setJourneyResults] = useState<JourneyResponse | null>(
     null,
@@ -74,10 +80,14 @@ export function useRecommendations() {
       const excludeTitles = options?.excludeTitles ?? [];
       const referenceTitles = options?.referenceTitles ?? [];
       const signal = options?.signal;
-      const cacheKey = getCacheKey(query, type, mode, referenceTitles);
+      const id = ++requestId.current;
+      const stale = () => signal?.aborted || id !== requestId.current;
+      setPreviews([]);
+      const cacheKey = JSON.stringify([userId, getCacheKey(query, type, mode, referenceTitles)]);
       const useCache = excludeTitles.length === 0;
       const cached = useCache ? searchResultsCache.get(cacheKey) : undefined;
       if (cached) {
+        setIsLoading(false);
         setError(null);
         if (mode === "journey") {
           setJourneyResults(cached as JourneyResponse);
@@ -93,7 +103,7 @@ export function useRecommendations() {
       try {
         const response = await fetch("/api/recommend", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", Accept: STREAM_TYPE },
           body: JSON.stringify({
             query,
             type,
@@ -104,16 +114,18 @@ export function useRecommendations() {
           signal,
         });
 
-        if (signal?.aborted) return;
+        if (stale()) return;
 
         if (!response.ok) {
           const errorData = await response.json().catch(() => null);
           throw new Error(errorData?.error || "Failed to get recommendations");
         }
 
-        const data = await response.json();
+        const data = await readRecommendations(response, (pick) => {
+          if (!stale()) setPreviews((prev) => [...prev, pick]);
+        });
 
-        if (signal?.aborted) return;
+        if (stale()) return;
 
         if (!searchResultsCache.has(cacheKey)) {
           evictCacheIfNeeded();
@@ -135,25 +147,31 @@ export function useRecommendations() {
         });
       } catch (err) {
         if (err instanceof Error && err.name === "AbortError") return;
-        if (signal?.aborted) return;
+        if (stale()) return;
         setError(err instanceof Error ? err.message : "Something went wrong");
       } finally {
-        if (!signal?.aborted) {
+        if (!stale()) {
+          setPreviews([]);
           setIsLoading(false);
         }
       }
     },
-    [setQueryHistory],
+    [setQueryHistory, userId],
   );
 
   const clearResults = useCallback(() => {
     setResults(null);
     setJourneyResults(null);
     setError(null);
+    requestId.current++;
+    setIsLoading(false);
+    setPreviews([]);
     searchResultsCache.clear();
+    cacheKeyOrder.length = 0;
   }, []);
 
   return {
+    previews,
     results,
     journeyResults,
     isLoading,

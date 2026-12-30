@@ -10,12 +10,16 @@ import {
 } from "@/config/curating-loader-messages";
 import { useRotatingCuratingMessage } from "@/hooks/useRotatingCuratingMessage";
 
+import type { PickPreview } from "@/lib/recommendation-stream";
+
 interface CuratingLoaderProps {
+  previews?: PickPreview[];
   mode?: "list" | "journey";
   mediaType?: ContentType | ContentType[];
 }
 
 export default function CuratingLoader({
+  previews = [],
   mode = "list",
   mediaType = "all",
 }: CuratingLoaderProps) {
@@ -168,8 +172,18 @@ export default function CuratingLoader({
           key={index}
           className="text-2xl sm:text-3xl font-bold md:font-extrabold text-transparent bg-clip-text bg-linear-to-r from-white via-white/90 to-white/70 animate-curate-text-fade drop-shadow-lg"
         >
-          {message}
+          {previews.length ? "A first look at your picks" : message}
         </p>
+        <ul aria-live="polite" className="mx-auto mt-5 max-w-md space-y-2 text-left">
+          {previews.map((pick, i) => (
+            <li key={i} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
+              <span className="min-w-0 flex-1 truncate font-semibold">{pick.title}</span>
+              <span className="shrink-0 text-xs uppercase text-zinc-300">
+                {pick.type}{pick.year ? ` · ${pick.year}` : ""}
+              </span>
+            </li>
+          ))}
+        </ul>
       </div>
     </motion.div>
   );

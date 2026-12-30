@@ -1,11 +1,3 @@
-export const HERO_POSTERS = [
-  "https://image.tmdb.org/t/p/w500/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJk.jpg",
-  "https://image.tmdb.org/t/p/w500/3bhkrj58Vtu7enYsRolD1fZdja1.jpg",
-  "https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg",
-  "https://image.tmdb.org/t/p/w500/d5iIlFn5s0ImszYzBPb8KIfgsI4.jpg",
-  "https://image.tmdb.org/t/p/w500/sF1U4EUQS8YHUYjNl3pMGNIQyr0.jpg",
-] as const;
-
 export const EARLY_USERS_COUNT = 47;
 export const AVG_MATCH_RATING = "4.2";
 export const HERO_LABEL = "WHAT ARE YOU CRAVING?";

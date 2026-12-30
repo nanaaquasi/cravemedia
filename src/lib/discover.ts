@@ -4,7 +4,7 @@ export async function getDiscoverCollections(limit = 12) {
   const supabase = await createClient();
   const { data: collections, error } = await supabase
     .from("collections")
-    .select("*, collection_items(image_url), profiles:user_id(username, full_name)")
+    .select("id, name, created_at, collection_items(image_url), profiles:user_id(username, full_name)")
     .eq("is_public", true)
     .order("updated_at", { ascending: false })
     .limit(limit);
@@ -55,9 +55,11 @@ export async function getDiscoverCollections(limit = 12) {
       : username ?? null;
     const items = (c.collection_items as { image_url: string | null }[]) ?? [];
     return {
-      ...c,
+      id: c.id,
+      name: c.name,
+      created_at: c.created_at,
       curator_first_name: firstName,
-      items: items.map((i) => ({ image_url: i.image_url })),
+      items: items.filter((i) => i.image_url).slice(0, 6),
       item_count: items.length,
       favorites_count:
         statsById.get(String(c.id))?.favorites_count ?? 0,
@@ -72,7 +74,7 @@ export async function getDiscoverJourneys(limit = 12) {
   const { data: journeys, error } = await supabase
     .from("journeys")
     .select(
-      "id, title, description, query, content_type, items, total_items, total_runtime_minutes, overall_rating, status, current_position, created_at, updated_at, completed_at, forked_count"
+      "id, title, description, content_type, items, total_items, total_runtime_minutes, overall_rating, status, current_position, created_at, completed_at"
     )
     .eq("is_public", true)
     .order("forked_count", { ascending: false })
@@ -85,5 +87,13 @@ export async function getDiscoverJourneys(limit = 12) {
     return [];
   }
 
-  return journeys ?? [];
+  // The showcase only renders the current poster, not every step's metadata.
+  return (journeys ?? []).map(({ items, ...journey }) => {
+    const steps = Array.isArray(items) ? items : [];
+    const step = steps.find((item) => item?.position === (journey.current_position || 1)) ?? steps[0];
+    return {
+      ...journey,
+      items: step ? [{ position: step.position, posterUrl: step.posterUrl }] : [],
+    };
+  });
 }

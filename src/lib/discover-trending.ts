@@ -120,6 +120,7 @@ async function fetchTrendingData(): Promise<{
     trendingRes2,
     movieRes,
     tvRes,
+    animeData,
   ] = await Promise.all([
     fetch(url("/trending/all/day", 1), {
       next: { revalidate: REVALIDATE_SECONDS },
@@ -132,6 +133,14 @@ async function fetchTrendingData(): Promise<{
     }),
     fetch(url("/tv/popular", 1), {
       next: { revalidate: REVALIDATE_SECONDS },
+    }),
+    getDiscoverAnime().catch((error) => {
+      if (isAnilistGlobalOutageError(error)) {
+        console.warn("Discover anime: AniList API temporarily unavailable.");
+      } else {
+        console.error("Discover anime fetch error:", error);
+      }
+      return { trending: [], popular: [] };
     }),
   ]);
 
@@ -184,35 +193,17 @@ async function fetchTrendingData(): Promise<{
     toMediaItem(r, r.media_type === "tv" ? "tv" : "movie")
   );
 
-  let trendingAnime: TMDBMediaItem[] = [];
-  let popularAnime: TMDBMediaItem[] = [];
-  try {
-    const animeData = await getDiscoverAnime();
-    trendingAnime = animeData.trending.map((a) => ({
-      id: a.id,
-      type: "anime" as const,
-      title: a.title,
-      posterUrl: a.posterUrl,
-      rating: a.rating,
-      releaseDate: a.releaseDate,
-      overview: a.overview,
-    }));
-    popularAnime = animeData.popular.map((a) => ({
-      id: a.id,
-      type: "anime" as const,
-      title: a.title,
-      posterUrl: a.posterUrl,
-      rating: a.rating,
-      releaseDate: a.releaseDate,
-      overview: a.overview,
-    }));
-  } catch (err) {
-    if (isAnilistGlobalOutageError(err)) {
-      console.warn("Discover anime: AniList API temporarily unavailable.");
-    } else {
-      console.error("Discover anime fetch error:", err);
-    }
-  }
+  const toAnimeItem = (item: (typeof animeData.trending)[number]): TMDBMediaItem => ({
+    id: item.id,
+    type: "anime",
+    title: item.title,
+    posterUrl: item.posterUrl,
+    rating: item.rating,
+    releaseDate: item.releaseDate,
+    overview: item.overview,
+  });
+  const trendingAnime = animeData.trending.map(toAnimeItem);
+  const popularAnime = animeData.popular.map(toAnimeItem);
 
   return { trending, popular, trendingAnime, popularAnime };
 }

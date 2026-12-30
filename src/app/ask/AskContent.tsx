@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import Image from "next/image";
+import dynamic from "next/dynamic";
 import { track } from "@vercel/analytics";
 import {
   ContentType,
@@ -11,19 +11,24 @@ import {
 } from "@/lib/types";
 import { useIntentRefine } from "@/hooks/useIntentRefine";
 import SearchForm, { SearchMode } from "@/components/SearchForm";
-import IntentRefineStep from "@/components/IntentRefineStep";
-import SimilarToModal from "@/components/SimilarToModal";
-import HowItWorksModal from "@/components/HowItWorksModal";
 import { Play } from "lucide-react";
 import { ENABLED_MEDIA_TYPES } from "@/config/media-types";
 import { ensureQueryReflectsTypes } from "@/lib/query-utils";
 import { storeReferenceTitles } from "@/lib/reference-titles-storage";
 import {
-  HERO_POSTERS,
   PLACEHOLDER_PROMPTS,
   HERO_LABEL,
 } from "@/config/home-page";
-import { MOOD_CARDS, SURPRISE_QUERIES } from "@/config/home-sections";
+
+const SimilarToModal = dynamic(() => import("@/components/SimilarToModal"));
+const HowItWorksModal = dynamic(() => import("@/components/HowItWorksModal"));
+const IntentRefineStep = dynamic(() => import("@/components/IntentRefineStep"), {
+  loading: () => (
+    <div role="status" className="fixed inset-0 z-50 grid place-items-center bg-black/70">
+      Loading questions…
+    </div>
+  ),
+});
 
 function inferContentTypesFromQuery(
   query: string,
@@ -46,52 +51,48 @@ function inferContentTypesFromQuery(
 }
 
 export default function AskContent() {
+  const query = useSearchParams().get("q") ?? "";
+  return <AskFlow key={query} initialQuery={query} />;
+}
+
+function AskFlow({ initialQuery }: { initialQuery: string }) {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const initialQueryHandled = useRef(false);
   const [contentType, setContentType] = useState<ContentType | ContentType[]>(
-    "all",
+    () => inferContentTypesFromQuery(initialQuery),
   );
-  const [pendingQuery, setPendingQuery] = useState("");
+  const [pendingQuery, setPendingQuery] = useState(initialQuery);
   const [pendingMode, setPendingMode] = useState<SearchMode>("list");
   const [pendingReferenceTitles, setPendingReferenceTitles] = useState<
     ReferenceTitle[]
   >([]);
-  const [showTypeSelect, setShowTypeSelect] = useState(false);
+  const [showTypeSelect, setShowTypeSelect] = useState(Boolean(initialQuery));
   const [showModeSelect, setShowModeSelect] = useState(false);
   const [isSimilarToModalOpen, setIsSimilarToModalOpen] = useState(false);
   const [isHowItWorksOpen, setIsHowItWorksOpen] = useState(false);
-  const [initialTypeSelection, setInitialTypeSelection] = useState<
-    ContentType | ContentType[]
-  >("all");
   const refine = useIntentRefine();
   const [isNavigating, setIsNavigating] = useState(false);
+  const navigating = useRef(false);
 
   useEffect(() => {
-    router.prefetch("/search");
-  }, [router]);
+    if (initialQuery) track("Search", { query: initialQuery.trim() });
+  }, [initialQuery]);
+
+  useEffect(() => {
+    if (showTypeSelect || refine.step === "loading") router.prefetch("/search");
+  }, [router, showTypeSelect, refine.step]);
 
   const handleSubmit = useCallback((query: string) => {
     track("Search", { query: query.trim() });
     setPendingQuery(query);
     setPendingReferenceTitles([]);
     const inferred = inferContentTypesFromQuery(query);
-    setInitialTypeSelection(inferred);
     setContentType(inferred);
     setShowTypeSelect(true);
   }, []);
 
-  const qParam = searchParams.get("q");
   useEffect(() => {
-    if (qParam && !initialQueryHandled.current) {
-      initialQueryHandled.current = true;
-      handleSubmit(qParam);
-    }
-  }, [qParam, handleSubmit]);
-
-  useEffect(() => {
-    if (refine.step === "complete" && !isNavigating) {
-      setIsNavigating(true);
+    if (refine.step === "complete" && !navigating.current) {
+      navigating.current = true;
       let query = refine.refinedQuery || pendingQuery;
       query = ensureQueryReflectsTypes(query, contentType);
 
@@ -114,7 +115,6 @@ export default function AskContent() {
     pendingMode,
     pendingReferenceTitles,
     router,
-    isNavigating,
   ]);
 
   const handleTypeSelected = useCallback(
@@ -151,7 +151,6 @@ export default function AskContent() {
       setPendingReferenceTitles(params.referenceTitles);
       setShowTypeSelect(false);
       setShowModeSelect(false);
-      setInitialTypeSelection(params.type);
       setIsSimilarToModalOpen(false);
       refine.startRefine(params.synthesizedQuery, params.type);
     },
@@ -175,7 +174,7 @@ export default function AskContent() {
     setShowTypeSelect(false);
     setShowModeSelect(false);
     setIsNavigating(false);
-    initialQueryHandled.current = false;
+    navigating.current = false;
     router.replace("/", { scroll: false });
   }, [refine, router]);
 
@@ -215,7 +214,7 @@ export default function AskContent() {
         <IntentRefineStep
           questions={refine.questions}
           round={refine.round}
-          isLoading={refine.step === "loading" || isNavigating}
+          isLoading={refine.step === "loading" || refine.step === "complete" || isNavigating}
           onSubmitAnswers={(answers) => {
             track("Intent Refine Completed", {
               questionCount: answers.length,
@@ -240,29 +239,18 @@ export default function AskContent() {
 
       <div className="flex flex-col justify-center relative min-h-[calc(100dvh-8rem)] shrink-0">
         <div
-          className="absolute inset-0 pointer-events-none motion-reduce:opacity-0"
           aria-hidden
-        >
-          {HERO_POSTERS.map((src, i) => (
-            <div
-              key={i}
-              className="absolute w-32 h-48 md:w-40 md:h-60 opacity-[0.07] blur-2xl"
-              style={{
-                left: `${12 + i * 18}%`,
-                top: `${20 + (i % 3) * 25}%`,
-              }}
-            >
-              <Image
-                src={src}
-                alt=""
-                fill
-                className="object-cover rounded-lg"
-                sizes="160px"
-                priority
-              />
-            </div>
-          ))}
-        </div>
+          className="pointer-events-none absolute inset-0 motion-reduce:hidden"
+          style={{
+            background: [
+              "radial-gradient(ellipse 110px 160px at 18% 32%, #ec489913, transparent)",
+              "radial-gradient(ellipse 110px 160px at 37% 58%, #fbbf2410, transparent)",
+              "radial-gradient(ellipse 110px 160px at 55% 83%, #60a5fa14, transparent)",
+              "radial-gradient(ellipse 110px 160px at 73% 32%, #fb718514, transparent)",
+              "radial-gradient(ellipse 110px 160px at 90% 58%, #c084fc12, transparent)",
+            ].join(","),
+          }}
+        />
         <div className="relative z-10 flex flex-col items-center">
           <div className="flex flex-col items-center text-center w-full max-w-3xl mx-auto px-1 md:px-6 lg:px-8 xl:px-10 mb-2 mt-10">
             <h1 className="text-3xl md:text-5xl font-bold tracking-tight mb-4">
@@ -309,62 +297,16 @@ export default function AskContent() {
         </div>
       </div>
 
-      <SimilarToModal
-        isOpen={isSimilarToModalOpen}
-        onClose={() => setIsSimilarToModalOpen(false)}
-        onFindSimilar={handleSimilarToFind}
-      />
-
-      <HowItWorksModal
-        isOpen={isHowItWorksOpen}
-        onClose={() => setIsHowItWorksOpen(false)}
-      />
-
-      <div className="hidden relative pt-0 sm:pt-8 pb-16">
-        <section className="flex flex-col items-center">
-          <h2 className="text-xl sm:text-2xl font-bold text-white mb-4">
-            For Every Mood, Every Moment
-          </h2>
-          <p className="text-zinc-400 text-sm sm:text-base text-center mb-6">
-            No doomscrolling. Recommendations that actually match your vibe.
-          </p>
-          <div className="w-full max-w-4xl flex flex-wrap justify-center gap-2 sm:gap-3 mb-6">
-            {MOOD_CARDS.map((mood) => (
-              <div key={mood.label} className="group/mood relative">
-                <div
-                  className="absolute -inset-[6px] rounded-full opacity-0 group-hover/mood:opacity-100 transition-opacity duration-500 pointer-events-none"
-                  style={{
-                    background: mood.gradient,
-                    filter: "blur(24px)",
-                  }}
-                  aria-hidden
-                />
-                <button
-                  type="button"
-                  onClick={() => handleSubmit(mood.query)}
-                  className="relative z-10 rounded-full liquid-glass-strong overflow-visible border border-white/10 group-hover/mood:border-white/20 group-hover/mood:bg-white/5 text-white text-base sm:text-lg font-medium transition-all group-hover/mood:scale-[1.02] group-hover/mood:translate-y-[-2px] px-6 py-3.5 sm:px-8 sm:py-4 cursor-pointer"
-                >
-                  {mood.label}
-                </button>
-              </div>
-            ))}
-          </div>
-          <button
-            type="button"
-            onClick={() =>
-              handleSubmit(
-                SURPRISE_QUERIES[
-                  Math.floor(Math.random() * SURPRISE_QUERIES.length)
-                ],
-              )
-            }
-            className="flex items-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-400 hover:to-pink-400 text-white text-lg font-medium transition-all shadow-lg shadow-purple-500/25 cursor-pointer"
-          >
-            <span className="text-xl">✦</span>
-            Surprise me
-          </button>
-        </section>
-      </div>
+      {isSimilarToModalOpen && (
+        <SimilarToModal
+          isOpen
+          onClose={() => setIsSimilarToModalOpen(false)}
+          onFindSimilar={handleSimilarToFind}
+        />
+      )}
+      {isHowItWorksOpen && (
+        <HowItWorksModal isOpen onClose={() => setIsHowItWorksOpen(false)} />
+      )}
     </main>
   );
 }

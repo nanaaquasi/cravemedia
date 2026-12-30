@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
+import { aiMetrics } from "@/lib/ai-metrics";
+import { after, NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { generateRefineQuestions } from "@/lib/ai";
 import { getLightweightUserContext } from "@/lib/user-context";
@@ -11,8 +12,10 @@ import { detectStreamingServiceInQuery } from "@/lib/query-utils";
 const MAX_ANSWERS = 10;
 
 export async function POST(request: NextRequest) {
+  const metrics = aiMetrics("refine");
   const rateLimitResult = await checkRefineRateLimit(request.headers);
   if (!rateLimitResult.success) {
+    metrics.log("limited");
     return NextResponse.json(
       { error: "Too many requests. Please try again later." },
       { status: 429 },
@@ -20,7 +23,10 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+    }
     const {
       query,
       type,
@@ -35,6 +41,15 @@ export async function POST(request: NextRequest) {
       ? rawPreviousAnswers.slice(0, MAX_ANSWERS)
       : [];
 
+    if (previousAnswers.some((a) =>
+      !a || typeof a.questionId !== "string" || a.questionId.length > 200 ||
+      typeof a.questionText !== "string" || a.questionText.length > 1000 ||
+      !Array.isArray(a.selected) || a.selected.length > 20 ||
+      a.selected.some((v) => typeof v !== "string" || v.length > 500)
+    )) {
+      return NextResponse.json({ error: "Invalid previous answers" }, { status: 400 });
+    }
+
     // Validate input
     if (!query || typeof query !== "string" || query.trim().length === 0) {
       return NextResponse.json({ error: "Query is required" }, { status: 400 });
@@ -48,7 +63,7 @@ export async function POST(request: NextRequest) {
     }
 
     const types = Array.isArray(type) ? type : [type];
-    const allValid = types.every((t) => VALID_CONTENT_TYPES.includes(t));
+    const allValid = types.length > 0 && types.length <= VALID_CONTENT_TYPES.length && types.every((t) => VALID_CONTENT_TYPES.includes(t));
 
     if (!allValid) {
       return NextResponse.json(
@@ -76,11 +91,13 @@ export async function POST(request: NextRequest) {
       ? await getCachedRefine(trimmedQuery, type, previousAnswers)
       : null;
     if (cached) {
+      metrics.log("hit");
       return NextResponse.json(cached);
     }
 
     const streamingServiceInQuery = detectStreamingServiceInQuery(trimmedQuery);
 
+    metrics.mark("setup");
     const result = await generateRefineQuestions(
       trimmedQuery,
       type,
@@ -98,13 +115,16 @@ export async function POST(request: NextRequest) {
       },
     );
 
+    metrics.mark("ai");
+    metrics.log(useCache ? "miss" : "bypass");
     if (useCache) {
-      await setCachedRefine(trimmedQuery, type, previousAnswers, result);
+      after(() => setCachedRefine(trimmedQuery, type, previousAnswers, result));
     }
 
     return NextResponse.json(result);
   } catch (error) {
-    console.error("Refine API error:", error);
+    metrics.log("error");
+    console.error("Refine API error:", error instanceof Error ? error.name : "unknown");
     return NextResponse.json(
       { error: "Failed to generate follow-up questions. Please try again." },
       { status: 500 },

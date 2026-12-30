@@ -14,7 +14,7 @@ function getAnswersHash(previousAnswers: RefineAnswer[]): string {
     a.questionId.localeCompare(b.questionId),
   );
   return sorted
-    .map((a) => `${a.questionId}:${a.selected.sort().join(",")}`)
+    .map((a) => `${a.questionId}:${[...a.selected].sort().join(",")}`)
     .join("|");
 }
 
@@ -24,7 +24,7 @@ function getCacheKey(
   previousAnswers: RefineAnswer[],
 ): string {
   const normalizedQuery = normalizeQuery(query);
-  const typeStr = Array.isArray(type) ? type.sort().join(",") : type;
+  const typeStr = Array.isArray(type) ? [...type].sort().join(",") : type;
   const answersHash = getAnswersHash(previousAnswers);
   return `${REDIS_KEY_PREFIX}${typeStr}:${normalizedQuery}:${answersHash}`;
 }

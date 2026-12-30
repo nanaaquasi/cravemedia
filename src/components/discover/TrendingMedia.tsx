@@ -9,9 +9,11 @@ import { useCanScroll } from "@/hooks/useCanScroll";
 import type { TMDBMediaItem } from "@/lib/discover-trending";
 import { discoverMediaKey } from "@/lib/discover-watched";
 import { useSession } from "@/context/SessionContext";
-import AddToCollectionModal from "@/components/AddToCollectionModal";
+import dynamic from "next/dynamic";
 import type { EnrichedRecommendation } from "@/lib/types";
 import { CRAVELIST_LABEL } from "@/config/labels";
+
+const AddToCollectionModal = dynamic(() => import("@/components/AddToCollectionModal"));
 
 function tmdbDiscoverItemToEnriched(item: TMDBMediaItem): EnrichedRecommendation {
   const year = item.releaseDate
@@ -59,11 +61,13 @@ function MediaCard({
   item,
   watchHighlight,
   showQuickAdd,
+  aboveFold,
   onQuickAdd,
 }: {
   item: TMDBMediaItem;
   watchHighlight: WatchHighlight;
   showQuickAdd: boolean;
+  aboveFold: boolean;
   onQuickAdd: () => void;
 }) {
   const [imgError, setImgError] = useState(false);
@@ -92,7 +96,8 @@ function MediaCard({
               fill
               className={`object-cover ${hasHighlight ? "brightness-[0.88] saturate-[0.92]" : ""}`}
               sizes="144px"
-              unoptimized
+              loading={aboveFold ? "eager" : "lazy"}
+              fetchPriority={aboveFold ? "high" : "auto"}
               onError={() => setImgError(true)}
             />
           ) : (
@@ -214,6 +219,8 @@ function FilterTabs({
   );
 }
 
+const PAGE_SIZE = 10;
+
 function CarouselSection({
   title,
   subtitle,
@@ -233,6 +240,9 @@ function CarouselSection({
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const canScroll = useCanScroll(scrollRef);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const hasMore = visibleCount < items.length;
+  const showMore = () => setVisibleCount(visibleCount + PAGE_SIZE);
 
   const scrollLeft = () => {
     if (scrollRef.current) {
@@ -254,7 +264,14 @@ function CarouselSection({
         <div>
           <h2 className="text-2xl font-bold text-white mb-2">{title}</h2>
           <p className="text-zinc-400 text-sm mb-4">{subtitle}</p>
-          <FilterTabs value={filterValue} onChange={onFilterChange} />
+          <FilterTabs
+            value={filterValue}
+            onChange={(tab) => {
+              scrollRef.current?.scrollTo({ left: 0, behavior: "instant" });
+              setVisibleCount(PAGE_SIZE);
+              onFilterChange(tab);
+            }}
+          />
         </div>
         {canScroll && (
           <div className="hidden md:flex gap-2 self-end pb-1">
@@ -277,10 +294,17 @@ function CarouselSection({
       </div>
       <div 
         ref={scrollRef}
+        onScroll={({ currentTarget: row }) => {
+          // Render the next batch before a swipe or arrow reaches the end.
+          if (hasMore && row.scrollWidth - row.scrollLeft - row.clientWidth < 640) {
+            showMore();
+          }
+        }}
         className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide snap-x snap-mandatory scroll-smooth"
       >
-        {items.map((item) => (
+        {items.slice(0, visibleCount).map((item, index) => (
           <MediaCard
+            aboveFold={title === "Trending" && index < 2}
             key={`${item.type}-${item.id}`}
             item={item}
             watchHighlight={watchHighlightFor(item)}
@@ -288,6 +312,15 @@ function CarouselSection({
             onQuickAdd={() => onQuickAdd(item)}
           />
         ))}
+        {hasMore && (
+          <button
+            type="button"
+            className="w-36 shrink-0 snap-start rounded-xl bg-white/5 text-sm"
+            onClick={showMore}
+          >
+            Show more {title.toLowerCase()}
+          </button>
+        )}
       </div>
     </div>
   );
@@ -298,8 +331,8 @@ interface TrendingMediaProps {
   popular: TMDBMediaItem[];
   trendingAnime?: TMDBMediaItem[];
   popularAnime?: TMDBMediaItem[];
-  initialWatchedKeys?: string[];
-  initialWatchingKeys?: string[];
+  initialWatchedKeys: string[];
+  initialWatchingKeys: string[];
 }
 
 export function TrendingMedia({
@@ -307,8 +340,8 @@ export function TrendingMedia({
   popular,
   trendingAnime = [],
   popularAnime = [],
-  initialWatchedKeys = [],
-  initialWatchingKeys = [],
+  initialWatchedKeys,
+  initialWatchingKeys,
 }: TrendingMediaProps) {
   const { user } = useSession();
   const router = useRouter();
@@ -317,12 +350,19 @@ export function TrendingMedia({
   );
   const [trendingFilter, setTrendingFilter] = useState<FilterTab>("all");
   const [popularFilter, setPopularFilter] = useState<FilterTab>("all");
-  const [watchedSet, setWatchedSet] = useState(
-    () => new Set(initialWatchedKeys),
-  );
-  const [watchingSet, setWatchingSet] = useState(
-    () => new Set(initialWatchingKeys),
-  );
+  const userId = user?.id;
+  // Keep the server snapshot until a tab return or quick add refreshes it.
+  const [updated, setUpdated] = useState<{
+    userId: string;
+    source: string[];
+    watched: string[];
+    watching: string[];
+  } | null>(null);
+  const current = updated && updated.userId === userId && updated.source === initialWatchedKeys
+    ? updated
+    : null;
+  const watchedSet = new Set(current?.watched ?? initialWatchedKeys);
+  const watchingSet = new Set(current?.watching ?? initialWatchingKeys);
 
   const allTrending = [...trending, ...trendingAnime];
   const allPopular = [...popular, ...popularAnime];
@@ -340,13 +380,8 @@ export function TrendingMedia({
     return items.map((i) => ({ type: i.type, id: i.id }));
   }, [trending, popular, trendingAnime, popularAnime]);
 
-  useEffect(() => {
-    setWatchedSet(new Set(initialWatchedKeys));
-    setWatchingSet(new Set(initialWatchingKeys));
-  }, [initialWatchedKeys, initialWatchingKeys]);
-
   const refreshWatched = useCallback(async () => {
-    if (!user || discoverPayload.length === 0) return;
+    if (!userId || discoverPayload.length === 0) return;
     try {
       const res = await fetch("/api/discover/watched-status", {
         method: "POST",
@@ -358,21 +393,18 @@ export function TrendingMedia({
         watchedKeys?: string[];
         watchingKeys?: string[];
       };
-      if (Array.isArray(data.watchedKeys)) {
-        setWatchedSet(new Set(data.watchedKeys));
-      }
-      if (Array.isArray(data.watchingKeys)) {
-        setWatchingSet(new Set(data.watchingKeys));
+      if (Array.isArray(data.watchedKeys) && Array.isArray(data.watchingKeys)) {
+        setUpdated({
+          userId,
+          source: initialWatchedKeys,
+          watched: data.watchedKeys,
+          watching: data.watchingKeys,
+        });
       }
     } catch {
-      // ignore
+      // Keep the last known highlights if the refresh fails.
     }
-  }, [user, discoverPayload]);
-
-  useEffect(() => {
-    if (!user) return;
-    void refreshWatched();
-  }, [user, refreshWatched]);
+  }, [userId, discoverPayload, initialWatchedKeys, setUpdated]);
 
   useEffect(() => {
     if (!user) return;
@@ -384,6 +416,7 @@ export function TrendingMedia({
   }, [user, refreshWatched]);
 
   const watchHighlightFor = (item: TMDBMediaItem): WatchHighlight => {
+    if (!userId) return null;
     const key = discoverMediaKey(item.type, item.id);
     if (watchedSet.has(key)) return "watched";
     if (watchingSet.has(key)) return "watching";
@@ -423,15 +456,17 @@ export function TrendingMedia({
         />
       )}
 
-      <AddToCollectionModal
-        isOpen={addModalItem !== null}
-        onClose={() => setAddModalItem(null)}
-        item={addModalItem}
-        onItemAdded={() => {
-          router.refresh();
-          void refreshWatched();
-        }}
-      />
+      {addModalItem && (
+        <AddToCollectionModal
+          isOpen
+          onClose={() => setAddModalItem(null)}
+          item={addModalItem}
+          onItemAdded={() => {
+            router.refresh();
+            void refreshWatched();
+          }}
+        />
+      )}
     </section>
   );
 }

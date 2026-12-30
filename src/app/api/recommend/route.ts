@@ -1,4 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
+import { recommendationResponse } from "@/lib/recommendation-stream";
+import { aiMetrics } from "@/lib/ai-metrics";
+import { after, NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { generateRecommendations, generateJourney } from "@/lib/ai";
 import { getUserRecommendContext } from "@/lib/user-context";
@@ -216,8 +218,10 @@ function broadenTypeForAnimatedReferences(
 }
 
 export async function POST(request: NextRequest) {
+  const metrics = aiMetrics("recommend");
   const rateLimitResult = await checkRecommendRateLimit(request.headers);
   if (!rateLimitResult.success) {
+    metrics.log("limited");
     return NextResponse.json(
       { error: "Too many requests. Please try again later." },
       { status: 429 },
@@ -225,29 +229,33 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+    }
     const {
       query,
       type,
       mode = "list",
       excludeTitles = [],
       referenceTitles: referenceTitlesRaw,
-      maxOutputTokens = 4500, // Default value
-      temperature = 0.4, // Default value
-      responseMimeType = "application/json", // Default value
     } = body as {
       query: string;
       type: ContentType | ContentType[];
       mode?: "list" | "journey";
       excludeTitles?: string[];
       referenceTitles?: unknown;
-      maxOutputTokens?: number;
-      temperature?: number;
-      responseMimeType?: string;
     };
 
+    if (mode !== "list" && mode !== "journey") {
+      return NextResponse.json({ error: "Invalid mode" }, { status: 400 });
+    }
+    // Model costs and output format are controlled by the server.
+    const maxOutputTokens = 4500;
+    const temperature = 0.4;
+    const responseMimeType = "application/json";
     const sanitizedExcludeTitles = Array.isArray(excludeTitles)
-      ? excludeTitles.filter((t) => typeof t === "string" && t.trim().length > 0).slice(0, 50)
+      ? excludeTitles.filter((t) => typeof t === "string" && t.trim().length > 0).slice(0, 50).map((t) => t.slice(0, 250))
       : [];
 
     const sanitizedClientReferenceTitles =
@@ -269,7 +277,7 @@ export async function POST(request: NextRequest) {
     }
 
     const types = Array.isArray(type) ? type : [type];
-    const allValid = types.every((t) => VALID_CONTENT_TYPES.includes(t));
+    const allValid = types.length > 0 && types.length <= VALID_CONTENT_TYPES.length && types.every((t) => VALID_CONTENT_TYPES.includes(t));
 
     if (!allValid) {
       return NextResponse.json(
@@ -343,12 +351,17 @@ export async function POST(request: NextRequest) {
       !hasClientReferences &&
       !userContext;
 
+    const includePreview = (item: EnrichedRecommendation) =>
+      filterByYearIfNeeded([item], trimmedQuery).length > 0 &&
+      filterBySingleSeasonIfNeeded([item], trimmedQuery).length > 0;
+
     if (mode === "journey") {
       // Journey mode — skip cache when excluding titles
       const cached = useCache
         ? await getCachedJourneyAsync(trimmedQuery, aiType)
         : null;
       if (cached) {
+        metrics.log("hit");
         const { title: jt, description: jd } = ensureMultiTypeLabel(
           cached.journeyTitle,
           cached.description ?? "",
@@ -366,6 +379,7 @@ export async function POST(request: NextRequest) {
         });
       }
 
+      metrics.mark("setup");
       const aiResponse = await generateJourney(trimmedQuery, aiType, {
         excludeTitles: allExcludeTitles,
         userContext: userContext ?? undefined,
@@ -375,6 +389,7 @@ export async function POST(request: NextRequest) {
         temperature,
         responseMimeType,
       });
+      metrics.mark("ai");
       const journeyTitle =
         aiResponse.journey_title ?? aiResponse.journeyTitle ?? "Your Journey";
       const difficultyProgression =
@@ -481,51 +496,54 @@ export async function POST(request: NextRequest) {
         },
       );
 
-      const allEnriched = await Promise.all(enrichmentPromises);
-      let enrichedItems = filterByYearIfNeeded(allEnriched, trimmedQuery);
-      enrichedItems = filterBySingleSeasonIfNeeded(enrichedItems, trimmedQuery);
-      // Filter out items without externalId (no match in DB)
-      enrichedItems = enrichedItems.filter((item) => item.externalId != null);
-      // Deduplicate by externalId
-      const seenKeys = new Set<string>();
-      enrichedItems = enrichedItems.filter((item) => {
-        const key = String(item.externalId);
-        if (seenKeys.has(key)) return false;
-        seenKeys.add(key);
-        return true;
+      return await recommendationResponse(request, enrichmentPromises, includePreview, (allEnriched) => {
+        let enrichedItems = filterByYearIfNeeded(allEnriched, trimmedQuery);
+        enrichedItems = filterBySingleSeasonIfNeeded(enrichedItems, trimmedQuery);
+        // Filter out items without externalId (no match in DB)
+        enrichedItems = enrichedItems.filter((item) => item.externalId != null);
+        // Deduplicate by externalId
+        const seenKeys = new Set<string>();
+        enrichedItems = enrichedItems.filter((item) => {
+          const key = String(item.externalId);
+          if (seenKeys.has(key)) return false;
+          seenKeys.add(key);
+          return true;
+        });
+        const totalRuntimeMinutes =
+          aiResponse.total_runtime_minutes ??
+          aiResponse.totalRuntimeMinutes ??
+          enrichedItems.reduce(
+            (sum, item) => sum + parseRuntimeMinutes(item.runtime),
+            0,
+          );
+
+        const { title: journeyTitleCorrected, description: descCorrected } =
+          ensureMultiTypeLabel(
+            journeyTitle,
+            aiResponse.description ?? "",
+            aiType,
+          );
+        const response: JourneyResponse = {
+          journeyTitle: journeyTitleCorrected,
+          description: descCorrected,
+          totalRuntimeMinutes: totalRuntimeMinutes || undefined,
+          difficultyProgression,
+          items: enrichedItems,
+          itemCount: enrichedItems.length,
+        };
+
+        metrics.mark("enrichment");
+        metrics.log(useCache ? "miss" : "bypass");
+        if (useCache) {
+          after(() => setCachedJourneyAsync(trimmedQuery, aiType, response));
+        }
+        after(async () => {
+          await createSearchSession(trimmedQuery, aiType, mode).catch(() =>
+            console.warn("[recommend] search session write failed"),
+          );
+        });
+        return response;
       });
-      const totalRuntimeMinutes =
-        aiResponse.total_runtime_minutes ??
-        aiResponse.totalRuntimeMinutes ??
-        enrichedItems.reduce(
-          (sum, item) => sum + parseRuntimeMinutes(item.runtime),
-          0,
-        );
-
-      const { title: journeyTitleCorrected, description: descCorrected } =
-        ensureMultiTypeLabel(
-          journeyTitle,
-          aiResponse.description ?? "",
-          aiType,
-        );
-      const response: JourneyResponse = {
-        journeyTitle: journeyTitleCorrected,
-        description: descCorrected,
-        totalRuntimeMinutes: totalRuntimeMinutes || undefined,
-        difficultyProgression,
-        items: enrichedItems,
-        itemCount: enrichedItems.length,
-      };
-
-      if (useCache) {
-        await setCachedJourneyAsync(trimmedQuery, aiType, response);
-      }
-
-      createSearchSession(trimmedQuery, aiType, mode).catch((err) =>
-        console.error("createSearchSession:", err),
-      );
-
-      return NextResponse.json(response);
     }
 
     // List mode (default) — skip cache when excluding titles
@@ -533,6 +551,7 @@ export async function POST(request: NextRequest) {
       ? await getCachedRecommendationAsync(trimmedQuery, aiType)
       : null;
     if (cached) {
+      metrics.log("hit");
       const { title: ct, description: cd } = ensureMultiTypeLabel(
         cached.collectionTitle,
         cached.collectionDescription,
@@ -553,6 +572,7 @@ export async function POST(request: NextRequest) {
       });
     }
 
+    metrics.mark("setup");
     const aiResponse = await generateRecommendations(trimmedQuery, aiType, {
       excludeTitles: allExcludeTitles,
       userContext: userContext ?? undefined,
@@ -562,6 +582,7 @@ export async function POST(request: NextRequest) {
       temperature,
       responseMimeType,
     });
+    metrics.mark("ai");
 
     const typeArray = Array.isArray(aiType) ? aiType : [aiType];
     const isAnimeOnly =
@@ -652,48 +673,52 @@ export async function POST(request: NextRequest) {
       },
     );
 
-    const allEnriched = await Promise.all(enrichmentPromises);
-    let enrichedItems = filterByYearIfNeeded(allEnriched, trimmedQuery);
-    enrichedItems = filterBySingleSeasonIfNeeded(enrichedItems, trimmedQuery);
-    // Filter out items without externalId (no match in DB)
-    enrichedItems = enrichedItems.filter((item) => item.externalId != null);
+    return await recommendationResponse(request, enrichmentPromises, includePreview, (allEnriched) => {
+      let enrichedItems = filterByYearIfNeeded(allEnriched, trimmedQuery);
+      enrichedItems = filterBySingleSeasonIfNeeded(enrichedItems, trimmedQuery);
+      // Filter out items without externalId (no match in DB)
+      enrichedItems = enrichedItems.filter((item) => item.externalId != null);
 
-    // Deduplicate by externalId
-    const seenKeys = new Set<string>();
-    enrichedItems = enrichedItems.filter((item) => {
-      const key = String(item.externalId);
-      if (seenKeys.has(key)) return false;
-      seenKeys.add(key);
-      return true;
+      // Deduplicate by externalId
+      const seenKeys = new Set<string>();
+      enrichedItems = enrichedItems.filter((item) => {
+        const key = String(item.externalId);
+        if (seenKeys.has(key)) return false;
+        seenKeys.add(key);
+        return true;
+      });
+
+      // Sort by highest rating first (items without rating go to the end)
+      enrichedItems.sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));
+
+      const { title: correctedTitle, description: correctedDesc } =
+        ensureMultiTypeLabel(
+          aiResponse.collectionTitle,
+          aiResponse.collectionDescription,
+          aiType,
+        );
+      const response: RecommendationResponse = {
+        collectionTitle: correctedTitle,
+        collectionDescription: correctedDesc,
+        items: enrichedItems,
+        itemCount: enrichedItems.length,
+      };
+
+      metrics.mark("enrichment");
+      metrics.log(useCache ? "miss" : "bypass");
+      if (useCache) {
+        after(() => setCachedRecommendationAsync(trimmedQuery, aiType, response));
+      }
+      after(async () => {
+        await createSearchSession(trimmedQuery, aiType, mode).catch(() =>
+          console.warn("[recommend] search session write failed"),
+        );
+      });
+      return response;
     });
-
-    // Sort by highest rating first (items without rating go to the end)
-    enrichedItems.sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));
-
-    const { title: correctedTitle, description: correctedDesc } =
-      ensureMultiTypeLabel(
-        aiResponse.collectionTitle,
-        aiResponse.collectionDescription,
-        aiType,
-      );
-    const response: RecommendationResponse = {
-      collectionTitle: correctedTitle,
-      collectionDescription: correctedDesc,
-      items: enrichedItems,
-      itemCount: enrichedItems.length,
-    };
-
-    if (useCache) {
-      await setCachedRecommendationAsync(trimmedQuery, aiType, response);
-    }
-
-    createSearchSession(trimmedQuery, aiType, mode).catch((err) =>
-      console.error("createSearchSession:", err),
-    );
-
-    return NextResponse.json(response);
   } catch (error) {
-    console.error("Recommendation API error:", error);
+    metrics.log("error");
+    console.error("Recommendation API error:", error instanceof Error ? error.name : "unknown");
     return NextResponse.json(
       { error: "Failed to generate recommendations. Please try again." },
       { status: 500 },

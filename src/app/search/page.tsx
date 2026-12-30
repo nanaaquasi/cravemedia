@@ -51,7 +51,7 @@ function SearchContent() {
   const [showImmersiveLoader, setShowImmersiveLoader] = useState(false);
   const { user, isLoading: isSessionLoading } = useSession();
 
-  const { results, journeyResults, isLoading, error, fetchRecommendations } =
+  const { results, journeyResults, previews, isLoading, error, fetchRecommendations } =
     useRecommendations();
   const { createList, refreshLists } = useLists();
 
@@ -239,7 +239,7 @@ function SearchContent() {
           const result = rawResult as {
             success: boolean;
             journeyId?: string;
-            error?: any;
+            error?: unknown;
           };
 
           if (result.success) {
@@ -276,7 +276,7 @@ function SearchContent() {
       const result = rawResult as {
         success: boolean;
         journeyId?: string;
-        error?: any;
+        error?: unknown;
       };
 
       if (result.success && result.journeyId) {
@@ -442,7 +442,7 @@ function SearchContent() {
 
           <AnimatePresence>
             {showImmersiveLoader && (
-              <CuratingLoader mode={viewMode} mediaType={contentType} />
+              <CuratingLoader previews={previews} mode={viewMode} mediaType={contentType} />
             )}
           </AnimatePresence>
 

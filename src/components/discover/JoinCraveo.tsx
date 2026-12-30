@@ -6,7 +6,7 @@ import { useSession } from "@/context/SessionContext";
 import { Sparkles, List, Route, Users, Heart } from "lucide-react";
 
 const BANNER_BACKDROP =
-  "https://image.tmdb.org/t/p/w1920/zo8CIjJ2nfNOevqNajwMRO6Hwka.jpg";
+  "https://image.tmdb.org/t/p/w1280/zo8CIjJ2nfNOevqNajwMRO6Hwka.jpg";
 
 const BENEFITS = [
   {
@@ -51,7 +51,7 @@ export function JoinCraveo() {
           fill
           className="object-cover"
           sizes="(max-width: 1024px) 100vw, 1200px"
-          unoptimized
+          fetchPriority="low"
         />
         {/* Gradient overlays — dark base + purple-pink accent */}
         <div

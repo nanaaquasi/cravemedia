@@ -95,6 +95,7 @@ export function CollectionCard({
                   src={img!}
                   alt={`Item ${idx + 1}`}
                   fill
+                  sizes={isFeatured ? "(max-width: 640px) 160px, 192px" : "160px"}
                   className="object-cover"
                 />
                 {/* Darken overlay for strips to make text readable if needed, or just style */}

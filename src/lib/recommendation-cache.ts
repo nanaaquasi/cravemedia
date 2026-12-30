@@ -24,7 +24,7 @@ function getCacheKey(
   mode: CacheMode,
 ): string {
   const normalized = query.trim().toLowerCase().replace(/\s+/g, " ");
-  const typeStr = Array.isArray(type) ? type.sort().join(",") : type;
+  const typeStr = Array.isArray(type) ? [...type].sort().join(",") : type;
   return `${mode}:${typeStr}:${normalized}`;
 }
 
@@ -118,6 +118,8 @@ export async function getCachedRecommendationAsync(
   query: string,
   type: ContentType | ContentType[],
 ): Promise<RecommendationResponse | null> {
+  const local = getCachedRecommendation(query, type);
+  if (local) return local;
   const key = getCacheKey(query, type, "list");
   const redisKey = REDIS_KEY_PREFIX + key;
 
@@ -163,6 +165,8 @@ export async function getCachedJourneyAsync(
   query: string,
   type: ContentType | ContentType[],
 ): Promise<JourneyResponse | null> {
+  const local = getCachedJourney(query, type);
+  if (local) return local;
   const key = getCacheKey(query, type, "journey");
   const redisKey = REDIS_KEY_PREFIX + key;
 

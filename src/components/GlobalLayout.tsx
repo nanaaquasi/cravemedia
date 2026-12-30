@@ -4,11 +4,13 @@ import { useState, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Sidebar from "@/components/navigation/Sidebar";
 import MobileTabBar from "@/components/navigation/MobileTabBar";
-import SavedListsPanel from "@/components/SavedListsPanel";
+import dynamic from "next/dynamic";
 import { SidebarProvider } from "@/context/SidebarContext";
 import { useLists } from "@/hooks/useLists";
 import { useSession } from "@/context/SessionContext";
 import { EnrichedRecommendation } from "@/lib/types";
+
+const SavedListsPanel = dynamic(() => import("@/components/SavedListsPanel"));
 
 function GlobalLayoutContent({ children }: { children: React.ReactNode }) {
   const { user } = useSession();
@@ -50,16 +52,18 @@ function GlobalLayoutContent({ children }: { children: React.ReactNode }) {
         onOpenSavedLists={() => setShowSavedLists(true)}
         listsCount={lists.length}
       />
-      <SavedListsPanel
-        lists={lists}
-        isOpen={showSavedLists}
-        onClose={() => setShowSavedLists(false)}
-        onDeleteList={deleteList}
-        onRemoveItem={removeItemFromList}
-        onExport={exportListAsText}
-        onMoreLikeThis={handleMoreLikeThis}
-        user={user}
-      />
+      {showSavedLists && (
+        <SavedListsPanel
+          lists={lists}
+          isOpen
+          onClose={() => setShowSavedLists(false)}
+          onDeleteList={deleteList}
+          onRemoveItem={removeItemFromList}
+          onExport={exportListAsText}
+          onMoreLikeThis={handleMoreLikeThis}
+          user={user}
+        />
+      )}
     </>
   );
 }

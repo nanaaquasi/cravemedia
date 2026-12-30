@@ -4,7 +4,7 @@
 
 import { defaultCache } from "@serwist/turbopack/worker";
 import type { PrecacheEntry, SerwistGlobalConfig } from "serwist";
-import { Serwist, CacheFirst, StaleWhileRevalidate, ExpirationPlugin } from "serwist";
+import { Serwist, NetworkOnly, CacheFirst, StaleWhileRevalidate, ExpirationPlugin } from "serwist";
 
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
@@ -20,7 +20,18 @@ const serwist = new Serwist({
   clientsClaim: true,
   navigationPreload: true,
   runtimeCaching: [
-    ...defaultCache,
+    // Run before the framework's network-first page/API routes. A shared
+    // device must never replay another user's HTML, RSC payload or API data.
+    {
+      matcher: ({ request, sameOrigin, url }) =>
+        request.mode === "navigate" ||
+        request.headers.has("RSC") ||
+        url.searchParams.has("_rsc") ||
+        (sameOrigin && (url.pathname.startsWith("/api/") || url.pathname.startsWith("/auth/"))) ||
+        url.hostname.endsWith(".supabase.co") ||
+        request.headers.has("authorization"),
+      handler: new NetworkOnly(),
+    },
     // Cache TMDB poster/backdrop images — cache-first, 30-day expiry, 200 max
     {
       matcher: /^https:\/\/image\.tmdb\.org\/t\/p\/.*/i,
@@ -93,6 +104,7 @@ const serwist = new Serwist({
         ],
       }),
     },
+    ...defaultCache,
   ],
   fallbacks: {
     entries: [
@@ -112,9 +124,9 @@ serwist.addEventListeners();
 
 self.addEventListener("push", (event) => {
   if (event.data) {
-    let data: any;
+    let data: { title?: string; body?: string; url?: string };
     try {
-      data = event.data.json();
+      data = event.data.json() ?? {};
     } catch {
       data = { title: "Craveo Update", body: event.data.text() };
     }
@@ -138,7 +150,9 @@ self.addEventListener("push", (event) => {
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
 
-  const urlToOpen = event.notification.data.url;
+  const target = new URL(event.notification.data?.url || "/", self.location.origin);
+  if (target.origin !== self.location.origin) return;
+  const urlToOpen = target.href;
 
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {

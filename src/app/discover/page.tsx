@@ -1,6 +1,8 @@
+import { Suspense, type ComponentProps } from "react";
 import { getDiscoverCollections, getDiscoverJourneys } from "@/lib/discover";
 import { getTrendingMedia } from "@/lib/discover-trending";
 import { getDiscoverWatchStatusesForItems } from "@/lib/discover-watched";
+import { getSessionUser } from "@/lib/auth/get-session-user";
 import { createClient } from "@/lib/supabase/server";
 import { DiscoverHeader } from "@/components/discover/DiscoverHeader";
 import { TrendingMedia } from "@/components/discover/TrendingMedia";
@@ -9,78 +11,78 @@ import { BrowseByMood } from "@/components/discover/BrowseByMood";
 import { JoinCraveo } from "@/components/discover/JoinCraveo";
 import { JourneyShowcase } from "@/components/account/JourneyShowcase";
 import { SiteFooter } from "@/components/SiteFooter";
-import { Collection } from "@/lib/supabase/types";
 import type { Journey } from "@/components/account/queries";
 
-export default async function DiscoverPage() {
-  const [collections, journeys, trendingData] = await Promise.all([
-    getDiscoverCollections(12),
-    getDiscoverJourneys(12),
-    getTrendingMedia(),
-  ]);
+async function Trending() {
+  // Only the public catalog is shared. Reuse the layout's request-scoped user.
+  const [media, user] = await Promise.all([getTrendingMedia(), getSessionUser()]);
+  const items = Object.values(media).flat().map(({ type, id }) => ({ type, id }));
+  const status = user && items.length
+    ? await getDiscoverWatchStatusesForItems(await createClient(), user.id, items)
+    : null;
 
-  const formattedCollections = collections as unknown as (Collection & {
-    items?: { image_url: string | null }[];
-    item_count?: number;
-    curator_first_name?: string | null;
-    favorites_count?: number;
-    views_count?: number;
-    saves_count?: number;
-  })[];
+  return (
+    <TrendingMedia
+      {...media}
+      initialWatchedKeys={status?.watchedKeys ?? []}
+      initialWatchingKeys={status?.watchingKeys ?? []}
+    />
+  );
+}
 
-  const formattedJourneys = journeys as unknown as Journey[];
+async function Collections() {
+  const collections = await getDiscoverCollections(12);
+  return (
+    <TrendingSection
+      collections={collections as unknown as ComponentProps<typeof TrendingSection>["collections"]}
+    />
+  );
+}
 
-  const discoverItems = [
-    ...trendingData.trending,
-    ...trendingData.popular,
-    ...trendingData.trendingAnime,
-    ...trendingData.popularAnime,
-  ].map((i) => ({ type: i.type, id: i.id }));
+async function Journeys() {
+  const journeys = await getDiscoverJourneys(12);
+  return (
+    <section className="mb-12">
+      <JourneyShowcase
+        journeys={journeys as unknown as Journey[]}
+        title="Featured Journeys"
+        description="Curated sequences where each pick leads to the next—follow a path through movies, shows, or music with smooth transitions and a clear narrative arc."
+      />
+    </section>
+  );
+}
 
-  let initialWatchedKeys: string[] = [];
-  let initialWatchingKeys: string[] = [];
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (user && discoverItems.length > 0) {
-    const { watchedKeys, watchingKeys } =
-      await getDiscoverWatchStatusesForItems(
-        supabase,
-        user.id,
-        discoverItems,
-      );
-    initialWatchedKeys = watchedKeys;
-    initialWatchingKeys = watchingKeys;
-  }
+function RowPlaceholder({ posters = false }: { posters?: boolean }) {
+  return (
+    <div aria-hidden className="mb-12 overflow-hidden motion-safe:animate-pulse">
+      <div className="mb-4 h-14 w-48 rounded-xl bg-white/5" />
+      <div className="flex gap-4">
+        {Array.from({ length: posters ? 9 : 5 }, (_, i) => (
+          <div
+            key={i}
+            className={`shrink-0 rounded-2xl bg-white/5 ${posters ? "h-64 w-36" : "h-80 w-72"}`}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
 
+export default function DiscoverPage() {
   return (
     <main className="flex-1 flex flex-col pb-16">
       <DiscoverHeader />
-
-      <TrendingMedia
-        trending={trendingData.trending}
-        popular={trendingData.popular}
-        trendingAnime={trendingData.trendingAnime}
-        popularAnime={trendingData.popularAnime}
-        initialWatchedKeys={initialWatchedKeys}
-        initialWatchingKeys={initialWatchingKeys}
-      />
-
-      <TrendingSection collections={formattedCollections} />
-
-      <section className="mb-12">
-        <JourneyShowcase
-          journeys={formattedJourneys}
-          title="Featured Journeys"
-          description="Curated sequences where each pick leads to the next—follow a path through movies, shows, or music with smooth transitions and a clear narrative arc."
-        />
-      </section>
-
+      <Suspense fallback={<><RowPlaceholder posters /><RowPlaceholder posters /></>}>
+        <Trending />
+      </Suspense>
+      <Suspense fallback={<RowPlaceholder />}>
+        <Collections />
+      </Suspense>
+      <Suspense fallback={<RowPlaceholder />}>
+        <Journeys />
+      </Suspense>
       <BrowseByMood />
-
       <JoinCraveo />
-
       <SiteFooter />
     </main>
   );
