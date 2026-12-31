@@ -19,20 +19,25 @@ export async function GET() {
       return NextResponse.json({ collections: [] });
     }
 
-    const transformed = (collections ?? []).map((c: any) => {
-      const profile = c.profiles as { username?: string | null; full_name?: string | null } | null;
+    const transformed = (collections ?? []).map((c) => {
+      const profile = c.profiles as {
+        username?: string | null;
+        full_name?: string | null;
+      } | null;
       const fullName = profile?.full_name?.trim();
       const username = profile?.username?.trim();
       const firstName = fullName
         ? fullName.split(/\s+/)[0]
-        : username ?? null;
+        : (username ?? null);
 
       return {
         ...c,
         curator_first_name: firstName,
-        items: (c.collection_items ?? []).map((i: { image_url: string | null }) => ({
-          image_url: i.image_url,
-        })),
+        items: (c.collection_items ?? []).map(
+          (i: { image_url: string | null }) => ({
+            image_url: i.image_url,
+          }),
+        ),
         item_count: c.collection_items?.length ?? 0,
       };
     });

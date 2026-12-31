@@ -20,13 +20,14 @@ export default function Toast({
 
   useEffect(() => {
     if (message) {
-      setIsVisible(true);
+      const frame = requestAnimationFrame(() => setIsVisible(true));
       let innerTimerId: ReturnType<typeof setTimeout>;
       const timer = setTimeout(() => {
         setIsVisible(false);
         innerTimerId = setTimeout(onClose, 300);
       }, duration);
       return () => {
+        cancelAnimationFrame(frame);
         clearTimeout(timer);
         clearTimeout(innerTimerId!);
       };

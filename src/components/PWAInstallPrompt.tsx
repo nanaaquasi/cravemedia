@@ -36,7 +36,10 @@ export default function PWAInstallPrompt() {
   useEffect(() => {
     const count = parseInt(sessionStorage.getItem("pwa-page-views") || "0", 10) + 1;
     sessionStorage.setItem("pwa-page-views", String(count));
-    if (count >= ENGAGEMENT_THRESHOLD) setEngaged(true);
+    if (count >= ENGAGEMENT_THRESHOLD) {
+      const id = requestAnimationFrame(() => setEngaged(true));
+      return () => cancelAnimationFrame(id);
+    }
   }, []);
 
   // Check if dismissed recently

@@ -20,19 +20,12 @@ export function useRotatingCuratingMessage(
 
   useEffect(() => {
     if (!active) return;
-    if (messages.length === 0) {
-      setIndex(0);
-      return;
-    }
-    if (messages.length === 1) {
-      setIndex(0);
-      return;
-    }
-    setIndex(randomCuratingIndex(messages.length));
+    if (messages.length < 2) return;
+    const first = requestAnimationFrame(() => setIndex(randomCuratingIndex(messages.length)));
     const id = setInterval(() => {
       setIndex((i) => randomCuratingIndex(messages.length, i));
     }, intervalMs);
-    return () => clearInterval(id);
+    return () => {cancelAnimationFrame(first);clearInterval(id)};
   }, [active, messages.length, intervalMs]);
 
   const safeIdx =

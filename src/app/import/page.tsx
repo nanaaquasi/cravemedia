@@ -61,7 +61,7 @@ export default function ImportPage() {
       skipEmptyLines: true,
       complete: async (results) => {
         try {
-          const rows = results.data as any[];
+          const rows = results.data as Record<string,string>[];
           
           // Map standard CSV fields (Trakt, SIMKL, or custom) to Craveo items
           const items: EnrichedRecommendation[] = rows.map((row) => ({
@@ -92,8 +92,8 @@ export default function ImportPage() {
           setTimeout(() => {
             router.push("/profile");
           }, 2000);
-        } catch (err: any) {
-          setError(err.message || "Failed to process importing items.");
+        } catch (err) {
+          setError(err instanceof Error ? err.message : "Failed to process importing items.");
         } finally {
           setIsProcessing(false);
         }

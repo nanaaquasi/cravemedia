@@ -49,7 +49,7 @@ export async function enhanceWithSimklData(
 
     // SIMKL returns an array of matches. Grab the first one matching our type (movie or show)
     const simklMatch = searchData.find(
-      (item: any) =>
+      (item: {type:string}) =>
         (type === "movie" && item.type === "movie") ||
         (type === "tv" && (item.type === "tv" || item.type === "anime"))
     );

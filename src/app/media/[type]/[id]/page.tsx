@@ -255,7 +255,9 @@ export default async function MediaDetailPage({ params }: PageProps) {
       communityStats[s] = (communityStats[s] || 0) + 1;
     }
 
-    const toReview = (r: any, userId: string, profile: any) => ({
+    type Author = {username:string|null;full_name:string|null;avatar_url:string|null}
+    type ReviewRow = {id:string;item_rating:number|null;review_text:string;contains_spoilers?:boolean;created_at:string;user_id?:string;profiles?:Author|Author[];collections?:{user_id:string;profiles?:Author|Author[]}}
+    const toReview = (r: ReviewRow, userId: string, profile: Author|null) => ({
       id: r.id as string,
       rating: r.item_rating as number | null,
       text: r.review_text as string,
@@ -270,8 +272,8 @@ export default async function MediaDetailPage({ params }: PageProps) {
     });
 
     const seenUserIds = new Set<string>();
-    const collectionReviews = rawCollectionReviews
-      .map((r: any) => {
+    const collectionReviews = (rawCollectionReviews as unknown as ReviewRow[])
+      .map((r) => {
         const col = r.collections;
         const profile = pickEmbeddedProfile(col?.profiles);
         const userId = col?.user_id as string;
@@ -281,8 +283,8 @@ export default async function MediaDetailPage({ params }: PageProps) {
       })
       .filter(Boolean) as { id: string; rating: number | null; text: string; containsSpoilers: boolean; createdAt: string; user: { id: string; username: string | null; fullName: string | null; avatarUrl: string | null } }[];
 
-    const standaloneReviews = rawStandaloneReviews
-      .map((r: any) => {
+    const standaloneReviews = (rawStandaloneReviews as ReviewRow[])
+      .map((r) => {
         const userId = r.user_id as string;
         const profile = pickEmbeddedProfile(r.profiles);
         if (!userId || seenUserIds.has(userId)) return null;

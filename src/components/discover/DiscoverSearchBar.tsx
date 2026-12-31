@@ -25,13 +25,10 @@ export function DiscoverSearchBar() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [selectedItemForAdd, setSelectedItemForAdd] = useState<EnrichedRecommendation | null>(null);
 
-  useEffect(() => {
-    if (!pendingHref) return;
-    if (pathname === pendingHref) {
-      setPendingHref(null);
-      setIsOpen(false);
-    }
-  }, [pathname, pendingHref]);
+  if (pendingHref && pathname === pendingHref) {
+    setPendingHref(null);
+    setIsOpen(false);
+  }
 
   useEffect(() => {
     if (!pendingHref) return;

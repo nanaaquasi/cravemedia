@@ -58,14 +58,13 @@ export default function JourneyDetailClient({
 }: JourneyDetailClientProps) {
   const [isPublic, setIsPublic] = useState(initialIsPublic);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(savedToast ? "Saved to your journeys" : null);
   const [isCloning, setIsCloning] = useState(false);
   const router = useRouter();
 
   // Show toast when redirected after successful save (guest saved journey flow)
   useEffect(() => {
     if (savedToast) {
-      setToastMessage("Saved to your journeys");
       router.replace(`/journey/${journeyId}`, { scroll: false });
     }
   }, [savedToast, journeyId, router]);

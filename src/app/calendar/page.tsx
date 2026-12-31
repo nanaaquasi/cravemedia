@@ -46,33 +46,37 @@ export default function CalendarPage() {
   const dayDetailRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    setLoading(true);
-    fetch(
-      `/api/calendar/releases?year=${year}&month=${month}`,
-    )
+    const abort = new AbortController();
+    fetch(`/api/calendar/releases?year=${year}&month=${month}`, {
+      signal: abort.signal,
+    })
       .then((r) => r.json())
       .then((data) => {
-        setByDate(data.byDate ?? {});
+        if (abort.signal.aborted) return;
+        const days = data.byDate ?? {};
+        setByDate(days);
+        const todayStr = localDateKey(new Date());
+        if (
+          days[todayStr]?.length &&
+          dateInVisibleMonth(todayStr, year, month)
+        ) {
+          setSelectedDate((prev) =>
+            prev && dateInVisibleMonth(prev, year, month) ? prev : todayStr,
+          );
+        }
         setLoading(false);
       })
-      .catch(() => setLoading(false));
+      .catch(() => {
+        if (!abort.signal.aborted) {
+          setByDate({});
+          setLoading(false);
+        }
+      });
+    return () => abort.abort();
   }, [year, month]);
 
-  /** When viewing the current month, open today's releases if any (initial load & month changes). */
-  useEffect(() => {
-    if (loading) return;
-    const t = new Date();
-    if (year !== t.getFullYear() || month !== t.getMonth() + 1) return;
-    const todayStr = localDateKey(t);
-    if ((byDate[todayStr]?.length ?? 0) === 0) return;
-    setSelectedDate((prev) => {
-      if (prev === null) return todayStr;
-      if (!dateInVisibleMonth(prev, year, month)) return todayStr;
-      return prev;
-    });
-  }, [loading, year, month, byDate]);
-
   const goPrev = () => {
+    setLoading(true);
     if (month === 1) {
       setYear((y) => y - 1);
       setMonth(12);
@@ -82,6 +86,7 @@ export default function CalendarPage() {
   };
 
   const goNext = () => {
+    setLoading(true);
     if (month === 12) {
       setYear((y) => y + 1);
       setMonth(1);
@@ -92,6 +97,8 @@ export default function CalendarPage() {
 
   const goToday = () => {
     const t = new Date();
+    if (year !== t.getFullYear() || month !== t.getMonth() + 1)
+      setLoading(true);
     setYear(t.getFullYear());
     setMonth(t.getMonth() + 1);
   };

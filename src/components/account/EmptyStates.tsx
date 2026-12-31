@@ -58,7 +58,7 @@ export function NoFriendsEmptyState() {
       </h3>
 
       <p className="text-zinc-500 text-sm mb-4 max-w-sm mx-auto">
-        Follow friends to see what they're watching and discover new journeys
+        Follow friends to see what they&apos;re watching and discover new journeys
         together
       </p>
 

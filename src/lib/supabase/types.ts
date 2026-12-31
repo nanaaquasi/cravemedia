@@ -29,7 +29,7 @@ export interface CollectionItem {
   media_type: string;
   title: string | null;
   image_url: string | null;
-  metadata: any;
+  metadata: Partial<import("../types").EnrichedRecommendation> | null;
   position?: number;
   created_at: string;
   status?:

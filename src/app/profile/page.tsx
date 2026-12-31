@@ -213,7 +213,7 @@ export default async function ProfilePage() {
 
   const isNewUser =
     user.created_at &&
-    Date.now() - new Date(user.created_at).getTime() < 48 * 60 * 60 * 1000;
+    new Date().getTime() - new Date(user.created_at).getTime() < 48 * 60 * 60 * 1000;
 
   return (
     <AccountView

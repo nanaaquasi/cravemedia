@@ -1,5 +1,5 @@
 "use client";
-import { useState, Suspense, useEffect } from "react";
+import { useState, Suspense } from "react";
 import { login, signup, signInWithGoogle } from "@/app/auth/actions";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
@@ -28,13 +28,8 @@ function LoginFormInner() {
   const [isGooglePending, setIsGooglePending] = useState(false);
   const [copied, setCopied] = useState(false);
   const isWebView = useIsWebView();
-  const [loginUrl, setLoginUrl] = useState("");
-
-  useEffect(() => {
-    const origin = typeof window !== "undefined" ? window.location.origin : "";
-    const path = next ? `/login?next=${encodeURIComponent(next)}` : "/login";
-    setLoginUrl(`${origin}${path}`);
-  }, [next]);
+  const path = next ? `/login?next=${encodeURIComponent(next)}` : "/login";
+  const loginUrl = typeof window === "undefined" ? "" : window.location.origin + path;
 
   async function handleSubmit(formData: FormData) {
     setIsPending(true);

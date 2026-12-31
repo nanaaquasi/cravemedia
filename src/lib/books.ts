@@ -398,7 +398,7 @@ export async function searchBooksForList(query: string) {
     const data = await res.json();
     if (!data.docs) return [];
 
-    return data.docs.map((doc: any) => {
+    return data.docs.map((doc: {key?:string;title:string;author_name?:string[];first_sentence?:string[];first_publish_year?:number;ratings_average?:number;cover_i?:number;number_of_pages_median?:number}) => {
       const key = doc.key ?? "";
       const workId = normalizeOpenLibraryId(key);
       return {

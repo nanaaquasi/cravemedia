@@ -267,7 +267,7 @@ export async function cloneCollection(collectionId: string) {
     collectionToClone.collection_items.length > 0
   ) {
     const itemsToInsert = collectionToClone.collection_items.map(
-      (item: any) => ({
+      (item: import("@/lib/supabase/types").CollectionItem) => ({
         collection_id: newCollection.id,
         media_id: item.media_id,
         media_type: item.media_type,

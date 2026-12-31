@@ -37,24 +37,27 @@ export async function GET(request: Request) {
     // 1. Fetch TV shows airing today from TMDB
     let airingTvIds: number[] = [];
     const tvRes = await fetch(
-      `https://api.themoviedb.org/3/tv/airing_today?api_key=${TMDB_API_KEY}&language=en-US&page=1`
+      `https://api.themoviedb.org/3/tv/airing_today?api_key=${TMDB_API_KEY}&language=en-US&page=1`,
     );
     if (tvRes.ok) {
       const tvData = await tvRes.json();
-      airingTvIds = tvData.results.map((r: any) => r.id);
+      airingTvIds = tvData.results.map((r: { id: number }) => r.id);
     }
 
     // 2. Fetch Movies releasing recently
     let newMovieIds: number[] = [];
     const movieRes = await fetch(
-      `https://api.themoviedb.org/3/movie/now_playing?api_key=${TMDB_API_KEY}&language=en-US&page=1`
+      `https://api.themoviedb.org/3/movie/now_playing?api_key=${TMDB_API_KEY}&language=en-US&page=1`,
     );
     if (movieRes.ok) {
       const movieData = await movieRes.json();
-      newMovieIds = movieData.results.map((r: any) => r.id);
+      newMovieIds = movieData.results.map((r: { id: number }) => r.id);
     }
 
-    const allMediaIds = [...airingTvIds.map(String), ...newMovieIds.map(String)];
+    const allMediaIds = [
+      ...airingTvIds.map(String),
+      ...newMovieIds.map(String),
+    ];
 
     if (allMediaIds.length === 0) {
       return NextResponse.json({ message: "No new releases today." });
@@ -63,29 +66,34 @@ export async function GET(request: Request) {
     // 3. Query all collection_items matching these IDs and INNER JOIN collections to get user_id
     const { data: matchedItems, error: itemsError } = await supabase
       .from("collection_items")
-      .select(`
+      .select(
+        `
         media_id,
         media_type,
         title,
         collections!inner (
           user_id
         )
-      `)
+      `,
+      )
       .in("media_id", allMediaIds);
 
     if (itemsError) throw itemsError;
     if (!matchedItems || matchedItems.length === 0) {
-      return NextResponse.json({ message: "No users tracking today's releases." });
+      return NextResponse.json({
+        message: "No users tracking today's releases.",
+      });
     }
 
     // Map matched items by user_id
-    const userMap: Record<string, typeof matchedItems[0][]> = {};
+    const userMap: Record<string, (typeof matchedItems)[0][]> = {};
     for (const item of matchedItems) {
-      const colls = item.collections as unknown as { user_id: string } | { user_id: string }[];
+      const colls = item.collections as unknown as
+        { user_id: string } | { user_id: string }[];
       const userId = Array.isArray(colls) ? colls[0]?.user_id : colls?.user_id;
 
       if (!userId) continue;
-      
+
       if (!userMap[userId]) userMap[userId] = [];
       if (!userMap[userId].find((i) => i.media_id === item.media_id)) {
         userMap[userId].push(item);
@@ -94,7 +102,9 @@ export async function GET(request: Request) {
 
     const userIds = Object.keys(userMap);
     if (userIds.length === 0) {
-      return NextResponse.json({ message: "No users tracking today's releases." });
+      return NextResponse.json({
+        message: "No users tracking today's releases.",
+      });
     }
 
     // 4. Fetch Push Subscriptions for these users
@@ -105,12 +115,14 @@ export async function GET(request: Request) {
 
     if (subsError) throw subsError;
     if (!subs || subs.length === 0) {
-      return NextResponse.json({ message: "Target users do not have push enabled." });
+      return NextResponse.json({
+        message: "Target users do not have push enabled.",
+      });
     }
 
     // 5. Fire off push notifications
     let pushCount = 0;
-    const errors: any[] = [];
+    const errors: string[] = [];
 
     for (const sub of subs) {
       const itemsForThisUser = userMap[sub.user_id];
@@ -125,7 +137,8 @@ export async function GET(request: Request) {
       } as webpush.PushSubscription;
 
       for (const item of itemsForThisUser) {
-        const typeStr = item.media_type === "tv" ? "New Episode" : "Now Playing";
+        const typeStr =
+          item.media_type === "tv" ? "New Episode" : "Now Playing";
         const payload = JSON.stringify({
           title: `🍿 ${typeStr}: ${item.title}`,
           body: `Drop what you're doing. It's time to watch!`,
@@ -135,25 +148,31 @@ export async function GET(request: Request) {
         try {
           await webpush.sendNotification(subscription, payload);
           pushCount++;
-        } catch (error: any) {
-          if (error.statusCode === 410 || error.statusCode === 404) {
-             // Subscription expired or unsubscribed, remove it
-             await supabase.from("push_subscriptions").delete().eq("id", sub.id);
+        } catch (error) {
+          if (
+            error instanceof Error &&
+            "statusCode" in error &&
+            (error.statusCode === 410 || error.statusCode === 404)
+          ) {
+            // Subscription expired or unsubscribed, remove it
+            await supabase.from("push_subscriptions").delete().eq("id", sub.id);
           } else {
-             errors.push(error.message || error.toString());
+            errors.push(error instanceof Error ? error.message : String(error));
           }
         }
       }
     }
 
-    return NextResponse.json({ 
-      success: true, 
-      pushCount, 
-      errors: errors.length > 0 ? errors : undefined 
+    return NextResponse.json({
+      success: true,
+      pushCount,
+      errors: errors.length > 0 ? errors : undefined,
     });
-
-  } catch (error: any) {
+  } catch (error) {
     console.error("Cron Job Error:", error);
-    return new NextResponse(`Internal Error: ${error.message}`, { status: 500 });
+    return new NextResponse(
+      `Internal Error: ${error instanceof Error ? error.message : "Unknown error"}`,
+      { status: 500 },
+    );
   }
 }

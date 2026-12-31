@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect, useRef } from "react";
+import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { RefineQuestion, RefineAnswer, ContentType } from "@/lib/types";
 import { ensureQueryReflectsTypes } from "@/lib/query-utils";
@@ -258,7 +258,7 @@ export default function IntentRefineStep({
   const prefersReducedMotion = usePrefersReducedMotion();
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selections, setSelections] = useState<Record<string, string[]>>({});
-  const userJustSelectedSingleOptionRef = useRef(false);
+
 
   const [typeSelections, setTypeSelections] = useState<ContentType[]>(() => {
     const arr = Array.isArray(initialTypeSelection)
@@ -270,63 +270,32 @@ export default function IntentRefineStep({
     selectedMode ?? "list",
   );
 
-  // Only sync from parent when entering type select; don't reset when leaving
-  useEffect(() => {
-    if (!showTypeSelect) return;
-    const arr = Array.isArray(initialTypeSelection)
-      ? initialTypeSelection
-      : [initialTypeSelection];
-    setTypeSelections(arr.includes("all") ? ["all"] : arr);
-  }, [initialTypeSelection, showTypeSelect]);
-
-  useEffect(() => {
-    if (!showModeSelect) return;
-    setModeSelection(selectedMode ?? "list");
-  }, [showModeSelect, selectedMode]);
+  const [previousStep,setPreviousStep]=useState({showTypeSelect,showModeSelect,selectedMode,types:initialTypeSelection.toString()});
+  if(previousStep.showTypeSelect!==showTypeSelect||previousStep.showModeSelect!==showModeSelect||previousStep.selectedMode!==selectedMode||previousStep.types!==initialTypeSelection.toString()){
+    setPreviousStep({showTypeSelect,showModeSelect,selectedMode,types:initialTypeSelection.toString()})
+    if(showTypeSelect){
+      const arr=Array.isArray(initialTypeSelection)?initialTypeSelection:[initialTypeSelection]
+      setTypeSelections(arr.includes("all")?["all"]:arr)
+    }
+    if(showModeSelect)setModeSelection(selectedMode??"list")
+  }
 
   const currentQuestion = questions[currentQuestionIndex];
   const totalQuestions = questions.length;
   const isLastQuestion = currentQuestionIndex === totalQuestions - 1;
 
-  const toggleOption = useCallback(
-    (questionId: string, option: string, multiSelect: boolean) => {
-      setSelections((prev) => {
-        const current = prev[questionId] || [];
-        if (multiSelect) {
-          const exists = current.includes(option);
-          return {
-            ...prev,
-            [questionId]: exists
-              ? current.filter((o) => o !== option)
-              : [...current, option],
-          };
-        } else {
-          const isSelecting = !current.includes(option);
-          if (isSelecting) {
-            userJustSelectedSingleOptionRef.current = true;
-          }
-          return {
-            ...prev,
-            [questionId]: current.includes(option) ? [] : [option],
-          };
-        }
-      });
-    },
-    [],
-  );
-
-  const handleContinue = useCallback(() => {
+  const handleContinue = useCallback((answersById=selections) => {
     if (!isLastQuestion) {
       setCurrentQuestionIndex((i) => i + 1);
       return;
     }
 
     const answers: RefineAnswer[] = questions
-      .filter((q) => (selections[q.id] || []).length > 0)
+      .filter((q) => (answersById[q.id] || []).length > 0)
       .map((q) => ({
         questionId: q.id,
         questionText: q.text,
-        selected: selections[q.id],
+        selected: answersById[q.id],
       }));
 
     onSubmitAnswers(answers);
@@ -356,43 +325,13 @@ export default function IntentRefineStep({
     : [];
   const hasSelection = currentSelections.length > 0;
 
-  // Auto-advance when user selects an option in a single-choice question
-  useEffect(() => {
-    if (
-      currentQuestion &&
-      !currentQuestion.multiSelect &&
-      currentSelections.length === 1 &&
-      userJustSelectedSingleOptionRef.current
-    ) {
-      userJustSelectedSingleOptionRef.current = false;
-      if (!isLastQuestion) {
-        setCurrentQuestionIndex((i) => i + 1);
-      } else {
-        const answers: RefineAnswer[] = questions
-          .filter((q) => (selections[q.id] || []).length > 0)
-          .map((q) => ({
-            questionId: q.id,
-            questionText: q.text,
-            selected: selections[q.id] || [],
-          }));
-        onSubmitAnswers(answers);
-        setCurrentQuestionIndex(0);
-        setSelections({});
-      }
-    }
-  }, [
-    currentQuestion,
-    currentSelections,
-    isLastQuestion,
-    questions,
-    selections,
-    onSubmitAnswers,
-  ]);
-
-  // Reset the ref when changing questions (e.g. navigating back)
-  useEffect(() => {
-    userJustSelectedSingleOptionRef.current = false;
-  }, [currentQuestionIndex]);
+  function toggleOption(questionId:string,option:string,multiSelect:boolean){
+    const current=selections[questionId]||[]
+    const selected=current.includes(option)
+    const next={...selections,[questionId]:selected?current.filter(o=>o!==option):multiSelect?[...current,option]:[option]}
+    setSelections(next)
+    if(!multiSelect&&!selected)handleContinue(next)
+  }
 
   const toggleType = useCallback((value: ContentType) => {
     setTypeSelections((prev) => {
@@ -998,7 +937,7 @@ export default function IntentRefineStep({
               )}
               <motion.button
                 whileTap={{ scale: 0.97 }}
-                onClick={handleContinue}
+                onClick={()=>handleContinue()}
                 disabled={!hasSelection}
                 className={`px-8 py-3.5 rounded-full font-semibold text-base transition-all duration-300 cursor-pointer ${
                   hasSelection

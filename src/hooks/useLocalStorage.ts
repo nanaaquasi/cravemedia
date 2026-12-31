@@ -7,6 +7,7 @@ export function useLocalStorage<T>(key: string, initialValue: T) {
   const [isHydrated, setIsHydrated] = useState(false);
 
   useEffect(() => {
+    const id = requestAnimationFrame(() => {
     try {
       const item = window.localStorage.getItem(key);
       if (item) {
@@ -16,6 +17,8 @@ export function useLocalStorage<T>(key: string, initialValue: T) {
       console.warn(`Error reading localStorage key "${key}":`, error);
     }
     setIsHydrated(true);
+    });
+    return () => cancelAnimationFrame(id);
   }, [key]);
 
   const setValue = useCallback(

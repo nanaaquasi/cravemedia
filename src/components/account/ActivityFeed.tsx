@@ -68,7 +68,7 @@ function ActivityIcon({ className }: { className?: string }) {
 }
 
 function ActivityItem({ activity }: { activity: Activity }) {
-  const meta = activity.metadata as any;
+  const meta = activity.metadata as {title?:string} | null;
 
   let icon = <Play className="w-4 h-4 text-blue-400" />;
   let bgColor = "bg-blue-500/10";
@@ -81,7 +81,7 @@ function ActivityItem({ activity }: { activity: Activity }) {
       content = (
         <p className="text-zinc-300 text-sm">
           Started journey{" "}
-          <span className="text-white font-medium">"{meta?.title}"</span>
+          <span className="text-white font-medium">&quot;{meta?.title}&quot;</span>
         </p>
       );
       break;
@@ -92,7 +92,7 @@ function ActivityItem({ activity }: { activity: Activity }) {
         <div className="space-y-1">
           <p className="text-zinc-300 text-sm">
             Completed journey{" "}
-            <span className="text-white font-medium">"{meta?.title}"</span>
+            <span className="text-white font-medium">&quot;{meta?.title}&quot;</span>
           </p>
           {activity.rating && (
             <div className="flex items-center gap-1 text-yellow-500 text-xs">
@@ -111,12 +111,12 @@ function ActivityItem({ activity }: { activity: Activity }) {
           <p className="text-zinc-300 text-sm">
             Watched{" "}
             <span className="text-white font-medium">
-              "{activity.item_title}"
+              &quot;{activity.item_title}&quot;
             </span>
           </p>
           {activity.review_text && (
             <div className="bg-zinc-800/50 p-2 rounded-lg text-zinc-400 text-xs italic border border-white/5">
-              "{activity.review_text}"
+              &quot;{activity.review_text}&quot;
             </div>
           )}
         </div>

@@ -31,7 +31,7 @@ export async function POST(request: Request) {
     if (error || !subscriptions || subscriptions.length === 0) {
       return NextResponse.json(
         { error: "No push subscriptions found for user" },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -54,10 +54,14 @@ export async function POST(request: Request) {
       try {
         await webpush.sendNotification(pushSubscription, payload);
         return { success: true };
-      } catch (err: any) {
+      } catch (err) {
         console.error("Error sending push to subscription:", sub.id, err);
         // If subscription is gone (410), delete it from DB
-        if (err.statusCode === 410 || err.statusCode === 404) {
+        if (
+          err instanceof Error &&
+          "statusCode" in err &&
+          (err.statusCode === 410 || err.statusCode === 404)
+        ) {
           await supabase.from("push_subscriptions").delete().eq("id", sub.id);
         }
         return { success: false, error: err };
@@ -67,8 +71,11 @@ export async function POST(request: Request) {
     const results = await Promise.all(sendPromises);
 
     return NextResponse.json({ success: true, results });
-  } catch (err: any) {
+  } catch (err) {
     console.error("Test push error:", err);
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Push failed" },
+      { status: 500 },
+    );
   }
 }

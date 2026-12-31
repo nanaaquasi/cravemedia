@@ -141,12 +141,12 @@ interface AnilistMedia {
 
 interface AnilistResponse<T> {
   data: T;
-  errors?: any[];
+  errors?: unknown[];
 }
 
 async function anilistFetch<T>(
   query: string,
-  variables: Record<string, any> = {},
+  variables: Record<string, unknown> = {},
 ): Promise<T> {
   return withRateLimit(async () => {
     const doFetch = async (retriesLeft = 2): Promise<T> => {
