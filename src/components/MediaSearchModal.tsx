@@ -1,4 +1,5 @@
 "use client";
+import { LogButton } from "@/components/tracking/Diary";
 
 import { useState, useEffect } from "react";
 import { X, Search, Loader2, Plus } from "lucide-react";
@@ -228,6 +229,7 @@ export default function MediaSearchModal({
                             </span>
                           ) : null}
                         </div>
+                        <LogButton item={item}/>
                         {onAddClick && (
                           <button
                             type="button"

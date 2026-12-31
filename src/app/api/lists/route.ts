@@ -1,3 +1,4 @@
+import type { CollectionItem } from "@/lib/supabase/types";
 import { createClient } from "@/lib/supabase/server";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
@@ -80,11 +81,12 @@ export async function GET(request: NextRequest) {
         id: c.id,
         name: c.name,
         description: "Collection",
-        items: c.collection_items.map((i: any) => ({
+        items: c.collection_items.map((i: CollectionItem) => ({
           ...i.metadata,
           title: i.title || i.metadata?.title || "Untitled",
           posterUrl: i.image_url || i.metadata?.posterUrl,
           type: i.media_type || i.metadata?.type || "movie",
+          externalId: i.metadata?.externalId ?? i.media_id,
           collectionItemId: i.id,
         })) as EnrichedRecommendation[],
         createdAt: c.created_at,

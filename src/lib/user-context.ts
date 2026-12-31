@@ -1,3 +1,5 @@
+import { enabled, preview } from "./tracking";
+import { getMovieDetails, getTVDetails } from "./tmdb";
 import { createClient } from "@/lib/supabase/server";
 import { UserRecommendContext } from "./types";
 
@@ -6,7 +8,12 @@ function parseTopGenres(raw: unknown): Array<{ genre: string; count: number }> {
   if (!raw || !Array.isArray(raw)) return [];
   return raw
     .map((item) => {
-      if (item && typeof item === "object" && "genre" in item && "count" in item) {
+      if (
+        item &&
+        typeof item === "object" &&
+        "genre" in item &&
+        "count" in item
+      ) {
         const genre = String((item as { genre: unknown }).genre);
         const count = Number((item as { count: unknown }).count);
         return !Number.isNaN(count) ? { genre, count } : null;
@@ -95,6 +102,40 @@ export async function getUserRecommendContext(
     const recentlyWatched: UserRecommendContext["recentlyWatched"] = [];
     const seenTitles = new Set<string>();
 
+    if (enabled && !preview) {
+      const { data } = await supabase
+        .from("media_activity_events")
+        .select("media_type,media_id,title,rating")
+        .eq("user_id", userId)
+        .in("kind", ["completed", "rewatch", "episode", "caught_up"])
+        .order("experienced_on", { ascending: false, nullsFirst: false })
+        .limit(50);
+      const keys = new Set<string>();
+      const unique = (data || []).filter((a) => {
+        const key = a.media_type + ":" + a.media_id;
+        if (keys.has(key)) return false;
+        keys.add(key);
+        return true;
+      });
+      const resolved = await Promise.all(
+        unique.slice(0, 15).map(async (a, i) => {
+          let title = a.title;
+          if (!title && i < 4 && ["movie", "tv"].includes(a.media_type)) {
+            const details = await (
+              a.media_type === "movie" ? getMovieDetails : getTVDetails
+            )(Number(a.media_id)).catch(() => null);
+            title = details?.title || details?.name;
+          }
+          return {
+            title,
+            media_type: a.media_type,
+            item_rating: a.rating,
+            status: "watched",
+          };
+        }),
+      );
+      collectionItems.unshift(...resolved);
+    }
     for (const item of collectionItems) {
       const title = item.title?.trim();
       if (title && !seenTitles.has(title.toLowerCase())) {

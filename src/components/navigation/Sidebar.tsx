@@ -1,4 +1,6 @@
 "use client";
+import { OpenLog, useDiary } from "@/components/tracking/Diary";
+import { LibraryBig } from "lucide-react";
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
@@ -36,6 +38,7 @@ export default function Sidebar({
   listsCount = 0,
 }: SidebarProps) {
   const pathname = usePathname();
+  const { active } = useDiary();
   const { user, isLoading } = useSession();
   const { setIsExpanded } = useSidebar();
   const [showGuestSignInCard, setShowGuestSignInCard] = useState(false);
@@ -115,8 +118,7 @@ export default function Sidebar({
         {/* Discover (second) */}
         {(() => {
           const { href, label, icon: Icon } = navItems[1];
-          const isActive =
-            pathname === href || pathname.startsWith(`${href}/`);
+          const isActive = pathname === href || pathname.startsWith(`${href}/`);
           return (
             <Link
               key={href}
@@ -136,73 +138,83 @@ export default function Sidebar({
           );
         })()}
 
-        {/* My Cravelists */}
-        <div
-          className="relative"
-          onMouseEnter={() => {
-            if (!user) {
-              updateGuestCardPosition();
-              setShowGuestSignInCard(true);
-            }
-          }}
-          onMouseLeave={() => {
-            if (!user) {
-              setShowGuestSignInCard(false);
-            }
-          }}
-        >
-          <button
-            ref={cravelistsButtonRef}
-            type="button"
-            onClick={() => {
-              if (user) {
-                onOpenSavedLists();
-              } else {
+        {active ? (
+          <>
+            <OpenLog />
+            <Link
+              href="/library"
+              className={`flex items-center gap-3 p-3 rounded-xl font-medium text-sm ${pathname === "/library" ? "bg-purple-500/20 text-purple-300" : "text-white/70 hover:bg-white/5"}`}
+            >
+              <LibraryBig size={20} />
+              Library
+            </Link>
+          </>
+        ) : (
+          <div
+            className="relative"
+            onMouseEnter={() => {
+              if (!user) {
                 updateGuestCardPosition();
-                setShowGuestSignInCard((v) => !v);
+                setShowGuestSignInCard(true);
               }
             }}
-            title={!user ? "Sign in to access your cravelists" : undefined}
-            className={`flex items-center gap-3 px-3 py-2.5 rounded-xl w-full
+            onMouseLeave={() => {
+              if (!user) {
+                setShowGuestSignInCard(false);
+              }
+            }}
+          >
+            <button
+              ref={cravelistsButtonRef}
+              type="button"
+              onClick={() => {
+                if (user) {
+                  onOpenSavedLists();
+                } else {
+                  updateGuestCardPosition();
+                  setShowGuestSignInCard((v) => !v);
+                }
+              }}
+              title={!user ? "Sign in to access your cravelists" : undefined}
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl w-full
               text-white/70 hover:text-white hover:bg-white/5 transition-colors cursor-pointer
               ${!user && showGuestSignInCard ? "bg-white/5 text-white" : ""}
               border border-transparent
               ${isExpanded ? "justify-start" : "justify-center"}`}
-            aria-label={`My ${CRAVELIST_LABEL}`}
-          >
-            <div className="relative shrink-0">
-              <BookMarked className="w-5 h-5" strokeWidth={2} />
-              {listsCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-purple-500 text-[10px] font-bold flex items-center justify-center">
-                  {listsCount > 99 ? "99+" : listsCount}
+              aria-label={`My ${CRAVELIST_LABEL}`}
+            >
+              <div className="relative shrink-0">
+                <BookMarked className="w-5 h-5" strokeWidth={2} />
+                {listsCount > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-purple-500 text-[10px] font-bold flex items-center justify-center">
+                    {listsCount > 99 ? "99+" : listsCount}
+                  </span>
+                )}
+              </div>
+              {isExpanded && (
+                <span className="text-sm font-medium truncate">
+                  My {CRAVELIST_LABEL}
                 </span>
               )}
-            </div>
-            {isExpanded && (
-              <span className="text-sm font-medium truncate">
-                My {CRAVELIST_LABEL}
-              </span>
+            </button>
+
+            {!user && (
+              <CravelistsSignInCard
+                isOpen={
+                  showGuestSignInCard &&
+                  guestCardTop !== null &&
+                  guestCardLeft !== null
+                }
+                onClose={() => setShowGuestSignInCard(false)}
+                top={guestCardTop ?? 0}
+                left={guestCardLeft ?? 0}
+              />
             )}
-          </button>
-
-          {!user && (
-            <CravelistsSignInCard
-              isOpen={
-                showGuestSignInCard &&
-                guestCardTop !== null &&
-                guestCardLeft !== null
-              }
-              onClose={() => setShowGuestSignInCard(false)}
-              top={guestCardTop ?? 0}
-              left={guestCardLeft ?? 0}
-            />
-          )}
-        </div>
-
+          </div>
+        )}
         {/* Calendar, Profile */}
         {navItems.slice(2).map(({ href, label, icon: Icon }) => {
-          const isActive =
-            pathname === href || pathname.startsWith(`${href}/`);
+          const isActive = pathname === href || pathname.startsWith(`${href}/`);
           return (
             <Link
               key={href}

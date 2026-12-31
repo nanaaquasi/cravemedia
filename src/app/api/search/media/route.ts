@@ -12,6 +12,7 @@ import { EnrichedRecommendation } from "@/lib/types";
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const q = searchParams.get("q");
+  const quick = searchParams.get("mode") === "quick";
   const type = searchParams.get("type"); // movie, tv, anime, book, all
 
   if (!q) {
@@ -35,7 +36,9 @@ export async function GET(request: Request) {
               let rating: number | null = m.vote_average
                 ? Math.round(m.vote_average * 10) / 10
                 : null;
-              const imdbRating = await getImdbRatingForTmdbId(m.id, "movie");
+              const imdbRating = quick
+                ? null
+                : await getImdbRatingForTmdbId(m.id, "movie");
               if (imdbRating != null) rating = imdbRating;
               return {
                 title: m.title,
@@ -58,7 +61,9 @@ export async function GET(request: Request) {
               let rating: number | null = s.vote_average
                 ? Math.round(s.vote_average * 10) / 10
                 : null;
-              const imdbRating = await getImdbRatingForTmdbId(s.id, "tv");
+              const imdbRating = quick
+                ? null
+                : await getImdbRatingForTmdbId(s.id, "tv");
               if (imdbRating != null) rating = imdbRating;
               return {
                 title: s.name,
@@ -99,13 +104,41 @@ export async function GET(request: Request) {
       }
     });
 
-    const nestedResults = await Promise.all(searchPromises);
+    const settled = await Promise.allSettled(
+      searchPromises.map(async (promise) =>
+        quick
+          ? Promise.race([
+              promise,
+              new Promise<never>((_, reject) =>
+                setTimeout(() => reject(Error("Timeout")), 3000),
+              ),
+            ])
+          : promise,
+      ),
+    );
+    const nestedResults = settled.flatMap((r) =>
+      r.status === "fulfilled" ? [r.value] : [],
+    );
+    if (!nestedResults.length) throw Error("Search unavailable");
     results = nestedResults
       .flat()
       .filter((item) => item.externalId != null);
 
     // Sort by rating to surface better results first
-    results.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+    if (quick) {
+      const term = q.trim().toLowerCase();
+      const rank = (item: EnrichedRecommendation) => {
+        const title = item.title.toLowerCase();
+        return title === term
+          ? 0
+          : title.startsWith(term)
+            ? 1
+            : title.includes(term)
+              ? 2
+              : 3;
+      };
+      results.sort((a, b) => rank(a) - rank(b));
+    } else results.sort((a, b) => (b.rating || 0) - (a.rating || 0));
   } catch (error) {
     console.error("Manual search error:", error);
     return NextResponse.json({ error: "Search failed" }, { status: 500 });

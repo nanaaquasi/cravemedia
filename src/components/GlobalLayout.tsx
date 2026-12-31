@@ -1,4 +1,5 @@
 "use client";
+import {DiaryProvider} from "@/components/tracking/Diary";
 
 import { useState, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
@@ -75,7 +76,7 @@ export default function GlobalLayout({
 }) {
   return (
     <SidebarProvider>
-      <GlobalLayoutContent>{children}</GlobalLayoutContent>
+      <DiaryProvider><GlobalLayoutContent>{children}</GlobalLayoutContent></DiaryProvider>
     </SidebarProvider>
   );
 }

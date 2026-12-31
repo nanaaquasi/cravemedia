@@ -1,4 +1,5 @@
 "use client";
+import { LogButton } from "@/components/tracking/Diary";
 
 import { useState } from "react";
 import Image from "next/image";
@@ -94,6 +95,7 @@ export default function JourneyItemCard({
               {item.type === "movie" ? "🎬" : item.type === "tv" ? "📺" : "📚"}
             </div>
           )}
+          <div className="absolute bottom-2 right-2 z-20"><LogButton item={item}/></div>
           <div className="absolute top-1 right-1 z-20 flex gap-1">
             <div className="px-1.5 py-0.5 rounded bg-black/60 text-xs font-medium text-white/90 capitalize">
               {item.type === "tv" ? "TV" : item.type}

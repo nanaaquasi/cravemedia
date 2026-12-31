@@ -12,6 +12,12 @@ export type Database = {
   };
   public: {
     Tables: {
+      media_activity_events: {
+        Row: import("../tracking").Activity & {user_id:string;legacy_key:string|null;removed:boolean};
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       activities: {
         Row: {
           activity_type: string;
@@ -747,6 +753,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      tracking_command: { Args: {cmd: import("../tracking").Command}; Returns: undefined };
       update_user_stats: { Args: { p_user_id: string }; Returns: undefined };
       update_user_streak: { Args: { p_user_id: string }; Returns: undefined };
     };

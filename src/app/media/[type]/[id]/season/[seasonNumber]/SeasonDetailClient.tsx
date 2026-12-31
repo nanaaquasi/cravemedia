@@ -1,5 +1,6 @@
 "use client";
 
+import { useDiary } from "@/components/tracking/Diary";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -50,11 +51,28 @@ export default function SeasonDetailClient({
   highlightEpisodeNumber,
 }: SeasonDetailClientProps) {
   const highlightedRef = useRef<HTMLDivElement>(null);
-  const [episodeProgress, setEpisodeProgress] = useState(initialProgress);
+  const [legacyProgress, setEpisodeProgress] = useState(initialProgress);
   const [updatingEpisode, setUpdatingEpisode] = useState<number | null>(null);
   const [updatingSeason, setUpdatingSeason] = useState(false);
 
   const router = useRouter();
+  const diary = useDiary();
+  const privateEpisodes = diary.rows.filter(
+    (a) =>
+      a.media_type === "tv" &&
+      a.media_id === mediaId &&
+      a.season === seasonDetails.seasonNumber,
+  );
+  const episodeProgress =
+    diary.active && diary.ready
+      ? Object.fromEntries(privateEpisodes.map((a) => [a.episode, "watched"]))
+      : legacyProgress;
+  const item = {
+    title: showTitle,
+    type: "tv" as const,
+    externalId: mediaId,
+    posterUrl,
+  };
   const watchedCount = Object.values(episodeProgress).filter(
     (s) => s === "watched",
   ).length;
@@ -76,6 +94,16 @@ export default function SeasonDetailClient({
   }, [highlightEpisodeNumber]);
 
   const handleEpisodeToggle = async (epNum: number) => {
+    if (diary.active) {
+      const edit = privateEpisodes.find((a) => a.episode === epNum);
+      diary.open({
+        item,
+        edit,
+        season: seasonDetails.seasonNumber,
+        episode: epNum,
+      });
+      return;
+    }
     setUpdatingEpisode(epNum);
     const current = episodeProgress[epNum];
     const next: EpisodeStatus = current === "watched" ? "not_seen" : "watched";
@@ -93,6 +121,14 @@ export default function SeasonDetailClient({
   };
 
   const handleSeasonToggle = async () => {
+    if (diary.active) {
+      diary.open({
+        item,
+        season: seasonDetails.seasonNumber,
+        wholeSeason: true,
+      });
+      return;
+    }
     setUpdatingSeason(true);
     if (isSeasonFullyWatched) {
       const { error } = await markSeasonUnwatched(
@@ -244,10 +280,12 @@ export default function SeasonDetailClient({
                   <HelpCircle className="w-4 h-4" />
                 </span>
               </div>
-              {canTrackProgress && (
+              {(canTrackProgress || diary.active) && (
                 <button
                   onClick={handleSeasonToggle}
-                  disabled={updatingSeason}
+                  disabled={
+                    updatingSeason || (diary.active && isSeasonFullyWatched)
+                  }
                   className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors cursor-pointer disabled:opacity-50 border ${
                     isSeasonFullyWatched
                       ? "bg-green-500/20 text-green-400 border-green-500/30 hover:bg-green-500/[0.3]"
@@ -325,12 +363,18 @@ export default function SeasonDetailClient({
                           )}
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
-                          {canTrackProgress && (
+                          {(canTrackProgress || diary.active) && (
                             <button
                               onClick={() =>
                                 handleEpisodeToggle(ep.episodeNumber)
                               }
-                              disabled={isUpdating}
+                              disabled={
+                                isUpdating ||
+                                (diary.active &&
+                                  (!ep.airDate ||
+                                    ep.airDate >
+                                      new Date().toISOString().slice(0, 10)))
+                              }
                               className={`p-2 rounded-lg transition-colors cursor-pointer disabled:opacity-50 ${
                                 isWatched
                                   ? "bg-green-500/20 text-green-400 hover:bg-green-500/[0.3]"
@@ -338,7 +382,9 @@ export default function SeasonDetailClient({
                               }`}
                               title={
                                 isWatched
-                                  ? "Mark as unwatched"
+                                  ? diary.active
+                                    ? "Edit entry"
+                                    : "Mark as unwatched"
                                   : "Mark as watched"
                               }
                             >

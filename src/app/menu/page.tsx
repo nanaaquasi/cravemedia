@@ -1,9 +1,11 @@
 "use client";
+import { enabled, preview } from "@/lib/tracking";
+import { Calendar } from "lucide-react";
 
 import { useSession } from "@/context/SessionContext";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { User, Settings, LogOut, ChevronRight, Bell } from "lucide-react";
+import { User, Settings, LogOut, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { PushNotificationToggle } from "@/components/PushNotificationToggle";
 
@@ -17,10 +19,12 @@ export default function MenuPage() {
     router.push("/");
   };
 
-  if (!user) {
+  if (!user && !preview) {
     return (
       <main className="flex-1 p-4 md:p-8 max-w-lg mx-auto w-full pt-20 md:pt-8 min-h-screen">
-        <h1 className="text-3xl font-bold text-white mb-6 tracking-tight">Menu</h1>
+        <h1 className="text-3xl font-bold text-white mb-6 tracking-tight">
+          Menu
+        </h1>
         <div className="liquid-glass rounded-2xl p-6 text-center border border-white/10">
           <p className="text-zinc-400 mb-6 font-medium">Have an account?</p>
           <button
@@ -36,9 +40,20 @@ export default function MenuPage() {
 
   return (
     <main className="flex-1 flex flex-col p-4 md:p-8 max-w-lg mx-auto w-full pt-20 md:pt-8 rounded-3xl min-h-screen pwa-safe-area-main pb-24">
-      <h1 className="text-3xl font-bold text-white mb-6 tracking-tight">Menu</h1>
+      <h1 className="text-3xl font-bold text-white mb-6 tracking-tight">
+        Menu
+      </h1>
 
       <div className="space-y-4">
+        {enabled && (
+          <Link
+            className="flex items-center gap-3 p-4 rounded-2xl liquid-glass border border-white/10"
+            href="/calendar"
+          >
+            <Calendar className="text-purple-300" />
+            Calendar
+          </Link>
+        )}
         <Link
           href="/profile"
           className="flex items-center justify-between p-4 rounded-2xl liquid-glass border border-white/10 active:scale-[0.98] transition-all"
@@ -49,7 +64,9 @@ export default function MenuPage() {
             </div>
             <div>
               <p className="font-semibold text-white">Your Profile</p>
-              <p className="text-xs text-zinc-400">View your media diet & stats</p>
+              <p className="text-xs text-zinc-400">
+                View your media diet & stats
+              </p>
             </div>
           </div>
           <ChevronRight className="w-5 h-5 text-white/30" />

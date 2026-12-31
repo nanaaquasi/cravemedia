@@ -1,4 +1,6 @@
 "use client";
+import {keyOf,highlight} from "@/lib/tracking";
+import {useDiary, LogButton } from "@/components/tracking/Diary";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -30,6 +32,8 @@ export default function RecommendationItem({
   posterGridToolbarRight,
 }: RecommendationItemProps) {
   const [imgError, setImgError] = useState(false);
+  const diary=useDiary();
+  watchHighlight=highlight(diary.latest.get(keyOf(item)))??watchHighlight;
   const hasGridOwnerToolbar = Boolean(posterGridToolbarRight);
 
   const typeIcon =
@@ -200,6 +204,7 @@ export default function RecommendationItem({
         className="absolute right-3 top-1/2 -translate-y-1/2 flex flex-col items-center gap-2 opacity-100"
         onClick={(e) => e.stopPropagation()}
       >
+        <LogButton item={item}/>
         {onAddToList && (
           <button
             onClick={(e) => {
@@ -312,6 +317,7 @@ export default function RecommendationItem({
           </div>
         )}
 
+        <div className="absolute top-10 right-2 z-20"><LogButton item={item}/></div>
         {/* Bottom: media type + optional slot (cravelist status) or search actions */}
         <div className="absolute bottom-2 left-2 right-2 z-10 flex items-end justify-between gap-2">
           <span className="text-[10px] px-2 py-1 rounded-full bg-black/60 backdrop-blur-sm text-white/95 font-medium shrink-0 max-w-[45%] truncate">
@@ -432,6 +438,7 @@ export default function RecommendationItem({
           </div>
         )}
 
+        <div className="absolute top-10 right-2 z-20"><LogButton item={item}/></div>
         {/* Bottom: media type + optional cravelist slot or search actions */}
         <div className="absolute bottom-2 left-2 right-2 z-10 flex items-end justify-between gap-2">
           <span className="text-[10px] px-2 py-1 rounded-full bg-black/60 backdrop-blur-sm text-white/95 font-medium shrink-0 max-w-[45%] truncate">

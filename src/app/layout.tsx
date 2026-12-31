@@ -1,3 +1,4 @@
+import {enabled as trackingEnabled} from "@/lib/tracking";
 import type { Metadata } from "next";
 import { Syne } from "next/font/google";
 import NextTopLoader from "nextjs-toploader";
@@ -124,7 +125,7 @@ export default async function RootLayout({
           showSpinner={false}
           crawlSpeed={200}
         />
-        <SerwistProvider swUrl="/serwist/sw.js" cacheOnNavigation={false}>
+        <SerwistProvider swUrl="/serwist/sw.js" cacheOnNavigation={false} reloadOnOnline={!trackingEnabled}>
           <SessionProvider initialUser={initialUser}>
             <ListsProvider>
               <NetworkStatusIndicator />

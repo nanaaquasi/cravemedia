@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "extension": "cd extension && npm run build"
+    "extension": "cd extension && npm run build",
+    "test": "node tests/run.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.74.0",
@@ -35,6 +36,7 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@serwist/turbopack": "^9.5.7",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
@@ -45,6 +47,7 @@
     "esbuild": "^0.27.5",
     "eslint": "^9",
     "eslint-config-next": "16.1.6",
+    "prettier": "^3.10.3",
     "serwist": "^9.5.7",
     "tailwindcss": "^4",
     "typescript": "^5.9.3"

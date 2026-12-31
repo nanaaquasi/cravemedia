@@ -74,7 +74,7 @@ function AskFlow({ initialQuery }: { initialQuery: string }) {
   const navigating = useRef(false);
 
   useEffect(() => {
-    if (initialQuery) track("Search", { query: initialQuery.trim() });
+    if (initialQuery) track("Search");
   }, [initialQuery]);
 
   useEffect(() => {
@@ -82,7 +82,7 @@ function AskFlow({ initialQuery }: { initialQuery: string }) {
   }, [router, showTypeSelect, refine.step]);
 
   const handleSubmit = useCallback((query: string) => {
-    track("Search", { query: query.trim() });
+    track("Search");
     setPendingQuery(query);
     setPendingReferenceTitles([]);
     const inferred = inferContentTypesFromQuery(query);

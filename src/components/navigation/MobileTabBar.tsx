@@ -1,4 +1,5 @@
 "use client";
+import { OpenLog, useDiary } from "@/components/tracking/Diary";
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -24,6 +25,7 @@ export default function MobileTabBar({
   onOpenSavedLists,
   listsCount = 0,
 }: MobileTabBarProps) {
+  const { active } = useDiary();
   const pathname = usePathname();
   const router = useRouter();
   const { user, isLoading } = useSession();
@@ -70,62 +72,81 @@ export default function MobileTabBar({
                   isActive ? "text-purple-400" : "text-white/50"
                 }`}
               >
-                {label}
+                {active && href === "/" ? "Ask" : label}
               </span>
             </Link>
           );
         })}
 
-        <button
-          type="button"
-          onClick={() => {
-            if (user) {
-              onOpenSavedLists();
-            } else {
-              router.push(
-                `/login?next=${encodeURIComponent(LISTS_LOGIN_NEXT)}`,
-              );
-            }
-          }}
-          className="flex flex-col items-center justify-center gap-1 flex-1 py-2 min-w-0 active:scale-95 transition-transform cursor-pointer"
-          aria-label={cravelistLabel}
-        >
-          <span className="relative inline-flex">
-            <BookMarked
-              className={`w-6 h-6 ${
+        {active ? (
+          <OpenLog mobile />
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              if (user) {
+                onOpenSavedLists();
+              } else {
+                router.push(
+                  `/login?next=${encodeURIComponent(LISTS_LOGIN_NEXT)}`,
+                );
+              }
+            }}
+            className="flex flex-col items-center justify-center gap-1 flex-1 py-2 min-w-0 active:scale-95 transition-transform cursor-pointer"
+            aria-label={cravelistLabel}
+          >
+            <span className="relative inline-flex">
+              <BookMarked
+                className={`w-6 h-6 ${
+                  listsActive ? "text-purple-400" : "text-white/50"
+                }`}
+                strokeWidth={listsActive ? 2.5 : 2}
+              />
+              {listsCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[14px] h-3.5 px-0.5 rounded-full bg-purple-500 text-[9px] font-bold flex items-center justify-center text-white">
+                  {listsCount > 99 ? "99+" : listsCount}
+                </span>
+              )}
+            </span>
+            <span
+              className={`text-[11px] font-medium leading-tight text-center px-0.5 ${
                 listsActive ? "text-purple-400" : "text-white/50"
               }`}
-              strokeWidth={listsActive ? 2.5 : 2}
-            />
-            {listsCount > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[14px] h-3.5 px-0.5 rounded-full bg-purple-500 text-[9px] font-bold flex items-center justify-center text-white">
-                {listsCount > 99 ? "99+" : listsCount}
-              </span>
-            )}
-          </span>
-          <span
-            className={`text-[11px] font-medium leading-tight text-center px-0.5 ${
-              listsActive ? "text-purple-400" : "text-white/50"
-            }`}
-          >
-            {cravelistLabel}
-          </span>
-        </button>
+            >
+              {cravelistLabel}
+            </span>
+          </button>
+        )}
 
-        {tabs.slice(2).map(({ href, label, icon: Icon }) => {
-          const isActive =
-            pathname === href || pathname.startsWith(`${href}/`);
+        {tabs.slice(2).map((tab) => {
+          const {
+            href,
+            label,
+            icon: Icon,
+          } = active && tab.href === "/calendar"
+            ? { href: "/library", label: "Library", icon: BookMarked }
+            : tab;
+          const isActive = pathname === href || pathname.startsWith(`${href}/`);
           const isMenu = href === "/menu";
-          const profileHref = isMenu ? (user ? "/menu" : "/login") : href;
-          const profileLabel =
-            isLoading ? "..." : isMenu && !user ? "Sign in" : label;
+          const profileHref = isMenu
+            ? user || active
+              ? "/menu"
+              : "/login"
+            : href;
+          const profileLabel = isLoading
+            ? "..."
+            : isMenu && !active && !user
+              ? "Sign in"
+              : label;
 
           return (
             <Link
               key={href}
               href={profileHref}
               className="flex flex-col items-center justify-center gap-1 flex-1 py-2 min-w-0 active:scale-95 transition-transform cursor-pointer"
-              aria-label={isMenu && !user && !isLoading ? "Sign in" : label}
+              aria-label={
+                isMenu && !active && !user && !isLoading ? "Sign in" : label
+              }
             >
               <Icon
                 className={`w-6 h-6 ${

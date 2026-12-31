@@ -1,4 +1,6 @@
 "use client";
+import {enabled} from "@/lib/tracking";
+import {useDiary,LogButton} from "@/components/tracking/Diary";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
@@ -397,6 +399,8 @@ export default function MediaDetailClient({
     }
   };
 
+  const {remember}=useDiary()
+  useEffect(()=>{if(enabled)remember({title:details.title,type:details.type,externalId:mediaId,posterUrl:details.posterUrl,runtime:details.runtime})},[remember,details,mediaId])
   const isBook = details.type === "book";
   const collectionItem: EnrichedRecommendation = {
     title: details.title,
@@ -582,7 +586,8 @@ export default function MediaDetailClient({
                     Play trailer
                   </button>
                 )}
-                {statusConfig && (
+                <LogButton item={collectionItem} label/>
+            {!enabled && statusConfig && (
                   <div
                     ref={statusRefMobile}
                     className="relative"
@@ -896,7 +901,8 @@ export default function MediaDetailClient({
               </button>
             )}
 
-            {statusConfig && (
+            <LogButton item={collectionItem} label/>
+            {!enabled && statusConfig && (
               <div
                 ref={statusRef}
                 className="relative"

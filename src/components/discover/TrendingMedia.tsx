@@ -1,4 +1,6 @@
 "use client";
+import {keyOf,highlight} from "@/lib/tracking";
+import {useDiary, LogButton } from "@/components/tracking/Diary";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -71,6 +73,8 @@ function MediaCard({
   onQuickAdd: () => void;
 }) {
   const [imgError, setImgError] = useState(false);
+  const diary=useDiary();
+  watchHighlight=highlight(diary.latest.get(keyOf(tmdbDiscoverItemToEnriched(item))))??watchHighlight;
   const displayRating =
     item.rating != null && item.rating > 0
       ? (item.rating / 10).toFixed(1)
@@ -142,6 +146,7 @@ function MediaCard({
             ★ {displayRating}
           </span>
         )}
+        <div className="absolute bottom-1 right-9 z-20"><LogButton item={tmdbDiscoverItemToEnriched(item)}/></div>
         {showQuickAdd && (
           <button
             type="button"

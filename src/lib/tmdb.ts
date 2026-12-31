@@ -57,6 +57,8 @@ function isLikelyAnime(result: TMDBSearchResult): boolean {
 }
 
 interface TMDBDetails {
+  title?: string;
+  name?: string;
   id: number;
   runtime?: number;
   number_of_seasons?: number;
@@ -366,8 +368,7 @@ export async function getTVSeasonDetails(
   ]);
 
   const seriesImdbId = extIds?.imdb_id?.trim();
-  const useImdb =
-    seriesImdbId?.startsWith("tt") && !!process.env.OMDB_API_KEY;
+  const useImdb = seriesImdbId?.startsWith("tt") && !!process.env.OMDB_API_KEY;
 
   const episodesRaw = data.episodes ?? [];
   const episodes: SeasonEpisode[] = await mapPool(
@@ -419,7 +420,7 @@ export async function getTVSeasonDetails(
   const voteAverage =
     episodes.length > 0
       ? episodes.reduce((s, e) => s + e.voteAverage, 0) / episodes.length
-      : data.vote_average ?? 0;
+      : (data.vote_average ?? 0);
 
   return {
     seasonNumber: data.season_number ?? seasonNumber,
@@ -443,8 +444,7 @@ export async function getTVEpisodeRatings(
   if (numSeasons < 1) return [];
 
   const seriesImdbId = extIds?.imdb_id?.trim();
-  const useImdb =
-    seriesImdbId?.startsWith("tt") && !!process.env.OMDB_API_KEY;
+  const useImdb = seriesImdbId?.startsWith("tt") && !!process.env.OMDB_API_KEY;
 
   const seasonNumbers = Array.from({ length: numSeasons }, (_, i) => i + 1);
 
@@ -1045,4 +1045,31 @@ export async function getPersonCombinedCredits(
   } catch {
     return [];
   }
+}
+
+/** Lightweight episode index without per-episode IMDb requests. */
+export async function airedEpisodes(id: number) {
+  const today = new Date().toISOString().slice(0, 10);
+  const seasons = await getTVSeasons(id);
+  const groups = await mapPool(
+    seasons.filter((s) => !s.airDate || s.airDate <= today),
+    4,
+    async (s) => {
+      const data = await tmdbFetch<{
+        episodes: {
+          episode_number: number;
+          air_date: string | null;
+          runtime?: number;
+        }[];
+      }>(`/tv/${id}/season/${s.seasonNumber}`);
+      return data.episodes
+        .filter((e) => e.air_date && e.air_date <= today)
+        .map((e) => ({
+          season: s.seasonNumber,
+          episode: e.episode_number,
+          minutes: e.runtime || null,
+        }));
+    },
+  );
+  return groups.flat();
 }

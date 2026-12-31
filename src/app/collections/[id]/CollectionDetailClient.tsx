@@ -3,6 +3,8 @@
 import { Collection, CollectionItem } from "@/lib/supabase/types";
 import type { SessionUser } from "@/app/api/auth/session/route";
 import { EnrichedRecommendation } from "@/lib/types";
+import { useDiary } from "@/components/tracking/Diary";
+import { highlight } from "@/lib/tracking";
 import RecommendationItem from "@/components/RecommendationItem";
 import {
   ArrowLeft,
@@ -413,7 +415,14 @@ export default function CollectionDetailClient({
       ? `${window.location.origin}/collections/${collection.id}`
       : "";
 
+  const diary = useDiary();
   const getItemStatus = (item: CollectionItem): WatchStatus =>
+    (isOwner &&
+      highlight(
+        diary.latest.get(
+          item.media_type + ":" + (item.metadata?.externalId ?? item.media_id),
+        ),
+      )) ||
     normalizeCollectionItemStatus(item);
 
   const filteredItems =
@@ -1294,7 +1303,13 @@ function SortableItemWrapper({
     opacity: isDragging ? 0.5 : 1,
   };
 
-  const item = dbItem.metadata as unknown as EnrichedRecommendation;
+  const item = {
+    ...dbItem.metadata,
+    externalId: dbItem.metadata?.externalId ?? dbItem.media_id,
+    type: dbItem.media_type,
+    title: dbItem.title || dbItem.metadata?.title,
+    posterUrl: dbItem.image_url || dbItem.metadata?.posterUrl,
+  } as EnrichedRecommendation;
   const rawStatus = dbItem.status as string | undefined;
   const currentStatus: WatchStatus =
     rawStatus === "finished"
