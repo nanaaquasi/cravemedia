@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, useSyncExternalStore } from "react";
 
 interface NetworkStatus {
   /** Whether the browser is currently online */
@@ -9,15 +9,21 @@ interface NetworkStatus {
   wasOffline: boolean;
 }
 
+function subscribeNetwork(update: () => void) {
+  window.addEventListener("online", update);
+  window.addEventListener("offline", update);
+  return () => {
+    window.removeEventListener("online", update);
+    window.removeEventListener("offline", update);
+  };
+}
+
 export function useNetworkStatus(): NetworkStatus {
-  const [isOnline, setIsOnline] = useState(
-    typeof navigator !== "undefined" ? navigator.onLine : true,
-  );
+  const isOnline = useSyncExternalStore(subscribeNetwork, () => navigator.onLine, () => true);
   const [wasOffline, setWasOffline] = useState(false);
   const wasOfflineRef = useRef(false);
 
   const handleOnline = useCallback(() => {
-    setIsOnline(true);
     if (wasOfflineRef.current) {
       setWasOffline(true);
       // Clear the "back online" state after 4 seconds
@@ -27,7 +33,6 @@ export function useNetworkStatus(): NetworkStatus {
   }, []);
 
   const handleOffline = useCallback(() => {
-    setIsOnline(false);
     wasOfflineRef.current = true;
   }, []);
 

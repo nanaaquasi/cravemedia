@@ -237,7 +237,7 @@ function AskFlow({ initialQuery }: { initialQuery: string }) {
         />
       )}
 
-      <div className="flex flex-col justify-center relative min-h-[calc(100dvh-8rem)] shrink-0">
+      <div className="ask-hero flex flex-col justify-center relative min-h-[calc(100dvh-8rem)] shrink-0">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 motion-reduce:hidden"
@@ -253,6 +253,9 @@ function AskFlow({ initialQuery }: { initialQuery: string }) {
         />
         <div className="relative z-10 flex flex-col items-center">
           <div className="flex flex-col items-center text-center w-full max-w-3xl mx-auto px-1 md:px-6 lg:px-8 xl:px-10 mb-2 mt-10">
+            <div className="year-greeting">
+              <span aria-hidden>✦</span> Hello 2027 <span aria-hidden>✦</span>
+            </div>
             <h1 className="text-3xl md:text-5xl font-bold tracking-tight mb-4">
               <span className="text-white">Ask Craveo</span>
               <br />

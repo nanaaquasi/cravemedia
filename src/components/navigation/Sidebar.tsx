@@ -73,7 +73,7 @@ export default function Sidebar({
       {/* Logo */}
       <Link
         href="/"
-        className="flex items-center gap-3 px-4 h-16 shrink-0 border-b border-white/5"
+        className="craveo-brand flex items-center gap-3 px-4 h-16 shrink-0 border-b border-white/5"
       >
         <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-sm font-bold shadow-lg shadow-purple-500/25 shrink-0">
           C

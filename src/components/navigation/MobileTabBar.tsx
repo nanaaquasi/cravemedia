@@ -35,7 +35,7 @@ export default function MobileTabBar({
 
   return (
     <nav
-      className="fixed bottom-0 left-0 right-0 z-50 md:hidden
+      className="mobile-tabs fixed bottom-0 left-0 right-0 z-50 md:hidden
         bg-white/[0.06] backdrop-blur-2xl
         border-t border-white/10
         shadow-[0_-4px_24px_rgba(0,0,0,0.2)]"

@@ -1,0 +1,130 @@
+.year-greeting { display: none; }
+
+body:has([data-new-year]) {
+  background:
+    radial-gradient(ellipse 76% 57% at 25% 0%, #46246480, transparent),
+    radial-gradient(ellipse 54% 56% at 100% 12%, #aa51352b, transparent),
+    radial-gradient(ellipse 72% 48% at 70% 108%, #72275b66, transparent),
+    #06050e;
+  background-attachment: fixed;
+  isolation: isolate;
+}
+
+/* Keep the snow behind page content, including the legal pages' own mesh. */
+[data-new-year] .bg-gradient-mesh { background: transparent; }
+
+body:has([data-new-year])::before,
+body:has([data-new-year])::after {
+  content: "";
+  position: fixed;
+  inset: -420px 0 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url(/snow-2027.svg) repeat;
+}
+
+body:has([data-new-year])::after {
+  top: 0;
+  background-position: 85px 20px;
+  background-size: 310px;
+  opacity: .46;
+}
+
+[data-new-year] .craveo-brand::after {
+  content: "✦ 2027";
+  color: #ffda96;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .09em;
+  margin-left: auto;
+}
+
+[data-new-year] .mobile-tabs {
+  border-top-color: #ffdc9952;
+  background-color: #21142dbf;
+}
+
+[data-new-year] .year-greeting {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  margin-bottom: 1.15rem;
+  color: #ffdb9c;
+  text-shadow: 0 0 18px #ffb35a70;
+  font-size: .86rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+
+.year-greeting::before, .year-greeting::after {
+  content: "";
+  height: 1px;
+  width: clamp(1.5rem, 6vw, 5rem);
+  background: linear-gradient(90deg, transparent, #ffce84ad);
+}
+.year-greeting::after { transform: rotate(180deg); }
+
+[data-new-year] .ask-hero h1 span:last-child {
+  background-image: linear-gradient(100deg, #ffdf9d, #ffa7bf, #d19bff, #ffdf9d);
+  background-size: 150% auto;
+}
+
+[data-new-year] .ask-hero::before,
+[data-new-year] .ask-hero::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  width: min(24%, 340px);
+  aspect-ratio: 1;
+  top: -20px;
+  left: -5%;
+  background: url(/celebrate-2027.svg) center / contain no-repeat;
+  opacity: .86;
+}
+[data-new-year] .ask-hero::after {
+  left: auto;
+  right: -5%;
+  width: min(22%, 320px);
+  top: -12px;
+  transform: rotate(32deg);
+  filter: hue-rotate(-72deg);
+}
+@media (max-width: 1280px) {
+  [data-new-year] .ask-hero::before,
+  [data-new-year] .ask-hero::after {
+    width: min(27%, 175px);
+    top: -18px;
+  }
+}
+@media (max-width: 767px) {
+  [data-new-year] .ask-hero { padding-top: 2.75rem; }
+  [data-new-year] .ask-hero::before { left: -10px; width: min(34%, 175px); }
+  [data-new-year] .ask-hero::after { right: -10px; width: min(31%, 155px); top: -10px; }
+  [data-new-year] .ask-hero h1 { text-wrap: balance; }
+  [data-new-year] .year-greeting { font-size: .75rem; gap: .5rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:has([data-new-year])::before {
+    animation: new-year-snow 28s linear infinite;
+  }
+  [data-new-year] .ask-hero::before,
+  [data-new-year] .ask-hero::after {
+    animation: new-year-spark 6s ease-out both;
+  }
+  [data-new-year] .ask-hero::after { animation-delay: .35s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-new-year] .ask-hero::before,
+  [data-new-year] .ask-hero::after { content: none; }
+  [data-new-year] .ask-hero h1 span:last-child { animation: none; }
+}
+@keyframes new-year-snow {
+  to { transform: translateY(420px); }
+}
+@keyframes new-year-spark {
+  0% { opacity: 0; scale: .65; }
+  18% { opacity: 1; scale: .95; }
+  66% { opacity: .85; scale: 1; }
+  100% { opacity: 0; scale: 1.05; visibility: hidden; }
+}

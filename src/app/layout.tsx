@@ -4,6 +4,9 @@ import NextTopLoader from "nextjs-toploader";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
+import "./new-year.css";
+import NewYearTheme from "@/components/NewYearTheme";
+import { isNewYear } from "@/lib/new-year";
 import GlobalLayout from "@/components/GlobalLayout";
 import { getSessionUser } from "@/lib/auth/get-session-user";
 import { SerwistProvider } from "./serwist";
@@ -125,7 +128,9 @@ export default async function RootLayout({
           <SessionProvider initialUser={initialUser}>
             <ListsProvider>
               <NetworkStatusIndicator />
-              <GlobalLayout>{children}</GlobalLayout>
+              <NewYearTheme initial={isNewYear(new Date().getTime())}>
+                <GlobalLayout>{children}</GlobalLayout>
+              </NewYearTheme>
               <PWAInstallPrompt />
               <PWAUpdatePrompt />
             </ListsProvider>
