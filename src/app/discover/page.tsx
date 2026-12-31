@@ -16,6 +16,9 @@ import type { Journey } from "@/components/account/queries";
 async function Trending() {
   // Only the public catalog is shared. Reuse the layout's request-scoped user.
   const [media, user] = await Promise.all([getTrendingMedia(), getSessionUser()]);
+  // Only signed-in Quick Add needs a synopsis. Keep the shared catalog intact.
+  const forCards = (rows: typeof media.trending) =>
+    user ? rows : rows.map(row => ({ ...row, overview: null }));
   const items = Object.values(media).flat().map(({ type, id }) => ({ type, id }));
   const status = user && items.length
     ? await getDiscoverWatchStatusesForItems(await createClient(), user.id, items)
@@ -23,7 +26,10 @@ async function Trending() {
 
   return (
     <TrendingMedia
-      {...media}
+      trending={forCards(media.trending)}
+      popular={forCards(media.popular)}
+      trendingAnime={forCards(media.trendingAnime)}
+      popularAnime={forCards(media.popularAnime)}
       initialWatchedKeys={status?.watchedKeys ?? []}
       initialWatchingKeys={status?.watchingKeys ?? []}
     />

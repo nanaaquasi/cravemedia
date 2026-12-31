@@ -15,34 +15,7 @@ export async function getDiscoverCollections(limit = 12) {
   }
 
   const collectionList = collections ?? [];
-  const collectionIds = collectionList
-    .map((c) => c.id)
-    .filter((id): id is string => typeof id === "string");
-
-  let statsById = new Map<
-    string,
-    { favorites_count: number; views_count: number; saves_count: number }
-  >();
-
-  if (collectionIds.length > 0) {
-    const { data: statsData } = await supabase
-      .from("content_stats")
-      .select("target_id, favorites_count, views_count, saves_count")
-      .eq("target_type", "collection")
-      .in("target_id", collectionIds);
-
-    statsById = new Map(
-      (statsData ?? []).map((row) => [
-        row.target_id,
-        {
-          favorites_count: row.favorites_count ?? 0,
-          views_count: row.views_count ?? 0,
-          saves_count: row.saves_count ?? 0,
-        },
-      ]),
-    );
-  }
-
+  // Featured cards do not display engagement stats. Avoid a second database round trip.
   return collectionList.map((c: Record<string, unknown>) => {
     const profile = c.profiles as {
       username?: string | null;
@@ -61,10 +34,6 @@ export async function getDiscoverCollections(limit = 12) {
       curator_first_name: firstName,
       items: items.filter((i) => i.image_url).slice(0, 6),
       item_count: items.length,
-      favorites_count:
-        statsById.get(String(c.id))?.favorites_count ?? 0,
-      views_count: statsById.get(String(c.id))?.views_count ?? 0,
-      saves_count: statsById.get(String(c.id))?.saves_count ?? 0,
     };
   });
 }

@@ -2,6 +2,7 @@
 
 import { Collection } from "@/lib/supabase/types";
 import Image from "next/image";
+import { NearViewport } from "@/components/discover/NearViewport";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Bookmark, Eye, Heart } from "lucide-react";
@@ -91,13 +92,15 @@ export function CollectionCard({
                 key={idx}
                 className={`relative h-full flex-1 min-w-0`}
               >
-                <Image
-                  src={img!}
-                  alt={`Item ${idx + 1}`}
-                  fill
-                  sizes={isFeatured ? "(max-width: 640px) 160px, 192px" : "160px"}
-                  className="object-cover"
-                />
+                <NearViewport>
+                  <Image
+                    src={img!}
+                    alt={`Item ${idx + 1}`}
+                    fill
+                    sizes={isFeatured ? "(max-width: 640px) 160px, 192px" : "160px"}
+                    className="object-cover"
+                  />
+                </NearViewport>
                 {/* Darken overlay for strips to make text readable if needed, or just style */}
                 <div className="absolute inset-0 bg-black/20" />
               </div>

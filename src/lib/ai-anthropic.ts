@@ -1,3 +1,4 @@
+import { parseCompactList } from "./compact-list";
 import Anthropic from "@anthropic-ai/sdk";
 import {
   AIResponse,
@@ -86,7 +87,7 @@ export async function generateWithAnthropic(
     userContext: options.userContext,
     streamingServiceOnly: options.streamingServiceOnly,
     referenceTitles: options.referenceTitles,
-  });
+  }, true);
 
   const message = await client.messages.create({
     model,
@@ -101,7 +102,7 @@ export async function generateWithAnthropic(
     throw new Error("No text response from Claude");
   }
 
-  return cleanAndParseJSON<AIResponse>(textBlock.text);
+  return parseCompactList(textBlock.text);
 }
 
 export async function generateJourneyWithAnthropic(

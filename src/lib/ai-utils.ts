@@ -107,8 +107,6 @@ export function cleanAndParseJSON<T>(text: string): T {
     }
   }
 
-  const preview = text.length > 1200 ? text.substring(0, 1200) + "…" : text;
   console.error("Failed to parse AI JSON after all attempts");
-  console.error("Raw response preview:", preview);
   throw new Error("Invalid JSON from AI: could not parse response");
 }

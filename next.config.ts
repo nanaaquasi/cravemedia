@@ -24,9 +24,9 @@ function supabaseImagePattern(): {
 
 const supabaseStorageImagePattern = supabaseImagePattern();
 
-// Observe first. Next injects inline hydration scripts and the app uses inline styles.
+// Next injects inline hydration scripts and the app uses inline styles.
 // Do not forward browser reports (which can contain private URLs) to third parties.
-const reportPolicy = [
+const contentPolicy = [
   "default-src 'self'",
   "base-uri 'self'",
   "object-src 'none'",
@@ -42,7 +42,7 @@ const reportPolicy = [
 ].join("; ");
 
 const securityHeaders = [
-  { key: "Content-Security-Policy-Report-Only", value: reportPolicy },
+  { key: process.env.NODE_ENV === "development" ? "Content-Security-Policy-Report-Only" : "Content-Security-Policy", value: contentPolicy },
   { key: "X-DNS-Prefetch-Control", value: "on" },
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
   { key: "X-Content-Type-Options", value: "nosniff" },

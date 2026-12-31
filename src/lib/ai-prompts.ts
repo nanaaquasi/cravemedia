@@ -133,6 +133,7 @@ export function getSystemPromptParts(
     /** Reference titles for "more like X" queries — provides rich context */
     referenceTitles?: ReferenceTitle[];
   },
+  compact = false,
 ): SystemPromptParts {
   const isMultiple = Array.isArray(type);
   const referenceTitles = options?.referenceTitles ?? [];
@@ -249,12 +250,13 @@ STRICT RULES:
 ${typeFieldRule}
 ${onlyRecommendRule}
 
+${compact ? "Minify JSON. Each item must be an array in this exact order: title, creator, year, type, description, genres, ratingScore, popularityScore. No field names inside items." : ""}
 Response format:
 {
   "collectionTitle": "Short, warm title (3-6 words)",
   "collectionDescription": "1-2 sentences: what mood/feeling this list delivers, written like you're handing it to a friend",
   "items": [
-    {
+${compact ? `    ["Title of the work","Director/Showrunner/Author name",2020,"${exampleType}","Specific reason they'll love it, up to 15 words",["Genre1","Genre2"],8.5,90]` : `    {
       "title": "Title of the work",
       "creator": "Director/Showrunner/Author name",
       "year": 2020,
@@ -263,7 +265,7 @@ Response format:
       "genres": ["Genre1", "Genre2"],
       "ratingScore": 8.5,
       "popularityScore": 90
-    }
+    }`}
   ]
 }`;
 

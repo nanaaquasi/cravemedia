@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { NearViewport } from "@/components/discover/NearViewport";
 import { useSession } from "@/context/SessionContext";
 import { Sparkles, List, Route, Users, Heart } from "lucide-react";
 
@@ -45,14 +46,16 @@ export function JoinCraveo() {
     <section className="mb-12">
       <div className="relative overflow-hidden rounded-2xl border border-white/10 p-6 sm:p-8 lg:p-10 group hover:border-white/15 transition-colors min-h-[200px]">
         {/* Background image */}
-        <Image
-          src={BANNER_BACKDROP}
-          alt=""
-          fill
-          className="object-cover"
-          sizes="(max-width: 1024px) 100vw, 1200px"
-          fetchPriority="low"
-        />
+        <NearViewport>
+          <Image
+            src={BANNER_BACKDROP}
+            alt=""
+            fill
+            className="object-cover"
+            sizes="(max-width: 1024px) 100vw, 1200px"
+            fetchPriority="low"
+          />
+        </NearViewport>
         {/* Gradient overlays — dark base + purple-pink accent */}
         <div
           className="absolute inset-0 bg-gradient-to-br from-black/95 via-black/80 to-black/70"

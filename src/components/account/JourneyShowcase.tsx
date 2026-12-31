@@ -3,6 +3,7 @@
 import { Play, Calendar, Star, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+import { NearViewport } from "@/components/discover/NearViewport";
 import { useRef } from "react";
 import { useCanScroll } from "@/hooks/useCanScroll";
 
@@ -129,14 +130,16 @@ export function JourneyShowcase({
             >
               <div className="aspect-video relative bg-zinc-800">
                 {thumbnailUrl ? (
-                  <Image
-                    fill
-                    sizes="(max-width: 767px) 288px, 384px"
-                    unoptimized={!thumbnailUrl.startsWith("https://image.tmdb.org/t/p/")}
-                    src={thumbnailUrl}
-                    alt={journey.title}
-                    className="absolute inset-0 w-full h-full object-cover opacity-50 group-hover:opacity-70 transition-opacity"
-                  />
+                  <NearViewport>
+                    <Image
+                      fill
+                      sizes="(max-width: 767px) 288px, 384px"
+                      unoptimized={!thumbnailUrl.startsWith("https://image.tmdb.org/t/p/")}
+                      src={thumbnailUrl}
+                      alt={journey.title}
+                      className="absolute inset-0 w-full h-full object-cover opacity-50 group-hover:opacity-70 transition-opacity"
+                    />
+                  </NearViewport>
                 ) : (
                   <div
                     className={`absolute inset-0 bg-gradient-to-br ${

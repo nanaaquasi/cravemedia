@@ -86,7 +86,6 @@ export function getPosterUrl(
   path: string | null,
   size: "w200" | "w500" | "original" = "w500",
 ): string | null {
-  console.log(path);
   if (!path) return null;
   return `${TMDB_IMAGE_BASE}/${size}${path}`;
 }
@@ -104,7 +103,6 @@ export async function searchMovie(
 
   const data = await tmdbFetch<TMDBSearchResponse>("/search/movie", params);
 
-  console.log(data.results);
   return data.results || [];
 }
 

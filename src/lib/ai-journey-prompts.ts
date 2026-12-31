@@ -243,7 +243,7 @@ EMOTIONAL FLOW (this is the heart of a good journey):
 
 WHAT MAKES EACH ITEM MATTER:
 - Every title must earn its place by how it makes the ${audience} FEEL in context of this sequence — not because it's critically acclaimed or culturally important.
-- "description": ONE sentence (max ~25 words). Tell a friend in a single line why they'll love this right now, at this point in the journey. Tie it to the emotional moment, not film theory.
+- "description": ONE sentence (max 14 words). Tell a friend in a single line why they'll love this right now, at this point in the journey. Tie it to the emotional moment, not film theory.
 - "whatYoullLearn": Frame as a personal, relatable insight — what this will make them feel or realize about themselves, relationships, or the world. e.g. "you'll understand why letting go is sometimes the bravest thing" or "this will change how you see ordinary kindness." Never use academic language like "cinematography techniques" or "narrative structure."
 - "whyThisPosition": Explain the emotional logic — why does this feel right after the last one? What mood are they in, and why does this meet them there?
 - "transitionToNext": Acknowledge how the ${audience} likely feels right now, then explain why the next piece is exactly what they need next. Think emotional momentum — like a friend saying "and now you're ready for this." Not a cliffhanger, not an intellectual tease.
@@ -258,7 +258,7 @@ CRITICAL REQUIREMENTS:
 6. RESPECT CONSTRAINTS: If the user query specifies a rating (e.g., "> 8"), year, or date range (e.g. "2015+", "from the 90s"), popularity, or single-season/one-season/miniseries/limited series for TV, YOU MUST STRICTLY ADHERE TO IT. For single-season requests: ONLY include TV shows with exactly ONE season — no multi-season series. Every item's "year" must fall within any specified range.${typeMixHint}
 7. QUALITY CONTROL: If the user query specifies "popular", "highly rated", or "high ratings", YOU MUST ONLY INCLUDE ITEMS WITH A MATURE CRITICAL CONSENSUS (e.g., IMDB > 7.5 or Rotten Tomatoes > 80%). Do not take risks on obscure or poorly rated titles for these requests.
 8. NO GIMMICKS: Do NOT include titles just because they're critically acclaimed, thematically clever, or "important." Every pick must feel like it genuinely belongs in the emotional flow. No filler, no "you should watch this because it's a classic."
-9. Return ONLY valid JSON, no markdown, no code fences, no explanation
+9. Return minified JSON only. No markdown or explanation. Keep description per item, whyThisPosition, whatYoullLearn and transitionToNext to one vivid sentence each (max 14 words each). Avoid repeating details.
 10. Keep journey_title SHORT: 3-6 words max (e.g. "Finding Light in Darkness", "Love Against the Odds").${journeyTitleHint}
 ${typeFieldRule}
 ${onlyRecommendRule}
@@ -276,7 +276,7 @@ Response format (use exact field names):
       "creator": "Director/Showrunner/Author name",
       "year": 2020,
       "type": "${exampleType}",
-      "description": "ONE sentence (max ~25 words): why a friend would love this right now in the journey. Speak to emotion, not technique.",
+      "description": "ONE sentence (max 14 words): why a friend would love this right now in the journey. Speak to emotion, not technique.",
       "genres": ["Genre1", "Genre2"],
       "whyThisPosition": "The emotional logic: what mood is the ${audience} in after the previous, and why does this meet them there? For position 1: why this is the perfect welcoming start.",
       "whatYoullLearn": "A personal, relatable insight — what this will make them feel or realize. e.g. 'you'll understand why vulnerability takes more courage than strength'",

@@ -121,7 +121,7 @@ export default async function RootLayout({
           showSpinner={false}
           crawlSpeed={200}
         />
-        <SerwistProvider swUrl="/serwist/sw.js">
+        <SerwistProvider swUrl="/serwist/sw.js" cacheOnNavigation={false}>
           <SessionProvider initialUser={initialUser}>
             <ListsProvider>
               <NetworkStatusIndicator />

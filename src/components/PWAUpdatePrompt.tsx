@@ -53,10 +53,15 @@ export default function PWAUpdatePrompt() {
 
     checkForUpdate();
 
-    // Also listen for controller change (another tab updated)
+    // First installation claims the current page. Only reload on replacement.
+    let controlled = Boolean(navigator.serviceWorker.controller);
     let refreshing = false;
     const onControllerChange = () => {
-      if (refreshing) return;
+      if (!navigator.serviceWorker.controller || refreshing) return;
+      if (!controlled) {
+        controlled = true;
+        return;
+      }
       refreshing = true;
       window.location.reload();
     };

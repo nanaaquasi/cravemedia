@@ -96,7 +96,7 @@ function MediaCard({
               fill
               className={`object-cover ${hasHighlight ? "brightness-[0.88] saturate-[0.92]" : ""}`}
               sizes="144px"
-              loading={aboveFold ? "eager" : "lazy"}
+              preload={aboveFold}
               fetchPriority={aboveFold ? "high" : "auto"}
               onError={() => setImgError(true)}
             />
