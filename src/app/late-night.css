@@ -117,7 +117,9 @@ html[data-theme="late-night"] {
     accent-color: var(--primary);
     caret-color: var(--primary);
   }
-  & :is(input, textarea)::placeholder {
+  & :is(input, textarea)::placeholder,
+  & .composer textarea + .absolute span {
+    font-size: 13px;
     color: var(--text-secondary);
   }
   & button:enabled {
@@ -233,6 +235,16 @@ html[data-theme="late-night"] {
   }
   & .library-tools label:focus-within {
     border-color: var(--primary);
+  }
+  @media (forced-colors: none) {
+    & .library-tools select {
+      appearance: none;
+      padding-inline: 12px 32px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23f3eff8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-size: 16px;
+      background-position: right 10px center;
+    }
   }
   & .tracking-row {
     padding: 10px;
@@ -407,10 +419,6 @@ html[data-theme="late-night"] {
   & .composer textarea {
     font: 400 16px/1.5 var(--font-body);
   }
-  & .composer textarea + .absolute span {
-    font-size: 16px;
-    color: var(--text-secondary);
-  }
   & .composer button[aria-label="Similar To"],
   & .composer button[aria-label="Clear"] {
     color: var(--on-selected);
@@ -483,9 +491,6 @@ html[data-theme="late-night"] {
     & .library-tools label {
       padding-block: 8px;
     }
-    & .library-tools select {
-      padding-inline: 6px;
-    }
     & .library-tools button {
       width: var(--control-height);
     }
@@ -494,10 +499,11 @@ html[data-theme="late-night"] {
     & .page-frame {
       padding-inline: 12px;
     }
-    & :is(.library-tools, .log-sheet) input::placeholder {
-      font-size: 14px;
-    }
     & .library-tools {
+      gap: 5px;
+    }
+    & .library-tools label {
+      padding-inline: 9px;
       gap: 5px;
     }
     & .tracking-row {

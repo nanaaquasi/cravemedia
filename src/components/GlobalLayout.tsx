@@ -51,7 +51,7 @@ function GlobalLayoutContent({ children }: { children: React.ReactNode }) {
           <div className="flex-1 flex flex-col min-h-0 pt-6 md:pt-8">
             {lateNight &&
               ["/", "/library", "/discover", "/menu"].includes(pathname) && (
-                <div className="night-masthead flex items-center justify-between md:hidden">
+                <div className="night-masthead flex items-center md:hidden">
                   <Link
                     href="/"
                     aria-label="Craveo home"
@@ -60,7 +60,6 @@ function GlobalLayoutContent({ children }: { children: React.ReactNode }) {
                     <Sun size={20} aria-hidden />
                     craveo
                   </Link>
-                  <span className="meta-label">Late-Night Edit</span>
                 </div>
               )}
             {children}
