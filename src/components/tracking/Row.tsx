@@ -16,7 +16,7 @@ export default function Row({
   const [broken, fail] = useState(false);
   const Icon = item.type === "book" ? BookOpen : Clapperboard;
   return (
-    <div className="flex items-center gap-2 p-2 rounded-2xl bg-white/[.045] border border-white/[.07] hover:bg-white/[.075]">
+    <div className="surface-card tracking-row flex items-center gap-2 p-2 rounded-2xl bg-white/[.045] border border-white/[.07] hover:bg-white/[.075]">
       <button
         type="button"
         className="flex items-center flex-1 min-w-0 text-left gap-3 cursor-pointer"

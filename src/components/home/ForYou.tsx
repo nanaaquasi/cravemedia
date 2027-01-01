@@ -283,7 +283,7 @@ function Continue({ data }: { data: ReturnType<typeof summarize> }) {
               measure("Continue tracking opened");
               open({ item });
             }}
-            className="group snap-start flex shrink-0 text-left items-center gap-4 rounded-2xl bg-linear-to-r from-purple-950/65 to-white/5 hover:bg-white/10 border border-white/10 overflow-hidden w-[85%] sm:w-76 xl:w-[calc((100%-2rem)/3)] p-2.5 pr-4"
+            className="surface-card group snap-start flex shrink-0 text-left items-center gap-4 rounded-2xl bg-linear-to-r from-purple-950/65 to-white/5 hover:bg-white/10 border border-white/10 overflow-hidden w-[85%] sm:w-76 xl:w-[calc((100%-2rem)/3)] p-2.5 pr-4"
           >
             <span className="relative shrink-0 w-[76px] aspect-[2/3] rounded-lg overflow-hidden">
               <Cover item={item} wide />
@@ -344,7 +344,7 @@ function Welcome({
         </Link>
       </div>
       <div className="grid gap-3 lg:grid-cols-[1.7fr_1fr]">
-        <div className="p-4 sm:p-6 rounded-3xl border border-purple-300/20 bg-[radial-gradient(ellipse_at_95%_10%,#8924686b,transparent_70%),linear-gradient(110deg,#311953,#1b0e24)]">
+        <div className="surface-card ask-panel p-4 sm:p-6 rounded-3xl border border-purple-300/20 bg-[radial-gradient(ellipse_at_95%_10%,#8924686b,transparent_70%),linear-gradient(110deg,#311953,#1b0e24)]">
           <div className="flex gap-2 items-center mb-4">
             <Sparkles className="text-pink-300" size={20} />
             <h2 className={heading}>Ask Craveo</h2>
@@ -367,7 +367,7 @@ function Welcome({
             <button
               aria-label="Ask Craveo"
               disabled={!q.trim()}
-              className="rounded-full bg-linear-to-r from-purple-600 to-pink-600 p-2.5"
+              className="primary-action rounded-full bg-linear-to-r from-purple-600 to-pink-600 p-2.5"
             >
               <ArrowRight size={19} />
             </button>
@@ -390,7 +390,7 @@ function Welcome({
         </div>
         <Link
           href="/library"
-          className="p-4 sm:p-6 rounded-3xl border border-white/10 bg-linear-to-br from-[#282044] to-[#191122] flex flex-col justify-between gap-3"
+          className="surface-card month-panel p-4 sm:p-6 rounded-3xl border border-white/10 bg-linear-to-br from-[#282044] to-[#191122] flex flex-col justify-between gap-3"
         >
           <div className="flex items-center gap-2 text-sm font-semibold text-purple-200">
             <ChartNoAxesColumn size={20} />

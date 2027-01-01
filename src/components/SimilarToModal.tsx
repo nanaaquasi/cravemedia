@@ -171,6 +171,7 @@ export default function SimilarToModal({
             </p>
           </div>
           <button
+            aria-label="Close Similar To"
             onClick={onClose}
             className="p-2 -mr-2 text-zinc-400 hover:text-white hover:bg-white/5 rounded-full transition-colors"
           >
@@ -184,8 +185,9 @@ export default function SimilarToModal({
               {contentTypes.map((t) => (
                 <button
                   key={t.id}
+                  aria-pressed={type === t.id}
                   onClick={() => setType(t.id)}
-                  className={`px-3 py-1 rounded-full text-sm font-medium whitespace-nowrap transition-colors border ${
+                  className={`choice-chip px-3 py-1 rounded-full text-sm font-medium whitespace-nowrap transition-colors border ${
                     type === t.id
                       ? "bg-white text-black border-transparent"
                       : "bg-transparent text-zinc-400 border-white/10 hover:text-white hover:border-white/30"
@@ -355,8 +357,9 @@ export default function SimilarToModal({
                 {(["list", "journey"] as const).map((m) => (
                   <button
                     key={m}
+                    aria-pressed={mode === m}
                     onClick={() => setMode(m)}
-                    className={`px-4 py-2 rounded-xl text-sm font-medium capitalize transition-colors border ${
+                    className={`choice-chip px-4 py-2 rounded-xl text-sm font-medium capitalize transition-colors border ${
                       mode === m
                         ? "bg-purple-500/20 text-purple-300 border-purple-500/40"
                         : "bg-transparent text-zinc-400 border-white/10 hover:text-white hover:border-white/30"
@@ -381,7 +384,7 @@ export default function SimilarToModal({
             <button
               onClick={handleFindSimilar}
               disabled={selectedItems.length === 0}
-              className="w-full py-3 rounded-xl font-semibold text-white bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              className="primary-action w-full py-3 rounded-xl font-semibold text-white bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
               Find Similar
             </button>

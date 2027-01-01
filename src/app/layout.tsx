@@ -1,11 +1,13 @@
-import {enabled as trackingEnabled} from "@/lib/tracking";
+import { enabled as trackingEnabled } from "@/lib/tracking";
 import type { Metadata } from "next";
-import { Syne } from "next/font/google";
+import { lateNight } from "@/lib/theme";
+import { Playfair, Poppins, Spline_Sans_Mono, Syne } from "next/font/google";
 import NextTopLoader from "nextjs-toploader";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import "./new-year.css";
+import "./late-night.css";
 import NewYearTheme from "@/components/NewYearTheme";
 import { isNewYear } from "@/lib/new-year";
 import GlobalLayout from "@/components/GlobalLayout";
@@ -17,6 +19,29 @@ const syne = Syne({
   variable: "--font-syne",
   weight: ["400", "500", "600", "700", "800"],
   display: "swap",
+});
+
+// Self-host at build time. The preview fonts are only requested when used.
+const display = Playfair({
+  variable: "--font-playfair",
+  weight: "600",
+  subsets: ["latin"],
+  display: "swap",
+  preload: false,
+});
+const body = Poppins({
+  variable: "--font-poppins",
+  weight: ["400", "500", "600"],
+  subsets: ["latin"],
+  display: "swap",
+  preload: false,
+});
+const metadataFont = Spline_Sans_Mono({
+  variable: "--font-spline",
+  weight: "400",
+  subsets: ["latin"],
+  display: "swap",
+  preload: false,
 });
 
 export const viewport = {
@@ -117,15 +142,27 @@ export default async function RootLayout({
   const initialUser = await getSessionUser();
 
   return (
-    <html lang="en" className={`${syne.variable}`}>
+    <html
+      lang="en"
+      data-theme={lateNight ? "late-night" : undefined}
+      className={
+        lateNight
+          ? `${syne.variable} ${display.variable} ${body.variable} ${metadataFont.variable}`
+          : syne.variable
+      }
+    >
       <body className="bg-gradient-mesh min-h-screen overflow-x-clip">
         <NextTopLoader
-          color="#a855f7"
+          color={lateNight ? "#ffb347" : "#a855f7"}
           height={3}
           showSpinner={false}
           crawlSpeed={200}
         />
-        <SerwistProvider swUrl="/serwist/sw.js" cacheOnNavigation={false} reloadOnOnline={!trackingEnabled}>
+        <SerwistProvider
+          swUrl="/serwist/sw.js"
+          cacheOnNavigation={false}
+          reloadOnOnline={!trackingEnabled}
+        >
           <SessionProvider initialUser={initialUser}>
             <ListsProvider>
               <NetworkStatusIndicator />

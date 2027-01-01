@@ -68,7 +68,7 @@ export default function Sidebar({
 
   return (
     <aside
-      className={`hidden md:flex flex-col fixed left-0 top-0 h-screen z-40
+      className={`desktop-nav hidden md:flex flex-col fixed left-0 top-0 h-screen z-40
         bg-black/40 backdrop-blur-xl border-r border-white/10
         transition-all duration-300 ease-out
         ${SIDEBAR_EXPANDED}`}
@@ -91,7 +91,7 @@ export default function Sidebar({
       </Link>
 
       {/* Main nav */}
-      <nav className="flex-1 flex flex-col gap-1 px-3 py-2 overflow-y-auto">
+      <nav aria-label="Primary" className="flex-1 flex flex-col gap-1 px-3 py-2 overflow-y-auto">
         {/* Ask Craveo (first) */}
         {(() => {
           const { href, label, icon: Icon } = navItems[0];
@@ -99,6 +99,7 @@ export default function Sidebar({
           return (
             <Link
               key={href}
+              aria-current={isActive ? "page" : undefined}
               href={href}
               className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors
                 ${isActive ? "bg-purple-500/20 text-purple-300 border border-purple-500/30" : "text-white/70 hover:text-white hover:bg-white/5 border border-transparent"}
@@ -122,6 +123,7 @@ export default function Sidebar({
           return (
             <Link
               key={href}
+              aria-current={isActive ? "page" : undefined}
               href={href}
               className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors
                 ${isActive ? "bg-purple-500/20 text-purple-300 border border-purple-500/30" : "text-white/70 hover:text-white hover:bg-white/5 border border-transparent"}
@@ -143,6 +145,7 @@ export default function Sidebar({
             <OpenLog />
             <Link
               href="/library"
+              aria-current={pathname === "/library" ? "page" : undefined}
               className={`flex items-center gap-3 p-3 rounded-xl font-medium text-sm ${pathname === "/library" ? "bg-purple-500/20 text-purple-300" : "text-white/70 hover:bg-white/5"}`}
             >
               <LibraryBig size={20} />
@@ -218,6 +221,7 @@ export default function Sidebar({
           return (
             <Link
               key={href}
+              aria-current={isActive ? "page" : undefined}
               href={href}
               className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors
                 ${isActive ? "bg-purple-500/20 text-purple-300 border border-purple-500/30" : "text-white/70 hover:text-white hover:bg-white/5 border border-transparent"}
@@ -277,6 +281,7 @@ export default function Sidebar({
 
         <Link
           href="/import"
+          aria-current={pathname === "/import" ? "page" : undefined}
           className={`flex items-center gap-3 px-3 py-2.5 rounded-xl
             text-white/50 hover:text-white/80 hover:bg-white/5 transition-colors
             ${isExpanded ? "justify-start" : "justify-center"}`}
@@ -290,6 +295,7 @@ export default function Sidebar({
 
         <Link
           href="/settings"
+          aria-current={pathname === "/settings" ? "page" : undefined}
           className={`flex items-center gap-3 px-3 py-2.5 rounded-xl
             text-white/50 hover:text-white/80 hover:bg-white/5 transition-colors
             ${isExpanded ? "justify-start" : "justify-center"}`}

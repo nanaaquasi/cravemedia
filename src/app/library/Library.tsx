@@ -126,7 +126,7 @@ export default function Library() {
   return (
     <div className="mx-auto w-full max-w-4xl pt-3 sm:pt-8 pb-28 space-y-6">
       <header className="space-y-4">
-        <div className="flex items-center gap-1.5 text-xs font-medium text-purple-300">
+        <div className="meta-label flex items-center gap-1.5 text-xs font-medium text-purple-300">
           <LockKeyhole size={13} />
           {preview ? "Preview · Sample history" : "Private tracking"}
         </div>
@@ -145,7 +145,7 @@ export default function Library() {
           completed
         </p>
       </header>
-      <div className="grid grid-cols-3 gap-1 p-1 xl:flex xl:justify-between xl:gap-2 bg-white/[.04] rounded-2xl border border-white/10">
+      <div className="segment-control grid grid-cols-3 gap-1 p-1 xl:flex xl:justify-between xl:gap-2 bg-white/[.04] rounded-2xl border border-white/10">
         {sections.map((s, n) => (
           <button
             key={s}
@@ -165,7 +165,7 @@ export default function Library() {
           </button>
         ))}
       </div>
-      <div className="flex items-center gap-2 text-sm">
+      <div className="library-tools flex items-center gap-2 text-sm">
         <label className="flex gap-2 items-center rounded-full focus-within:border-purple-400 border border-white/10 px-3 py-2.5 min-w-0 flex-1 bg-white/5">
           <Search size={17} className="text-zinc-400 shrink-0" />
           <input

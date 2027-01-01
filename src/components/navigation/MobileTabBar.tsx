@@ -37,6 +37,7 @@ export default function MobileTabBar({
 
   return (
     <nav
+      aria-label="Primary"
       className="mobile-tabs fixed bottom-0 left-0 right-0 z-50 md:hidden
         bg-white/[0.06] backdrop-blur-2xl
         border-t border-white/10
@@ -57,6 +58,7 @@ export default function MobileTabBar({
           return (
             <Link
               key={href}
+              aria-current={isActive ? "page" : undefined}
               href={href}
               className="flex flex-col items-center justify-center gap-1 flex-1 py-2 min-w-0 active:scale-95 transition-transform cursor-pointer"
               aria-label={label}
@@ -93,6 +95,7 @@ export default function MobileTabBar({
               }
             }}
             className="flex flex-col items-center justify-center gap-1 flex-1 py-2 min-w-0 active:scale-95 transition-transform cursor-pointer"
+            aria-current={listsActive ? "page" : undefined}
             aria-label={cravelistLabel}
           >
             <span className="relative inline-flex">
@@ -142,6 +145,7 @@ export default function MobileTabBar({
           return (
             <Link
               key={href}
+              aria-current={isActive ? "page" : undefined}
               href={profileHref}
               className="flex flex-col items-center justify-center gap-1 flex-1 py-2 min-w-0 active:scale-95 transition-transform cursor-pointer"
               aria-label={

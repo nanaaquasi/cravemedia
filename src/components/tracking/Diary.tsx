@@ -253,7 +253,7 @@ function Diary({ active, children }: { active: boolean; children: ReactNode }) {
       {!selection && (error || message) && (
         <div
           role="status"
-          className="fixed z-[150] bottom-24 md:bottom-8 left-1/2 -translate-x-1/2 w-max max-w-[94vw] flex gap-3 items-center rounded-2xl bg-zinc-900 border border-white/15 text-white py-3 px-4 shadow-xl text-sm"
+          className="notice fixed z-[150] bottom-24 md:bottom-8 left-1/2 -translate-x-1/2 w-max max-w-[94vw] flex gap-3 items-center rounded-2xl bg-zinc-900 border border-white/15 text-white py-3 px-4 shadow-xl text-sm"
         >
           {error || message?.text}
           {error ? (
@@ -341,7 +341,7 @@ export function LogButton({
         d.quick(item);
       }}
       className={
-        "relative z-20 inline-flex shrink-0 cursor-pointer items-center justify-center gap-1 rounded-full border border-white/15 shadow-md " +
+        "log-action relative z-20 inline-flex shrink-0 cursor-pointer items-center justify-center gap-1 rounded-full border border-white/15 shadow-md " +
         (done
           ? "bg-emerald-900 text-emerald-200"
           : "bg-zinc-950/85 text-white hover:bg-purple-700") +
@@ -363,8 +363,8 @@ export function OpenLog({ mobile = false }: { mobile?: boolean }) {
       onClick={() => open()}
       className={
         mobile
-          ? "flex flex-col items-center flex-1 text-[11px] gap-0.5"
-          : "inline-flex shrink-0 items-center justify-center gap-2 text-sm font-semibold cursor-pointer rounded-full bg-linear-to-r from-purple-600 to-pink-600 px-4 py-2.5 text-white shadow-md hover:brightness-110"
+          ? "mobile-log flex flex-col items-center flex-1 text-[11px] gap-0.5"
+          : "primary-action inline-flex shrink-0 items-center justify-center gap-2 text-sm font-semibold cursor-pointer rounded-full bg-linear-to-r from-purple-600 to-pink-600 px-4 py-2.5 text-white shadow-md hover:brightness-110"
       }
     >
       <span

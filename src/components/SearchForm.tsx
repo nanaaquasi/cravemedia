@@ -147,7 +147,7 @@ export default function SearchForm({
     <div className="w-full flex flex-col items-center pb-8 sm:pb-8 mt-4 sm:mt-6 px-2 sm:px-0">
       <div className="w-full max-w-3xl mx-auto sm:px-6">
         <div
-          className={`relative rounded-3xl border border-white/25 bg-white/3 sm:backdrop-blur-md transition-colors duration-200 min-h-[100px] sm:min-h-[200px] ${
+          className={`surface-card composer relative rounded-3xl border border-white/25 bg-white/3 sm:backdrop-blur-md transition-colors duration-200 min-h-[100px] sm:min-h-[200px] ${
             isEmpty ? "" : "border-white/0 bg-white/5 ring-0"
           }`}
         >
@@ -191,7 +191,7 @@ export default function SearchForm({
                   </button>
                 )}
                 <span
-                  className={`hidden text-xs font-medium tabular-nums transition-colors ${
+                  className={`composer-count hidden text-xs font-medium tabular-nums transition-colors ${
                     deferredQuery.length > 0 ? "text-white/40" : "text-white/40"
                   }`}
                 >
@@ -227,7 +227,7 @@ export default function SearchForm({
                   <button
                     onClick={handleSubmit}
                     disabled={!deferredQuery.trim()}
-                    className="w-12 h-12 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white disabled:opacity-30 disabled:cursor-not-allowed hover:brightness-110 transition-all cursor-pointer shadow-lg shadow-purple-500/30"
+                    className="primary-action w-12 h-12 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white disabled:opacity-30 disabled:cursor-not-allowed hover:brightness-110 transition-all cursor-pointer shadow-lg shadow-purple-500/30"
                     aria-label="Search"
                   >
                     <svg
@@ -255,16 +255,17 @@ export default function SearchForm({
           <div
             className={`overflow-x-auto scrollbar-hide pb-2 sm:px-0 min-w-0 ${expandedCategory ? "hidden sm:block" : ""}`}
           >
-            <div className="flex gap-2 sm:flex-wrap sm:justify-center min-w-max sm:min-w-0">
+            <div className="quick-modes flex gap-2 sm:flex-wrap sm:justify-center min-w-max sm:min-w-0">
               {SUGGESTION_CATEGORIES.map((cat) => {
                 const Icon = cat.icon;
                 const isExpanded = expandedCategoryId === cat.id;
                 return (
                   <button
                     key={cat.id}
+                    aria-expanded={isExpanded}
                     onClick={() => handleCategoryToggle(cat.id)}
                     disabled={isLoading}
-                    className={`shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed border ${
+                    className={`choice-chip shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed border ${
                       isExpanded
                         ? "bg-white/15 text-white border-white/30"
                         : "text-white/80 hover:text-white bg-white/5 hover:bg-white/10 border-white/10 hover:border-white/20"

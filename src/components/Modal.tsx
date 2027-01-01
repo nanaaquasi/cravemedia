@@ -55,10 +55,11 @@ export default function Modal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 10 }}
             transition={{ duration: 0.2 }}
-            className={`relative w-full ${sizeClasses[maxSize]} liquid-glass rounded-2xl border border-white/10 shadow-2xl shadow-black/50 overflow-hidden`}
+            className={`surface-modal relative w-full ${sizeClasses[maxSize]} liquid-glass rounded-2xl border border-white/10 shadow-2xl shadow-black/50 overflow-hidden`}
           >
             {/* Close button */}
             <button
+              aria-label="Close"
               onClick={onClose}
               className="absolute top-4 right-4 p-2 rounded-full text-white/50 hover:bg-white/10 hover:text-white transition-colors z-10 cursor-pointer"
             >

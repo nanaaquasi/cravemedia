@@ -270,7 +270,7 @@ function AskFlow({ initialQuery }: { initialQuery: string }) {
             <button
               type="button"
               onClick={() => setIsHowItWorksOpen(true)}
-              className="relative flex items-center gap-2 px-6 py-3 mt-4 rounded-full hover:scale-[1.02] transition-transform duration-300 cursor-pointer group shadow-[0_0_10px_rgba(236,72,153,0.15)] overflow-hidden outline-none"
+              className="about-action relative flex items-center gap-2 px-6 py-3 mt-4 rounded-full hover:scale-[1.02] transition-transform duration-300 cursor-pointer group shadow-[0_0_10px_rgba(236,72,153,0.15)] overflow-hidden outline-none"
             >
               {/* Spinning Beam */}
               <span className="absolute w-[200%] h-[200%] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-[spin_2s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,transparent_0%,transparent_75%,#d8b4fe_90%,#ec4899_100%)] opacity-80 group-hover:opacity-100 transition-opacity" />

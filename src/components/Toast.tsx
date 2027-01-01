@@ -42,7 +42,10 @@ export default function Toast({
         isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"
       } ${wrapperClassName}`}
     >
-      <div className="flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-black/60 border border-white/10 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.3)]">
+      <div
+        role="status"
+        className="notice flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-black/60 border border-white/10 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.3)]"
+      >
         <div className="flex items-center justify-center w-5 h-5 rounded-full bg-green-500/20 text-green-400">
           <svg
             width="12"

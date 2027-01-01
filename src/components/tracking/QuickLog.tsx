@@ -24,9 +24,9 @@ import { parseRuntimeMinutes } from "@/lib/runtime";
 import { useDiary, measure, LogButton, type Selection } from "./Diary";
 import Row from "./Row";
 const pill = (on: boolean) =>
-  "shrink-0 rounded-full px-3 py-2 text-xs font-medium cursor-pointer border " +
+  "choice-chip shrink-0 rounded-full px-3 py-2 text-xs font-medium cursor-pointer border " +
   (on
-    ? "bg-purple-500/20 border-purple-400/50 text-purple-200"
+    ? "is-selected bg-purple-500/20 border-purple-400/50 text-purple-200"
     : "bg-white/5 border-white/10 text-zinc-300 hover:bg-white/10");
 const input =
   "rounded-xl border border-white/10 bg-zinc-900 text-sm px-3 py-2.5 min-w-0 w-full [color-scheme:dark]";
@@ -107,6 +107,7 @@ function Picker({ choose }: { choose: (s: Title) => void }) {
         {Object.entries({ all: "All", ...formats }).map(([v, name]) => (
           <button
             className={pill(type === v)}
+            aria-pressed={type === v}
             key={v}
             onClick={() => {
               if (v === type) return;
@@ -298,6 +299,7 @@ function Form({ selection, back }: { selection: Selection; back: () => void }) {
             <button
               key={v}
               onClick={() => setKind(v)}
+              aria-pressed={kind === v}
               className={pill(kind === v)}
             >
               {name}
@@ -328,6 +330,7 @@ function Form({ selection, back }: { selection: Selection; back: () => void }) {
               {["One", "Range", "Season", "Catch up"].map((v) => (
                 <button
                   key={v}
+                  aria-pressed={v === mode}
                   className={pill(v === mode)}
                   onClick={() => {
                     setMode(v);
@@ -410,6 +413,7 @@ function Form({ selection, back }: { selection: Selection; back: () => void }) {
                 ["Unknown", ""],
               ].map(([v, d]) => (
                 <button
+                  aria-pressed={date === d}
                   className={pill(date === d)}
                   key={v}
                   onClick={() => setDate(d)}
@@ -431,6 +435,7 @@ function Form({ selection, back }: { selection: Selection; back: () => void }) {
             {[1, 2, 3, 4, 5].map((n) => (
               <button
                 aria-label={n + " stars"}
+                aria-pressed={rating === n}
                 className="p-1.5"
                 key={n}
                 onClick={() => setRating(n === rating ? 0 : n)}
@@ -461,7 +466,7 @@ function Form({ selection, back }: { selection: Selection; back: () => void }) {
       <button
         onClick={submit}
         disabled={busy || (episodes && !chosen.length) || date > day()}
-        className="w-full font-semibold cursor-pointer rounded-full bg-linear-to-r from-purple-600 to-pink-600 p-3 disabled:opacity-40"
+        className="primary-action w-full font-semibold cursor-pointer rounded-full bg-linear-to-r from-purple-600 to-pink-600 p-3 disabled:opacity-40"
       >
         {busy
           ? "Saving…"
@@ -503,12 +508,20 @@ export default function QuickLog({
   const detail = !!(sel.item || sel.edit);
   useEffect(() => {
     const d = ref.current!;
+    const trigger = document.activeElement;
     d.showModal();
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       d.close();
       document.body.style.overflow = prev;
+      if (
+        trigger instanceof HTMLElement &&
+        trigger.isConnected &&
+        document.activeElement === document.body
+      ) {
+        trigger.focus({ preventScroll: true });
+      }
     };
   }, []);
   const back = () => setSel({});
@@ -520,10 +533,10 @@ export default function QuickLog({
       onClick={(e) => {
         if (e.target === ref.current) close();
       }}
-      className="fixed m-auto mb-0 md:mb-auto w-full max-w-lg max-h-[92dvh] rounded-t-3xl md:rounded-3xl text-white bg-[#14131c] border border-white/10 backdrop:bg-black/75 backdrop:backdrop-blur-sm"
+      className="log-sheet fixed m-auto mb-0 md:mb-auto w-full max-w-lg max-h-[92dvh] rounded-t-3xl md:rounded-3xl text-white bg-[#14131c] border border-white/10 backdrop:bg-black/75 backdrop:backdrop-blur-sm"
     >
       <div className="p-5 sm:p-6 space-y-4 pb-[max(24px,env(safe-area-inset-bottom))] bg-linear-to-b from-purple-500/10 to-transparent">
-        <div className="flex items-center gap-2 text-purple-200 text-xs font-medium">
+        <div className="meta-label flex items-center gap-2 text-purple-200 text-xs font-medium">
           {detail && (
             <button aria-label="Back to search" onClick={back}>
               <ArrowLeft size={19} />
