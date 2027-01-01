@@ -1,3 +1,4 @@
+import { releaseInRange } from "@/lib/calendar";
 import { NextRequest, NextResponse } from "next/server";
 import { getPosterUrl } from "@/lib/tmdb";
 
@@ -27,17 +28,21 @@ function toTmdbDate(year: number, month: number, day: number): string {
 export async function GET(request: NextRequest) {
   const apiKey = process.env.TMDB_API_KEY;
   if (!apiKey) {
-    return NextResponse.json({ releases: [], byDate: {} });
+    return NextResponse.json({ releases: [], byDate: {} }, { status: 503 });
   }
 
   const { searchParams } = new URL(request.url);
   const year = searchParams.get("year");
   const month = searchParams.get("month");
 
-  const targetYear = year ? Number.parseInt(year, 10) : new Date().getFullYear();
-  const targetMonth =
-    month ? Number.parseInt(month, 10) : new Date().getMonth() + 1;
+  const targetYear = year
+    ? Number.parseInt(year, 10)
+    : new Date().getFullYear();
+  const targetMonth = month
+    ? Number.parseInt(month, 10)
+    : new Date().getMonth() + 1;
 
+  const undated: { id: string; title: string }[] = [];
   const releases: CalendarRelease[] = [];
   const byDate: Record<string, CalendarRelease[]> = {};
 
@@ -86,6 +91,8 @@ export async function GET(request: NextRequest) {
     tvDiscoverUrl.searchParams.set("sort_by", "popularity.desc");
 
     const tvDiscoverRes = await fetch(tvDiscoverUrl.toString());
+    if (!tvDiscoverRes.ok && !movieRes.ok)
+      return NextResponse.json({ releases: [], byDate: {} }, { status: 502 });
     if (tvDiscoverRes.ok) {
       const tvDiscoverData = (await tvDiscoverRes.json()) as {
         results?: Array<{
@@ -99,9 +106,9 @@ export async function GET(request: NextRequest) {
 
       const tvDetails = await Promise.all(
         tvResults.map((t) =>
-          fetch(
-            `${TMDB_BASE}/tv/${t.id}?api_key=${apiKey}&language=en-US`,
-          ).then((r) => (r.ok ? r.json() : null)),
+          fetch(`${TMDB_BASE}/tv/${t.id}?api_key=${apiKey}&language=en-US`)
+            .then((r) => (r.ok ? r.json() : null))
+            .catch(() => null),
         ),
       );
 
@@ -117,16 +124,10 @@ export async function GET(request: NextRequest) {
         } | null;
 
         const nextEp = details?.next_episode_to_air;
-        let releaseDate: string;
-        if (nextEp?.air_date) {
-          const [y, mo] = nextEp.air_date.split("-").map(Number);
-          if (y === targetYear && mo === targetMonth) {
-            releaseDate = nextEp.air_date;
-          } else {
-            releaseDate = `${targetYear}-${String(targetMonth).padStart(2, "0")}-01`;
-          }
-        } else {
-          releaseDate = `${targetYear}-${String(targetMonth).padStart(2, "0")}-01`;
+        const releaseDate = nextEp?.air_date;
+        if (!releaseInRange(releaseDate, airDateGte, airDateLte)) {
+          undated.push({ id: String(t.id), title: t.name });
+          continue;
         }
 
         const r: CalendarRelease = {
@@ -144,9 +145,10 @@ export async function GET(request: NextRequest) {
         byDate[releaseDate].push(r);
       }
     }
-  } catch (err) {
-    console.error("Calendar releases error:", err);
+  } catch {
+    if (!releases.length)
+      return NextResponse.json({ releases: [], byDate: {} }, { status: 502 });
   }
 
-  return NextResponse.json({ releases, byDate });
+  return NextResponse.json({ releases, byDate, undated });
 }

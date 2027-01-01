@@ -1,13 +1,24 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { CalendarGrid } from "@/components/calendar/CalendarGrid";
 import { DayDetail } from "@/components/calendar/DayDetail";
 
 const MONTHS = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
 ];
 
 function localDateKey(d: Date): string {
@@ -17,7 +28,11 @@ function localDateKey(d: Date): string {
   return `${y}-${String(m).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
-function dateInVisibleMonth(dateStr: string, y: number, month: number): boolean {
+function dateInVisibleMonth(
+  dateStr: string,
+  y: number,
+  month: number,
+): boolean {
   const prefix = `${y}-${String(month).padStart(2, "0")}-`;
   return dateStr.startsWith(prefix);
 }
@@ -41,8 +56,11 @@ export default function CalendarPage() {
       }[]
     >
   >({});
+  const [undated, setUndated] = useState<{ id: string; title: string }[]>([]);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [attempt, retry] = useState(0);
   const dayDetailRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -50,11 +68,15 @@ export default function CalendarPage() {
     fetch(`/api/calendar/releases?year=${year}&month=${month}`, {
       signal: abort.signal,
     })
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw new Error("Calendar unavailable");
+        return r.json();
+      })
       .then((data) => {
         if (abort.signal.aborted) return;
         const days = data.byDate ?? {};
         setByDate(days);
+        setUndated(data.undated ?? []);
         const todayStr = localDateKey(new Date());
         if (
           days[todayStr]?.length &&
@@ -68,14 +90,17 @@ export default function CalendarPage() {
       })
       .catch(() => {
         if (!abort.signal.aborted) {
+          setFailed(true);
           setByDate({});
           setLoading(false);
         }
       });
     return () => abort.abort();
-  }, [year, month]);
+  }, [year, month, attempt]);
 
   const goPrev = () => {
+    setSelectedDate(null);
+    setFailed(false);
     setLoading(true);
     if (month === 1) {
       setYear((y) => y - 1);
@@ -86,6 +111,8 @@ export default function CalendarPage() {
   };
 
   const goNext = () => {
+    setSelectedDate(null);
+    setFailed(false);
     setLoading(true);
     if (month === 12) {
       setYear((y) => y + 1);
@@ -97,52 +124,56 @@ export default function CalendarPage() {
 
   const goToday = () => {
     const t = new Date();
-    if (year !== t.getFullYear() || month !== t.getMonth() + 1)
+    if (failed) retry((x) => x + 1);
+    if (failed || year !== t.getFullYear() || month !== t.getMonth() + 1)
       setLoading(true);
+    setFailed(false);
+    setSelectedDate(localDateKey(t));
     setYear(t.getFullYear());
     setMonth(t.getMonth() + 1);
   };
 
   const selectedReleases = selectedDate ? (byDate[selectedDate] ?? []) : [];
 
-  useEffect(() => {
-    if (!selectedDate) return;
-    if ((byDate[selectedDate]?.length ?? 0) === 0) return;
-
-    const timerId = window.setTimeout(() => {
-      dayDetailRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 80);
-
-    return () => window.clearTimeout(timerId);
-  }, [selectedDate, byDate]);
-
   const handleSelectDate = (date: string) => {
     setSelectedDate(date);
+    if (byDate[date]?.length)
+      requestAnimationFrame(() =>
+        dayDetailRef.current?.scrollIntoView({
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+            .matches
+            ? "instant"
+            : "smooth",
+          block: "nearest",
+        }),
+      );
   };
-
   return (
-    <main className="flex-1 flex flex-col pb-16">
+    <main className="release-calendar flex-1 flex flex-col pb-16">
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-white mb-2">Calendar</h1>
-        <p className="text-zinc-400">
-          Browse upcoming releases by date
-        </p>
+        <p className="text-zinc-400">Browse upcoming releases by date</p>
       </div>
 
-      <div className="flex items-center justify-between mb-6">
+      <div className="month-picker flex items-center justify-between mb-6">
         <div className="flex items-center gap-2">
           <button
             type="button"
+            aria-label="Previous month"
             onClick={goPrev}
             className="p-2 rounded-lg hover:bg-white/5 transition-colors cursor-pointer"
-    >
+          >
             <ChevronLeft className="w-5 h-5 text-white" />
           </button>
-          <h2 className="text-xl font-bold text-white min-w-[200px] text-center">
+          <h2
+            aria-live="polite"
+            className="text-xl font-bold text-white min-w-[200px] text-center"
+          >
             {MONTHS[month - 1]} {year}
           </h2>
           <button
             type="button"
+            aria-label="Next month"
             onClick={goNext}
             className="p-2 rounded-lg hover:bg-white/5 transition-colors cursor-pointer"
           >
@@ -158,8 +189,23 @@ export default function CalendarPage() {
         </button>
       </div>
 
-      {loading ? (
-        <div className="flex items-center justify-center py-20">
+      {failed ? (
+        <div role="alert">
+          Couldn’t load releases.{" "}
+          <button
+            className="primary-action px-4"
+            onClick={() => {
+              setFailed(false);
+              setLoading(true);
+              retry((x) => x + 1);
+            }}
+          >
+            Retry
+          </button>
+        </div>
+      ) : loading ? (
+        <div role="status" className="flex items-center justify-center py-20">
+          <span className="sr-only">Loading releases</span>
           <div className="w-8 h-8 border-2 border-purple-500/30 border-t-purple-500 rounded-full animate-spin" />
         </div>
       ) : (
@@ -173,13 +219,35 @@ export default function CalendarPage() {
           />
 
           {selectedDate && (
-            <div ref={dayDetailRef} className="mt-6">
+            <div aria-live="polite" ref={dayDetailRef} className="mt-6">
               <DayDetail
                 date={selectedDate}
                 releases={selectedReleases}
                 onClose={() => setSelectedDate(null)}
               />
             </div>
+          )}
+          {undated.length > 0 && (
+            <details
+              className="mt-5 rounded-xl border border-white/10 p-4"
+              key={month}
+            >
+              <summary className="cursor-pointer text-sm">
+                More TV this month · {undated.length}
+              </summary>
+              <p className="my-3 text-sm text-zinc-400">
+                Episode dates unavailable
+              </p>
+              {undated.map((show) => (
+                <Link
+                  className="flex items-center min-h-11 border-t border-white/10 text-sm"
+                  key={show.id}
+                  href={`/media/tv/${show.id}`}
+                >
+                  {show.title}
+                </Link>
+              ))}
+            </details>
           )}
         </>
       )}

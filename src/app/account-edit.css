@@ -1,0 +1,343 @@
+html[data-account-edit] {
+  & :is(.account-menu, .account-settings, .release-calendar) {
+    width: 100%;
+    max-width: 42rem;
+    margin-inline: auto;
+    padding-block: 1rem 6rem;
+    overflow-wrap: anywhere;
+  }
+  & .release-calendar {
+    max-width: 52rem;
+  }
+  & .account-menu {
+    display: grid;
+    align-content: start;
+    gap: 1.25rem;
+  }
+  &
+    :is(
+      .account-menu nav,
+      .account-id,
+      .push-panel,
+      .account-message,
+      .account-settings section,
+      .month-grid,
+      .import-page .liquid-glass,
+      .auth-page > div,
+      .profile-stats > div
+    ) {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 18px;
+  }
+  & :is(.account-id, .profile-hero) {
+    background:
+      radial-gradient(ellipse at top left, #49301a88, transparent 70%),
+      var(--bg-card);
+    border: 1px solid #473825;
+  }
+  & .account-id {
+    display: flex;
+    align-items: center;
+    padding: 20px 16px;
+    gap: 14px;
+  }
+  & .account-id span {
+    display: grid;
+    place-items: center;
+    background: var(--primary);
+    color: var(--on-primary);
+    font: 700 22px var(--font-editorial);
+    width: 54px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    flex: none;
+  }
+  & .account-id strong {
+    font: 700 20px var(--font-editorial);
+  }
+  & .account-id small {
+    display: block;
+    color: var(--text-secondary);
+    margin-top: 4px;
+    font-size: 13px;
+  }
+  & .account-menu nav {
+    padding-inline: 16px;
+  }
+  & .account-menu nav a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 60px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  & .account-menu nav a + a {
+    border-top: 1px solid var(--border-subtle);
+  }
+  & .account-menu svg {
+    flex: none;
+  }
+  & .account-menu nav svg:first-child,
+  & .account-menu a:hover {
+    color: var(--primary);
+  }
+  & .account-menu a > svg:last-child {
+    margin-left: auto;
+    color: var(--text-secondary);
+  }
+  & .account-menu footer {
+    display: flex;
+    gap: 22px;
+    color: var(--text-secondary);
+    font-size: 13px;
+  }
+  & .account-menu footer a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  & .account-menu > button {
+    justify-content: center;
+  }
+  & .account-settings section {
+    padding: 18px;
+  }
+  & .account-settings section > div.flex,
+  & .push-panel {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  & .account-settings .space-y-8 {
+    display: grid;
+    gap: 16px;
+  }
+  & .account-settings section {
+    margin: 0;
+  }
+  & .account-settings section a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--primary);
+  }
+  & .account-message {
+    max-width: 28rem;
+    margin: 12vh auto;
+    display: grid;
+    justify-items: center;
+    gap: 18px;
+  }
+  & .account-message p {
+    color: var(--text-secondary);
+  }
+  & .account-message p:first-child {
+    font: 500 14px var(--font-meta);
+    color: var(--primary);
+  }
+  & .auth-page,
+  & .import-page {
+    padding: 16px 0 72px;
+    overflow-wrap: anywhere;
+  }
+  & .auth-page > div {
+    padding: clamp(16px, 5vw, 32px);
+  }
+  & .auth-page :is(input, button, a.w-full),
+  & .push-panel button,
+  & .app-prompt button {
+    min-height: 44px;
+  }
+  & .auth-page input {
+    border-radius: 12px;
+    background: var(--bg-secondary);
+  }
+  & .auth-page :is(label, .text-zinc-500),
+  & .import-page .text-zinc-500 {
+    color: var(--text-secondary);
+  }
+  & .auth-page button.bg-white,
+  & .import-page button:enabled,
+  & .offline-page button,
+  & .app-prompt [style*="accent-gradient"] {
+    background: var(--primary) !important;
+    color: var(--on-primary) !important;
+  }
+  & .app-prompt [style*="accent-gradient"] svg {
+    color: inherit;
+  }
+  & .app-prompt .flex.gap-3 {
+    flex-wrap: wrap;
+  }
+  & .app-prompt button[aria-label] {
+    min-width: 44px;
+  }
+  & .app-prompt {
+    max-height: calc(100dvh - 8rem);
+    overflow-y: auto;
+  }
+  & .import-page .border-dashed:focus-within {
+    outline: 2px solid var(--primary);
+  }
+  & .import-page .border-dashed {
+    height: auto;
+    min-height: 15rem;
+  }
+  & .import-page .flex:has(> button) {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  & .profile-hero {
+    height: auto;
+    min-height: 0;
+    margin-bottom: 20px;
+    overflow-wrap: anywhere;
+  }
+  & .profile-hero > .absolute {
+    display: none;
+  }
+  & .profile-hero > .relative {
+    padding: 24px 16px;
+    flex-wrap: wrap;
+  }
+  & .profile-hero .bg-gradient-to-br {
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+  & .profile-stats {
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  & .profile-stats > div {
+    padding: 14px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  & .profile-stats > div > div:first-child {
+    background: var(--selected);
+    color: var(--primary);
+    padding: 8px;
+  }
+  & .profile-stats p:first-child {
+    color: var(--text-secondary);
+    font-size: 11px;
+  }
+  & .profile-tabs {
+    padding-inline: 4px;
+  }
+  & .profile-tabs button {
+    border-radius: 12px;
+    color: var(--text-secondary);
+    min-height: 44px;
+  }
+  & .profile-tabs button[aria-pressed="true"] {
+    background: var(--selected);
+    color: var(--on-selected);
+    border-color: var(--primary);
+  }
+  & .profile-tabs svg {
+    color: inherit;
+  }
+  & .month-picker {
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  & .month-picker > div {
+    gap: 0;
+    flex: 1;
+    max-width: 22rem;
+    justify-content: space-between;
+  }
+  & .month-picker h2 {
+    min-width: 0;
+    font-size: clamp(14px, 4vw, 20px);
+  }
+  & .month-picker button {
+    height: 44px;
+    min-width: 40px;
+    display: grid;
+    place-items: center;
+    padding-inline: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+  }
+  & .month-picker > button {
+    color: var(--primary);
+    padding-inline: 12px;
+  }
+  & .month-grid {
+    container-type: inline-size;
+    padding: clamp(6px, 2vw, 16px);
+    background: var(--bg-secondary);
+  }
+  & .month-grid > div {
+    gap: 3px;
+    margin: 0;
+  }
+  & .month-grid button {
+    width: 100%;
+    min-height: 48px;
+    aspect-ratio: auto;
+    justify-content: flex-start;
+    padding-block: 6px;
+    min-width: 0;
+    gap: 0;
+    color: var(--text-secondary);
+    border-radius: 10px;
+  }
+  & .month-grid button:has(span + span, div) {
+    background: var(--bg-card);
+    color: var(--text-primary);
+  }
+  & .month-grid button span:last-child:not(:first-child) {
+    color: var(--primary);
+    font: 500 11px/15px var(--font-meta);
+  }
+  & .month-grid button[aria-current="date"] {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+  & .month-grid button[aria-pressed="true"] {
+    background: var(--selected);
+    border-color: var(--primary);
+    color: var(--on-selected);
+  }
+  & .release-calendar [aria-live="polite"] {
+    scroll-margin-block: 24px 100px;
+  }
+  @container (width < 500px) {
+    & .month-grid button > div {
+      display: none;
+    }
+  }
+  @container (width >= 500px) {
+    & .month-grid button {
+      min-height: 84px;
+    }
+  }
+  @media (max-width: 1000px) {
+    & .profile-stats > div {
+      flex-direction: column;
+      align-items: start;
+    }
+  }
+  @media (max-width: 600px) {
+    & .import-page .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    & .app-prompt .gap-4 {
+      gap: 10px;
+    }
+  }
+  @media (max-width: 360px) {
+    & .month-picker > button {
+      padding-inline: 6px;
+      font-size: 12px;
+    }
+    & .month-picker h2 {
+      font-size: 13px;
+    }
+  }
+}

@@ -1,4 +1,5 @@
 "use client";
+import { MotionConfig } from "framer-motion";
 import { useState, Suspense } from "react";
 import { login, signup, signInWithGoogle } from "@/app/auth/actions";
 import { motion, AnimatePresence } from "framer-motion";
@@ -29,7 +30,8 @@ function LoginFormInner() {
   const [copied, setCopied] = useState(false);
   const isWebView = useIsWebView();
   const path = next ? `/login?next=${encodeURIComponent(next)}` : "/login";
-  const loginUrl = typeof window === "undefined" ? "" : window.location.origin + path;
+  const loginUrl =
+    typeof window === "undefined" ? "" : window.location.origin + path;
 
   async function handleSubmit(formData: FormData) {
     setIsPending(true);
@@ -109,6 +111,7 @@ function LoginFormInner() {
             </p>
             <div className="flex gap-2">
               <input
+                aria-label="Sign-in link"
                 type="text"
                 readOnly
                 value={loginUrl}
@@ -226,103 +229,127 @@ function LoginFormInner() {
           <div className="flex-1 h-px bg-white/10" />
         </div>
 
-        <AnimatePresence mode="wait">
-          <motion.form
-            key={isLogin ? "login" : "signup"}
-            initial={{ opacity: 0, x: isLogin ? -20 : 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: isLogin ? 20 : -20 }}
-            transition={{ duration: 0.2 }}
-            action={handleSubmit}
-            className="space-y-4"
-          >
-            {!isLogin && (
-              <>
-                <div className="space-y-1">
-                  <label className="text-xs font-medium text-zinc-500 ml-1">
-                    Full Name
-                  </label>
-                  <div className="relative">
-                    <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
-                    <input
-                      name="fullName"
-                      required
-                      placeholder="John Doe"
-                      className="w-full bg-black/40 border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-sm text-zinc-200 focus:outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50 transition-all placeholder:text-zinc-600"
-                    />
-                  </div>
-                </div>
-                <div className="space-y-1">
-                  <label className="text-xs font-medium text-zinc-500 ml-1">
-                    Username
-                  </label>
-                  <div className="relative">
-                    <AtSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
-                    <input
-                      name="username"
-                      required
-                      placeholder="johndoe"
-                      className="w-full bg-black/40 border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-sm text-zinc-200 focus:outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50 transition-all placeholder:text-zinc-600"
-                    />
-                  </div>
-                </div>
-              </>
-            )}
-
-            <div className="space-y-1">
-              <label className="text-xs font-medium text-zinc-500 ml-1">
-                Email
-              </label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
-                <input
-                  name="email"
-                  type="email"
-                  required
-                  placeholder="you@example.com"
-                  className="w-full bg-black/40 border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-sm text-zinc-200 focus:outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50 transition-all placeholder:text-zinc-600"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-xs font-medium text-zinc-500 ml-1">
-                Password
-              </label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
-                <input
-                  name="password"
-                  type="password"
-                  required
-                  placeholder="••••••••"
-                  className="w-full bg-black/40 border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-sm text-zinc-200 focus:outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50 transition-all placeholder:text-zinc-600"
-                />
-              </div>
-            </div>
-
-            {error && (
-              <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-3 flex items-start gap-2">
-                <AlertCircle className="w-4 h-4 text-red-400 mt-0.5 shrink-0" />
-                <p className="text-xs text-red-300">{error}</p>
-              </div>
-            )}
-
-            <button
-              disabled={isPending}
-              className="w-full bg-white text-black font-medium py-2.5 rounded-xl hover:bg-zinc-200 transition-colors flex items-center justify-center gap-2 group disabled:opacity-70 disabled:cursor-not-allowed mt-6"
+        <MotionConfig reducedMotion="user">
+          <AnimatePresence mode="wait">
+            <motion.form
+              key={isLogin ? "login" : "signup"}
+              initial={{ opacity: 0, x: isLogin ? -20 : 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: isLogin ? 20 : -20 }}
+              transition={{ duration: 0.2 }}
+              action={handleSubmit}
+              className="space-y-4"
             >
-              {isPending ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
+              {!isLogin && (
                 <>
-                  {isLogin ? "Sign In" : "Create Account"}
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                  <div className="space-y-1">
+                    <label
+                      htmlFor="fullName"
+                      className="text-xs font-medium text-zinc-500 ml-1"
+                    >
+                      Full Name
+                    </label>
+                    <div className="relative">
+                      <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+                      <input
+                        id="fullName"
+                        name="fullName"
+                        autoComplete="name"
+                        required
+                        placeholder="John Doe"
+                        className="w-full bg-black/40 border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-sm text-zinc-200 focus:outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50 transition-all placeholder:text-zinc-600"
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <label
+                      htmlFor="username"
+                      className="text-xs font-medium text-zinc-500 ml-1"
+                    >
+                      Username
+                    </label>
+                    <div className="relative">
+                      <AtSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+                      <input
+                        id="username"
+                        name="username"
+                        autoComplete="username"
+                        required
+                        placeholder="johndoe"
+                        className="w-full bg-black/40 border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-sm text-zinc-200 focus:outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50 transition-all placeholder:text-zinc-600"
+                      />
+                    </div>
+                  </div>
                 </>
               )}
-            </button>
-          </motion.form>
-        </AnimatePresence>
+
+              <div className="space-y-1">
+                <label
+                  htmlFor="email"
+                  className="text-xs font-medium text-zinc-500 ml-1"
+                >
+                  Email
+                </label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+                  <input
+                    id="email"
+                    name="email"
+                    autoComplete="email"
+                    type="email"
+                    required
+                    placeholder="you@example.com"
+                    className="w-full bg-black/40 border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-sm text-zinc-200 focus:outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50 transition-all placeholder:text-zinc-600"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label
+                  htmlFor="password"
+                  className="text-xs font-medium text-zinc-500 ml-1"
+                >
+                  Password
+                </label>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+                  <input
+                    id="password"
+                    name="password"
+                    autoComplete={isLogin ? "current-password" : "new-password"}
+                    type="password"
+                    required
+                    placeholder="••••••••"
+                    className="w-full bg-black/40 border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-sm text-zinc-200 focus:outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50 transition-all placeholder:text-zinc-600"
+                  />
+                </div>
+              </div>
+
+              {error && (
+                <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-3 flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 text-red-400 mt-0.5 shrink-0" />
+                  <p role="alert" className="text-xs text-red-300">
+                    {error}
+                  </p>
+                </div>
+              )}
+
+              <button
+                disabled={isPending}
+                className="w-full bg-white text-black font-medium py-2.5 rounded-xl hover:bg-zinc-200 transition-colors flex items-center justify-center gap-2 group disabled:opacity-70 disabled:cursor-not-allowed mt-6"
+              >
+                {isPending ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <>
+                    {isLogin ? "Sign In" : "Create Account"}
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                  </>
+                )}
+              </button>
+            </motion.form>
+          </AnimatePresence>
+        </MotionConfig>
 
         <div className="mt-6 text-center">
           <button

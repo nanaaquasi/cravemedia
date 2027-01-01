@@ -1,5 +1,9 @@
+"use client";
+import { useState } from "react";
 import { Profile } from "@/lib/supabase/types";
 import Image from "next/image";
+import Link from "next/link";
+import { accountEdit } from "@/lib/theme";
 import { Settings } from "lucide-react";
 import { SignOutButton } from "@/components/SignOutButton";
 import { FollowButton } from "@/components/FollowButton";
@@ -27,8 +31,9 @@ export function ProfileHeader({
   isFollowing = false,
   onFollowChange,
 }: ProfileHeaderProps) {
+  const [failed, setFailed] = useState("");
   return (
-    <div className="relative min-h-[200px] md:h-[160px] w-full bg-zinc-900/20 rounded-3xl overflow-hidden group mb-10 bg-center bg-[url('https://media.themoviedb.org/t/p/w1920_and_h800_multi_faces/zo8CIjJ2nfNOevqNajwMRO6Hwka.jpg')]">
+    <div className="profile-hero relative min-h-[200px] md:h-[160px] w-full bg-zinc-900/20 rounded-3xl overflow-hidden group mb-10 bg-center bg-[url('https://media.themoviedb.org/t/p/w1920_and_h800_multi_faces/zo8CIjJ2nfNOevqNajwMRO6Hwka.jpg')]">
       {/* Background Image with Overlay */}
 
       <div className="absolute inset-0 bg-black/70 backdrop-blur-[2px]" />
@@ -38,9 +43,10 @@ export function ProfileHeader({
         {/* Avatar Circle */}
         <div className="shrink-0 w-16 h-16 md:w-20 md:h-20 rounded-full p-1 bg-white/10 backdrop-blur-md border border-white/20 shadow-xl">
           <div className="w-full h-full rounded-full overflow-hidden relative bg-zinc-800">
-            {profile?.avatar_url ? (
+            {profile?.avatar_url && failed !== profile.avatar_url ? (
               <Image
                 src={profile.avatar_url}
+                onError={() => setFailed(profile.avatar_url || "")}
                 alt={profile.full_name || "User"}
                 fill
                 className="object-cover"
@@ -98,9 +104,15 @@ export function ProfileHeader({
             />
           ) : (
             <>
-              <button className="hidden p-2 rounded-full bg-black/20 hover:bg-black/40 border border-white/5 text-zinc-400 hover:text-white transition-all">
-                <Settings className="w-5 h-5" />
-              </button>
+              {accountEdit && (
+                <Link
+                  href="/settings"
+                  aria-label="Settings"
+                  className="p-3 rounded-full bg-black/20 hover:bg-black/40 border border-white/5 text-zinc-400 hover:text-white transition-all"
+                >
+                  <Settings className="w-5 h-5" />
+                </Link>
+              )}
               <SignOutButton />
             </>
           )}

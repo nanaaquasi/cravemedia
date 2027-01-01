@@ -11,23 +11,19 @@ export default async function SettingsPage() {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect("/login");
+    redirect("/login?next=%2Fsettings");
   }
 
   return (
-    <main className="flex-1 flex flex-col pb-16">
+    <main className="account-settings flex-1 flex flex-col pb-16">
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-white mb-2">Settings</h1>
-        <p className="text-zinc-400">
-          Manage your account and preferences
-        </p>
+        <p className="text-zinc-400">Manage your account and preferences</p>
       </div>
 
       <div className="space-y-8 max-w-2xl">
         <section className="liquid-glass rounded-2xl border border-white/10 p-6">
-          <h2 className="text-lg font-semibold text-white mb-4">
-            Account
-          </h2>
+          <h2 className="text-lg font-semibold text-white mb-4">Account</h2>
           <div className="space-y-2">
             <p className="text-sm text-zinc-400">Email</p>
             <p className="text-white font-medium">{user.email}</p>
@@ -46,7 +42,9 @@ export default async function SettingsPage() {
           </h2>
           <div className="flex items-center justify-between p-4 bg-white/5 rounded-xl border border-white/5">
             <div>
-              <p className="font-semibold text-[var(--text-primary)]">Import Watchlists</p>
+              <p className="font-semibold text-[var(--text-primary)]">
+                Import Watchlists
+              </p>
               <p className="text-sm text-[var(--text-secondary)] mt-0.5">
                 Import from SIMKL, Trakt, or CSV.
               </p>
@@ -68,9 +66,7 @@ export default async function SettingsPage() {
         </section>
 
         <section className="liquid-glass rounded-2xl border border-white/10 p-6">
-          <h2 className="text-lg font-semibold text-white mb-4">
-            Sign out
-          </h2>
+          <h2 className="text-lg font-semibold text-white mb-4">Sign out</h2>
           <p className="text-sm text-zinc-400 mb-4">
             Sign out of your account on this device.
           </p>

@@ -4,7 +4,7 @@ import { WifiOff, RefreshCw, Bookmark } from "lucide-react";
 
 export default function OfflineContent() {
   return (
-    <div className="min-h-[80vh] flex items-center justify-center px-4">
+    <div className="offline-page min-h-[80vh] flex items-center justify-center px-4">
       <div className="max-w-md w-full text-center">
         {/* Animated icon */}
         <div className="relative mx-auto mb-8 w-24 h-24">

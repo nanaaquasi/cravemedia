@@ -1,4 +1,6 @@
 "use client";
+import { accountEdit } from "@/lib/theme";
+
 import { OpenLog, useDiary } from "@/components/tracking/Diary";
 
 import Link from "next/link";
@@ -129,7 +131,19 @@ export default function MobileTabBar({
           } = active && tab.href === "/calendar"
             ? { href: "/library", label: "Library", icon: BookMarked }
             : tab;
-          const isActive = pathname === href || pathname.startsWith(`${href}/`);
+          const isActive =
+            pathname === href ||
+            pathname.startsWith(`${href}/`) ||
+            (accountEdit &&
+              href === "/menu" &&
+              ([
+                "/profile",
+                "/settings",
+                "/import",
+                "/privacy",
+                "/terms",
+              ].includes(pathname) ||
+                (active && pathname === "/calendar")));
           const isMenu = href === "/menu";
           const profileHref = isMenu
             ? user || active

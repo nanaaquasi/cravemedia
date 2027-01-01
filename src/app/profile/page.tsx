@@ -17,7 +17,7 @@ export default async function ProfilePage() {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect("/login");
+    redirect("/login?next=%2Fprofile");
   }
 
   const userId = user.id;
@@ -99,7 +99,9 @@ export default async function ProfilePage() {
       .limit(8),
     supabase
       .from("collection_items")
-      .select("id, media_id, media_type, title, image_url, finished_at, item_rating, collections!inner(user_id)")
+      .select(
+        "id, media_id, media_type, title, image_url, finished_at, item_rating, collections!inner(user_id)",
+      )
       .eq("collections.user_id", userId)
       .eq("status", "watched")
       .not("finished_at", "is", null)
@@ -107,7 +109,9 @@ export default async function ProfilePage() {
       .limit(6),
     supabase
       .from("collection_items")
-      .select("id, media_id, media_type, title, image_url, item_rating, created_at, collections!inner(user_id)")
+      .select(
+        "id, media_id, media_type, title, image_url, item_rating, created_at, collections!inner(user_id)",
+      )
       .eq("collections.user_id", userId)
       .not("review_text", "is", null)
       .order("created_at", { ascending: false })
@@ -167,7 +171,7 @@ export default async function ProfilePage() {
       supabase
         .from("journeys")
         .select(
-          "id, title, description, query, content_type, items, total_items, total_runtime_minutes, overall_rating, status, current_position, created_at, updated_at, completed_at, forked_count"
+          "id, title, description, query, content_type, items, total_items, total_runtime_minutes, overall_rating, status, current_position, created_at, updated_at, completed_at, forked_count",
         )
         .eq("is_public", true)
         .order("forked_count", { ascending: false })
@@ -177,7 +181,7 @@ export default async function ProfilePage() {
       supabase
         .from("collections")
         .select(
-          "*, collection_items(image_url), profiles:user_id(username, full_name)"
+          "*, collection_items(image_url), profiles:user_id(username, full_name)",
         )
         .eq("is_public", true)
         .order("updated_at", { ascending: false })
@@ -186,25 +190,28 @@ export default async function ProfilePage() {
 
     featuredJourneys = (journeysRes.data as unknown as Journey[]) ?? [];
     const rawCollections = collectionsRes.data ?? [];
-    featuredCollectionsForGetStarted = rawCollections.map((c: Record<string, unknown>) => {
-      const profileData = c.profiles as {
-        username?: string | null;
-        full_name?: string | null;
-      } | null;
-      const fullName = profileData?.full_name?.trim();
-      const username = profileData?.username?.trim();
-      const firstName = fullName
-        ? fullName.split(/\s+/)[0]
-        : username ?? null;
-      const items = (c.collection_items as { image_url: string | null }[]) ?? [];
-      return {
-        ...c,
-        curator_first_name: firstName,
-        curator_username: username ?? null,
-        items: items.map((i) => ({ image_url: i.image_url })),
-        item_count: items.length,
-      };
-    }) as unknown as (Collection & {
+    featuredCollectionsForGetStarted = rawCollections.map(
+      (c: Record<string, unknown>) => {
+        const profileData = c.profiles as {
+          username?: string | null;
+          full_name?: string | null;
+        } | null;
+        const fullName = profileData?.full_name?.trim();
+        const username = profileData?.username?.trim();
+        const firstName = fullName
+          ? fullName.split(/\s+/)[0]
+          : (username ?? null);
+        const items =
+          (c.collection_items as { image_url: string | null }[]) ?? [];
+        return {
+          ...c,
+          curator_first_name: firstName,
+          curator_username: username ?? null,
+          items: items.map((i) => ({ image_url: i.image_url })),
+          item_count: items.length,
+        };
+      },
+    ) as unknown as (Collection & {
       items?: { image_url: string | null }[];
       item_count?: number;
       curator_first_name?: string | null;
@@ -213,7 +220,8 @@ export default async function ProfilePage() {
 
   const isNewUser =
     user.created_at &&
-    new Date().getTime() - new Date(user.created_at).getTime() < 48 * 60 * 60 * 1000;
+    new Date().getTime() - new Date(user.created_at).getTime() <
+      48 * 60 * 60 * 1000;
 
   return (
     <AccountView
@@ -225,8 +233,28 @@ export default async function ProfilePage() {
       featuredJourneys={featuredJourneys}
       featuredCollections={featuredCollectionsForGetStarted}
       isNewUser={!!isNewUser}
-      recentlyFinished={(recentlyFinished as { id: string; media_id: string; media_type: string; title: string | null; image_url: string | null; finished_at: string | null; item_rating: number | null }[]) || []}
-      recentlyReviewed={(recentlyReviewed as { id: string; media_id: string; media_type: string; title: string | null; image_url: string | null; item_rating: number | null; created_at: string | null }[]) || []}
+      recentlyFinished={
+        (recentlyFinished as {
+          id: string;
+          media_id: string;
+          media_type: string;
+          title: string | null;
+          image_url: string | null;
+          finished_at: string | null;
+          item_rating: number | null;
+        }[]) || []
+      }
+      recentlyReviewed={
+        (recentlyReviewed as {
+          id: string;
+          media_id: string;
+          media_type: string;
+          title: string | null;
+          image_url: string | null;
+          item_rating: number | null;
+          created_at: string | null;
+        }[]) || []
+      }
     />
   );
 }

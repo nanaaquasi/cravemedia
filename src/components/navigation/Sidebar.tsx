@@ -1,6 +1,8 @@
 "use client";
+import { accountEdit } from "@/lib/theme";
+
 import { OpenLog, useDiary } from "@/components/tracking/Diary";
-import { LibraryBig } from "lucide-react";
+import { LibraryBig, Menu } from "lucide-react";
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
@@ -26,6 +28,7 @@ const navItems = [
   { href: "/discover", label: "Discover", icon: Compass },
   { href: "/calendar", label: "Calendar", icon: Calendar },
   { href: "/profile", label: "Profile", icon: User },
+  ...(accountEdit ? [{ href: "/menu", label: "Menu", icon: Menu }] : []),
 ] as const;
 
 interface SidebarProps {
@@ -38,6 +41,7 @@ export default function Sidebar({
   listsCount = 0,
 }: SidebarProps) {
   const pathname = usePathname();
+  const [failedAvatar, setFailedAvatar] = useState("");
   const { active } = useDiary();
   const { user, isLoading } = useSession();
   const { setIsExpanded } = useSidebar();
@@ -91,7 +95,10 @@ export default function Sidebar({
       </Link>
 
       {/* Main nav */}
-      <nav aria-label="Primary" className="flex-1 flex flex-col gap-1 px-3 py-2 overflow-y-auto">
+      <nav
+        aria-label="Primary"
+        className="flex-1 flex flex-col gap-1 px-3 py-2 overflow-y-auto"
+      >
         {/* Ask Craveo (first) */}
         {(() => {
           const { href, label, icon: Icon } = navItems[0];
@@ -99,6 +106,7 @@ export default function Sidebar({
           return (
             <Link
               key={href}
+              aria-label={label}
               aria-current={isActive ? "page" : undefined}
               href={href}
               className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors
@@ -123,6 +131,7 @@ export default function Sidebar({
           return (
             <Link
               key={href}
+              aria-label={label}
               aria-current={isActive ? "page" : undefined}
               href={href}
               className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors
@@ -221,6 +230,7 @@ export default function Sidebar({
           return (
             <Link
               key={href}
+              aria-label={label}
               aria-current={isActive ? "page" : undefined}
               href={href}
               className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors
@@ -242,6 +252,7 @@ export default function Sidebar({
       {/* Bottom: User + Settings */}
       <div className="shrink-0 border-t border-white/5 p-3 space-y-1">
         <Link
+          aria-label={user ? "Your account" : "Sign in"}
           href={user ? "/profile" : "/login"}
           className={`flex items-center gap-3 px-3 py-2.5 rounded-xl
             text-white/70 hover:text-white hover:bg-white/5 transition-colors
@@ -253,9 +264,10 @@ export default function Sidebar({
                 <div className="w-4 h-4 border-2 border-white/20 border-t-white/60 rounded-full animate-spin" />
               </div>
             ) : user ? (
-              user.avatar_url ? (
+              user.avatar_url && failedAvatar !== user.avatar_url ? (
                 <img
                   src={user.avatar_url}
+                  onError={() => setFailedAvatar(user.avatar_url || "")}
                   alt=""
                   className="w-full h-full object-cover"
                 />
@@ -280,6 +292,7 @@ export default function Sidebar({
         </Link>
 
         <Link
+          aria-label="Import"
           href="/import"
           aria-current={pathname === "/import" ? "page" : undefined}
           className={`flex items-center gap-3 px-3 py-2.5 rounded-xl
@@ -294,6 +307,7 @@ export default function Sidebar({
         </Link>
 
         <Link
+          aria-label="Settings"
           href="/settings"
           aria-current={pathname === "/settings" ? "page" : undefined}
           className={`flex items-center gap-3 px-3 py-2.5 rounded-xl

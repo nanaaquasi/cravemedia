@@ -18,6 +18,23 @@ function urlBase64ToUint8Array(base64String: string) {
   return outputArray;
 }
 
+async function readyWorker() {
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      navigator.serviceWorker.ready,
+      new Promise<never>((_, reject) => {
+        timeout = setTimeout(
+          () => reject(new Error("Service worker unavailable")),
+          8000,
+        );
+      }),
+    ]);
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 export function usePushNotifications(user?: SessionUser | null) {
   const [isSupported, setIsSupported] = useState(false);
   const [isSubscribed, setIsSubscribed] = useState(false);
@@ -27,7 +44,8 @@ export function usePushNotifications(user?: SessionUser | null) {
     if (
       typeof window !== "undefined" &&
       "serviceWorker" in navigator &&
-      "PushManager" in window
+      "PushManager" in window &&
+      "Notification" in window
     ) {
       setIsSupported(true);
       checkSubscription();
@@ -38,7 +56,7 @@ export function usePushNotifications(user?: SessionUser | null) {
 
   const checkSubscription = async () => {
     try {
-      const registration = await navigator.serviceWorker.ready;
+      const registration = await readyWorker();
       const subscription = await registration.pushManager.getSubscription();
       setIsSubscribed(!!subscription);
     } catch (error) {
@@ -64,8 +82,8 @@ export function usePushNotifications(user?: SessionUser | null) {
       }
 
       // 2. Subscribe using VAPID key
-      const registration = await navigator.serviceWorker.ready;
-      
+      const registration = await readyWorker();
+
       const publicVapidKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
       if (!publicVapidKey) {
         throw new Error("VAPID public key not found in environment.");
@@ -78,7 +96,8 @@ export function usePushNotifications(user?: SessionUser | null) {
 
       // 3. Extract keys for Web Push
       const subscriptionJson = subscription.toJSON();
-      if (!subscriptionJson.keys) throw new Error("Missing keys in subscription");
+      if (!subscriptionJson.keys)
+        throw new Error("Missing keys in subscription");
 
       const endpoint = subscriptionJson.endpoint;
       const p256dh = subscriptionJson.keys.p256dh;
@@ -97,7 +116,7 @@ export function usePushNotifications(user?: SessionUser | null) {
           p256dh: p256dh,
           auth: auth,
         },
-        { onConflict: "user_id, endpoint" }
+        { onConflict: "user_id, endpoint" },
       );
 
       if (error) {
@@ -118,21 +137,22 @@ export function usePushNotifications(user?: SessionUser | null) {
   const unsubscribeFromPush = async () => {
     setIsLoading(true);
     try {
-      const registration = await navigator.serviceWorker.ready;
+      const registration = await readyWorker();
       const subscription = await registration.pushManager.getSubscription();
-      
+
       if (subscription) {
         // 1. Delete from Supabase
         const supabase = createClient();
-        await supabase
+        const { error } = await supabase
           .from("push_subscriptions")
           .delete()
           .eq("endpoint", subscription.endpoint);
+        if (error) throw error;
 
         // 2. Unsubscribe from browser
         await subscription.unsubscribe();
-        setIsSubscribed(false);
       }
+      setIsSubscribed(false);
       return true;
     } catch (err) {
       console.error("Failed to unsubscribe:", err);

@@ -29,13 +29,14 @@ export function ProfileNav({ activeTab, onTabChange }: ProfileNavProps) {
   ];
 
   return (
-    <div className="flex overflow-x-auto scrollbar-hide gap-2 pb-4 pt-2">
+    <div className="profile-tabs flex overflow-x-auto scrollbar-hide gap-2 pb-4 pt-2">
       {tabs.map((tab) => {
         const isActive = activeTab === tab.id;
         const Icon = tab.icon;
 
         return (
           <button
+            aria-pressed={isActive}
             key={tab.id}
             onClick={() => onTabChange(tab.id)}
             className={`

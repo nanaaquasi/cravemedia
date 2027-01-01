@@ -1,6 +1,11 @@
 import { enabled as trackingEnabled } from "@/lib/tracking";
 import type { Metadata } from "next";
-import { lateNight, trackingEdit, discoveryEdit } from "@/lib/theme";
+import {
+  lateNight,
+  trackingEdit,
+  discoveryEdit,
+  accountEdit,
+} from "@/lib/theme";
 import { Poppins, Spline_Sans_Mono, Syne } from "next/font/google";
 import NextTopLoader from "nextjs-toploader";
 import { Analytics } from "@vercel/analytics/next";
@@ -10,6 +15,7 @@ import "./new-year.css";
 import "./late-night.css";
 import "./tracking-edit.css";
 import "./discovery-edit.css";
+import "./account-edit.css";
 import NewYearTheme from "@/components/NewYearTheme";
 import { isNewYear } from "@/lib/new-year";
 import GlobalLayout from "@/components/GlobalLayout";
@@ -141,6 +147,7 @@ export default async function RootLayout({
       lang="en"
       data-tracking-edit={trackingEdit || undefined}
       data-discovery-edit={discoveryEdit || undefined}
+      data-account-edit={accountEdit || undefined}
       data-theme={lateNight ? "late-night" : undefined}
       className={
         lateNight

@@ -1,5 +1,8 @@
 "use client";
+import { accountEdit } from "@/lib/theme";
+
 import { enabled, preview } from "@/lib/tracking";
+import { AccountMenu } from "@/components/account/AccountMenu";
 import { Calendar } from "lucide-react";
 
 import { useSession } from "@/context/SessionContext";
@@ -19,6 +22,7 @@ export default function MenuPage() {
     router.push("/");
   };
 
+  if (accountEdit) return <AccountMenu />;
   if (!user && !preview) {
     return (
       <main className="flex-1 p-4 md:p-8 max-w-lg mx-auto w-full pt-20 md:pt-8 min-h-screen">

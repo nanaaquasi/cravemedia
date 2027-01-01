@@ -5,3 +5,6 @@ export const trackingEdit =
 export const discoveryEdit =
   lateNight && process.env.NEXT_PUBLIC_DISCOVERY_EDIT === "1";
 export const askEdit = lateNight && process.env.NEXT_PUBLIC_ASK_EDIT === "1";
+
+export const accountEdit =
+  lateNight && process.env.NEXT_PUBLIC_ACCOUNT_EDIT === "1";

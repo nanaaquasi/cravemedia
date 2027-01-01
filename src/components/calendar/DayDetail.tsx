@@ -69,11 +69,11 @@ export function DayDetail({ date, releases, onClose }: DayDetailProps) {
         <p className="text-zinc-500 text-sm py-6">No releases on this day</p>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-          {releases.map((r) => {
+          {releases.map((r, index) => {
             const tvSubtitle = getTvSubtitle(r);
             return (
               <Link
-                key={`${r.type}-${r.id}`}
+                key={`${r.type}-${r.id}-${index}`}
                 href={`/media/${r.type}/${r.id}`}
                 className="group block"
               >

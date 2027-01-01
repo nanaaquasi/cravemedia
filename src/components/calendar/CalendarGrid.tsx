@@ -41,8 +41,9 @@ export function CalendarGrid({
     return { days, startOffset };
   }, [year, month]);
 
+  const now = new Date();
   return (
-    <div className="bg-zinc-900/30 rounded-2xl border border-white/10 p-4">
+    <div className="month-grid bg-zinc-900/30 rounded-2xl border border-white/10 p-4">
       <div className="grid grid-cols-7 gap-1 mb-2">
         {DAYS.map((d) => (
           <div
@@ -65,6 +66,15 @@ export function CalendarGrid({
           return (
             <button
               key={dateStr}
+              aria-pressed={isSelected}
+              aria-label={`${day}, ${count} release${count === 1 ? "" : "s"}`}
+              aria-current={
+                day === now.getDate() &&
+                month === now.getMonth() + 1 &&
+                year === now.getFullYear()
+                  ? "date"
+                  : undefined
+              }
               type="button"
               onClick={() => onSelectDate(dateStr)}
               className={`aspect-square rounded-xl flex flex-col items-center justify-center text-sm transition-colors cursor-pointer gap-0.5
@@ -74,9 +84,9 @@ export function CalendarGrid({
               <span>{day}</span>
               {posterReleases.length > 0 && (
                 <div className="flex -space-x-2 mt-0.5">
-                  {posterReleases.map((r) => (
+                  {posterReleases.map((r, index) => (
                     <div
-                      key={`${dateStr}-${r.id}`}
+                      key={`${dateStr}-${r.id}-${index}`}
                       className="relative w-6 h-6 rounded-full overflow-hidden border border-zinc-800 shrink-0"
                     >
                       <Image
@@ -97,9 +107,7 @@ export function CalendarGrid({
                 </span>
               )}
               {count > 0 && posterReleases.length > 0 && (
-                <span className="text-[10px] text-purple-400/80">
-                  {count}
-                </span>
+                <span className="text-[10px] text-purple-400/80">{count}</span>
               )}
             </button>
           );
