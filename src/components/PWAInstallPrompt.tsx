@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Download, X, Share, Plus } from "lucide-react";
 
@@ -27,6 +28,7 @@ function isStandalone(): boolean {
 }
 
 export default function PWAInstallPrompt() {
+  const pathname = usePathname();
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [showPrompt, setShowPrompt] = useState(false);
   const [showIOSGuide, setShowIOSGuide] = useState(false);
@@ -92,6 +94,8 @@ export default function PWAInstallPrompt() {
     setShowPrompt(false);
     setShowIOSGuide(false);
   };
+
+  if (pathname === "/challenge" || pathname.startsWith("/challenge/")) return null;
 
   return (
     <AnimatePresence>

@@ -5,6 +5,8 @@ import type { SessionUser } from "@/app/api/auth/session/route";
 import { EnrichedRecommendation } from "@/lib/types";
 import { useDiary } from "@/components/tracking/Diary";
 import { highlight } from "@/lib/tracking";
+import { challengesEnabled } from "@/lib/challenge";
+import {Trophy} from "lucide-react";
 import RecommendationItem from "@/components/RecommendationItem";
 import {
   ArrowLeft,
@@ -714,6 +716,11 @@ export default function CollectionDetailClient({
           </div>
         </div>
 
+        {challengesEnabled && isPublic && orderedItems.length > 0 && (
+          <Link href={`/challenge/${collection.id}`} prefetch={false} className="inline-flex items-center gap-2 self-start px-5 py-3 rounded-full bg-linear-to-r from-purple-600 to-pink-600 text-sm font-bold hover:brightness-110">
+            <Trophy size={16}/> Play challenge
+          </Link>
+        )}
         {/* Lower actions positioned to the left */}
         {isOwner && (
           <div className="flex flex-wrap items-center gap-2 self-start shrink-0">

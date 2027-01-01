@@ -1,3 +1,5 @@
+import { challengesEnabled } from "@/lib/challenge";
+import ChallengeShelf from "@/components/challenge/ChallengeShelf";
 import { Suspense, type ComponentProps } from "react";
 import { getDiscoverCollections, getDiscoverJourneys } from "@/lib/discover";
 import { getTrendingMedia } from "@/lib/discover-trending";
@@ -81,6 +83,7 @@ export default function DiscoverPage() {
       <Suspense fallback={<><RowPlaceholder posters /><RowPlaceholder posters /></>}>
         <Trending />
       </Suspense>
+      {challengesEnabled && <ChallengeShelf compact />}
       <Suspense fallback={<RowPlaceholder />}>
         <Collections />
       </Suspense>

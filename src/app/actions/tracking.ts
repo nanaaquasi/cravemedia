@@ -97,7 +97,7 @@ export async function tracking(
       cmd.entries[0].minutes = details?.runtime || null;
     }
     if (!client) {
-      const res = await fetch("http://127.0.0.1:3391", {
+      const res = await fetch("http://127.0.0.1:"+(process.env.TRACKING_PREVIEW_PORT||"3391"), {
         method: "POST",
         headers: { authorization: process.env.TRACKING_SANDBOX! },
         body: JSON.stringify(cmd),

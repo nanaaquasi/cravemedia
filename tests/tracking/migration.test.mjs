@@ -124,3 +124,57 @@ test("private catch-up, correction and removal leave original records intact", a
   assert.equal((await rows("select * from episode_progress")).length, 2);
   assert.equal((await rows("select * from journey_progress")).length, 3);
 });
+
+test("challenge scores are private, revocable, and independent of activity", async (t) => {
+  const { db, as, read, rows } = await fixture();
+  t.after(() => db.close());
+  const scores = () => rows("select selected from challenge_progress");
+  const save = async (mode = "score", challenge = "1") =>
+    (
+      await rows("select save_challenge($1::jsonb) added", [
+        JSON.stringify({
+          challenge,
+          mode,
+          selected: ["movie:42", "movie:42"],
+          items: [
+            { id: "42", type: "movie", title: "Test" },
+            { id: "157336", type: "movie", title: "Interstellar" },
+          ],
+        }),
+      ])
+    )[0].added;
+  await db.exec("set role anon");
+  await assert.rejects(scores);
+  await assert.rejects(save());
+  await as(owner);
+  await assert.rejects(save(), /Unavailable/);
+  await db.exec(
+    "reset role;update collections set is_public=true where id='1'",
+  );
+  await as(owner);
+  const before = await read();
+  assert.equal(await save(), 0);
+  assert.deepEqual(await read(), before);
+  assert.deepEqual(await scores(), [{ selected: ["movie:42"] }]);
+  await as(stranger);
+  assert.deepEqual(await scores(), []);
+  await as(owner);
+  assert.equal(await save("remaining"), 1);
+  assert.equal(await save("remaining"), 0);
+  assert.equal(await save("history"), 1);
+  assert.equal(await save("history"), 0);
+  const imported = (await read()).filter((x) => x.source === "challenge");
+  assert.equal(imported.length, 2);
+  assert.ok(
+    imported.every((x) => x.experienced_on === null && x.media_id === "42"),
+  );
+  for (const sql of [
+    "update collections set is_public=false",
+    "delete from collections",
+  ]) {
+    await db.exec("reset role;" + sql);
+    await as(owner);
+    assert.deepEqual(await scores(), []);
+    await assert.rejects(save(), /Unavailable/);
+  }
+});

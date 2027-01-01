@@ -45,6 +45,7 @@ async function loadPoster(url: string) {
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const title = params.get("title")?.trim().slice(0, 160);
+  const challenge = params.get("type") === "Challenge";
   const journey = params.get("type") === "Journey";
   const urls = (params.get("posters") || "").split(",").filter(isAllowedPosterUrl).slice(0, 3);
   const covers = title
@@ -78,7 +79,7 @@ export async function GET(request: NextRequest) {
       {title ? (
         <div style={{ display: "flex", flexDirection: "column", width: covers.length ? 550 : 475 }}>
           <div style={{ fontSize: 23, letterSpacing: 5, color: "#ff79bc", marginBottom: 20 }}>
-            {journey ? "JOURNEY" : "CRAVELIST"}
+            {challenge ? "CHALLENGE" : journey ? "JOURNEY" : "CRAVELIST"}
           </div>
           <div style={{ fontSize: size, letterSpacing: -2, lineHeight: 1.06, lineClamp: 4, wordBreak: "break-word" }}>
             {title}
@@ -91,7 +92,7 @@ export async function GET(request: NextRequest) {
         </div>
       )}
       <div style={{ display: "flex", fontSize: 22, fontWeight: 600, color: "#f3dce9", alignItems: "center" }}>
-        {title ? (journey ? "Explore the journey" : "See the full list") : "Movies  ·  TV shows  ·  Anime  ·  Books"}
+        {title ? (challenge ? "Play the challenge" : journey ? "Explore the journey" : "See the full list") : "Movies  ·  TV shows  ·  Anime  ·  Books"}
         {title && <svg width="38" height="30" viewBox="0 0 38 30" style={{ marginLeft: 15 }}>
           <path stroke="#ff58ad" strokeWidth="3" fill="none" d="M0 15H34M22 3L34 15L22 27"/>
         </svg>}

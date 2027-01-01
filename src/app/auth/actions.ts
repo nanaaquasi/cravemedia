@@ -62,7 +62,7 @@ export async function signup(formData: FormData) {
 
   const supabase = await createClient();
 
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
@@ -78,7 +78,11 @@ export async function signup(formData: FormData) {
   }
 
   revalidatePath("/", "layout");
-  redirect(sanitizeRedirectPath(next));
+  const destination = sanitizeRedirectPath(next);
+  if (data.session && destination.startsWith("/challenge/") && destination.includes("?resume=1")) {
+    redirect(destination + "&joined=1");
+  }
+  redirect(destination);
 }
 
 export async function signInWithGoogle(next?: string) {
