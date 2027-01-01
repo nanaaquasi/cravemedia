@@ -127,6 +127,7 @@ export async function generateJourneyWithAnthropic(
   const model = process.env.CLAUDE_MODEL || DEFAULT_CLAUDE_MODEL;
 
   const journeyParts = getJourneySystemPromptParts(type, {
+    query,
     excludeTitles: options.excludeTitles,
     userContext: options.userContext,
     streamingServiceOnly: options.streamingServiceOnly,

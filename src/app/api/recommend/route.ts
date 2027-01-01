@@ -1,3 +1,5 @@
+import { askEdit } from "@/lib/theme";
+import { journeyLimit, sequenceStops } from "@/lib/journey-size";
 import { recommendationResponse } from "@/lib/recommendation-stream";
 import { aiMetrics } from "@/lib/ai-metrics";
 import { after, NextRequest, NextResponse } from "next/server";
@@ -356,6 +358,7 @@ export async function POST(request: NextRequest) {
       filterBySingleSeasonIfNeeded([item], trimmedQuery).length > 0;
 
     if (mode === "journey") {
+      const limit = journeyLimit(trimmedQuery);
       // Journey mode — skip cache when excluding titles
       const cached = useCache
         ? await getCachedJourneyAsync(trimmedQuery, aiType)
@@ -374,6 +377,7 @@ export async function POST(request: NextRequest) {
           ...cached,
           items: filteredItems,
           itemCount: filteredItems.length,
+          ...(askEdit ? sequenceStops(filteredItems, limit) : {}),
           journeyTitle: jt,
           description: jd,
         });
@@ -504,7 +508,7 @@ export async function POST(request: NextRequest) {
         // Deduplicate by externalId
         const seenKeys = new Set<string>();
         enrichedItems = enrichedItems.filter((item) => {
-          const key = String(item.externalId);
+          const key = item.type + ":" + item.externalId;
           if (seenKeys.has(key)) return false;
           seenKeys.add(key);
           return true;
@@ -530,6 +534,7 @@ export async function POST(request: NextRequest) {
           difficultyProgression,
           items: enrichedItems,
           itemCount: enrichedItems.length,
+          ...(askEdit ? sequenceStops(enrichedItems, limit) : {}),
         };
 
         metrics.mark("enrichment");

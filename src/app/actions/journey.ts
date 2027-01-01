@@ -25,6 +25,8 @@ import {
 import type { JourneyItem, JourneyItemRaw, PromoteItem } from "@/lib/types";
 import { parseRuntimeMinutes } from "@/lib/runtime";
 import { generateJourneyFromList } from "@/lib/ai";
+import { askEdit } from "@/lib/theme";
+import { journeyLimit, sequenceStops } from "@/lib/journey-size";
 import { JOURNEY_MAX_ITEMS } from "@/config/journey";
 import {
   inferContentTypeFromPromoteItems,
@@ -208,13 +210,14 @@ export async function promoteCollectionToJourney(collectionId: string): Promise<
   }
 
   const contentType = inferContentTypeFromPromoteItems(promoteItems);
+  const maxItems = askEdit ? journeyLimit(collection.name) : JOURNEY_MAX_ITEMS;
 
   let aiResult;
   try {
     aiResult = await generateJourneyFromList(promoteItems, contentType, {
       collectionName: collection.name,
       collectionDescription: collection.description,
-      maxItems: JOURNEY_MAX_ITEMS,
+      maxItems,
     });
   } catch (e) {
     console.error("promoteCollectionToJourney AI error:", e);
@@ -253,6 +256,7 @@ export async function promoteCollectionToJourney(collectionId: string): Promise<
       aiResult.difficulty_progression ?? aiResult.difficultyProgression ?? "",
     items: mergedItems,
     itemCount: mergedItems.length,
+    ...(askEdit ? sequenceStops(mergedItems,maxItems) : {}),
   };
 
   const save = await saveJourneyData({

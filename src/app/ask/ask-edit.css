@@ -324,11 +324,6 @@ html[data-theme="late-night"] {
   & .pick-filters button {
     padding-inline: 12px;
   }
-  & .results-query {
-    font-size: 13px;
-    color: var(--text-secondary);
-    margin: 18px 0 0;
-  }
   & .ask-results aside {
     position: static;
     margin-bottom: 14px;
@@ -382,18 +377,10 @@ html[data-theme="late-night"] {
   & .result-list {
     margin-top: 16px;
   }
-  & .results-query {
-    max-height: 6rem;
-    overflow: auto;
-  }
   & .ask-results .result-list aside h2 {
     margin-bottom: 6px;
   }
 
-  & .result-journey .journey-pick > .bg-green-500\/90 {
-    background: var(--success);
-    color: #071708;
-  }
   & .picks {
     flex: 7;
     min-width: 0;
@@ -533,23 +520,6 @@ html[data-theme="late-night"] {
     font-size: 12px;
     color: var(--text-secondary);
   }
-  & .result-journey .journey-pick {
-    background: var(--bg-card);
-    border-radius: 16px;
-    opacity: 1;
-  }
-  & .result-journey .journey-pick > .absolute.top-3 {
-    background: var(--primary);
-    color: var(--on-primary);
-    letter-spacing: 0.05em;
-  }
-  & .result-journey .journey-pick h3 {
-    font-size: 21px;
-  }
-  & .result-journey .journey-pick button {
-    padding-inline: 10px;
-    font-size: 12px;
-  }
   @container (width < 335px) {
     & .pick-top .pick-actions button:first-child.primary-action {
       flex-basis: 100%;
@@ -613,6 +583,14 @@ html[data-theme="late-night"] {
   & .similar-dialog .reference-settings {
     flex: 1 0 auto;
     overflow: visible;
+  }
+  & .similar-dialog .reference-body input:focus {
+    outline: none;
+    box-shadow: none;
+    border: 1px solid var(--primary);
+  }
+  @media (forced-colors: active) {
+    & .similar-dialog .reference-body input:focus {outline:1px solid Highlight}
   }
   & .similar-dialog .reference-body input {
     border-radius: 12px;

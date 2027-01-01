@@ -1,11 +1,13 @@
 "use client";
 
+import { askEdit } from "@/lib/theme";
 import { JourneyItem, JourneyResponse } from "@/lib/types";
 import { useJourneyProgress } from "@/hooks/useJourneyProgress";
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { Globe, Lock, Share2, Play } from "lucide-react";
 import RefineBar from "@/components/RefineBar";
+import "./journey-timeline.css";
 import JourneyItemCard from "@/components/JourneyItemCard";
 import {
   markJourneyItemWatched,
@@ -117,19 +119,15 @@ export default function JourneyPath({
           currentPosition: getProgressForJourney(journeyId).currentPosition,
         };
 
-  const currentPosition =
-    isSavedJourney && localProgress
-      ? localProgress.currentPosition
-      : getProgressForJourney(journeyId).currentPosition;
-  const completed =
-    isSavedJourney && localProgress
-      ? localProgress.completed
-      : new Set(getProgressForJourney(journeyId).completed);
+  const { currentPosition, completed } = progress;
 
   const [showActionsFor, setShowActionsFor] = useState<number | null>(null);
   const [markError, setMarkError] = useState<string | null>(null);
 
-  const itemReviews = initialProgress?.itemReviews ?? {};
+  const itemReviews = useMemo(
+    () => initialProgress?.itemReviews ?? {},
+    [initialProgress?.itemReviews],
+  );
 
   const [reviewItemPosition, setReviewItemPosition] = useState<number | null>(
     null,
@@ -236,9 +234,12 @@ export default function JourneyPath({
     ? formatRuntime(journey.totalRuntimeMinutes)
     : null;
 
-  const completedCount = completed.size;
+  const completedCount = journey.items.filter((item) =>
+    completed.has(item.position),
+  ).length;
   const progressPercent =
     journey.itemCount > 0 ? (completedCount / journey.itemCount) * 100 : 0;
+  const [expandedIntro, setExpandedIntro] = useState(false);
   const isWishlist = journeyStatus === "wishlist";
   const showBeginCTA = isOwner && isSavedJourney && isWishlist;
 
@@ -259,9 +260,18 @@ export default function JourneyPath({
   }, [showBeginCTA, journeyId, router]);
 
   return (
-    <div className="animate-fade-in-up flex flex-col lg:flex-row lg:gap-8 lg:min-h-0 lg:flex-1">
+    <div
+      data-timeline={askEdit || undefined}
+      className="animate-fade-in-up flex flex-col lg:flex-row lg:gap-8 lg:min-h-0 lg:flex-1"
+    >
       {/* Left: Journey info - fixed on desktop, 5/12 of width */}
-      <aside className={editorial ? "lg:flex-[5] lg:min-w-0 lg:self-start" : "lg:flex-[5] lg:min-w-0 lg:sticky lg:top-1/2 lg:-translate-y-1/2 lg:self-start"}>
+      <aside
+        className={
+          editorial
+            ? "lg:flex-[5] lg:min-w-0 lg:self-start"
+            : "lg:flex-[5] lg:min-w-0 lg:sticky lg:top-1/2 lg:-translate-y-1/2 lg:self-start"
+        }
+      >
         <div className="mb-6 lg:mb-0">
           {/* Circular progress + Begin CTA for owner */}
           {isOwner && isSavedJourney && (
@@ -320,26 +330,64 @@ export default function JourneyPath({
           <h2 className="text-2xl md:text-3xl font-bold tracking-tight mb-3">
             {journey.journeyTitle}
           </h2>
-          <p className="text-md md:text-lg text-purple-300/80 mb-4">
-            {journey.description}
-          </p>
-          <div className="flex flex-wrap items-center gap-3 mb-4">
-            <span className="text-sm text-[var(--text-muted)]">
-              {journey.itemCount} items
-            </span>
-            {totalRuntime && (
-              <span className="text-sm text-[var(--text-muted)]">
-                {totalRuntime}
-              </span>
-            )}
-            {journey.difficultyProgression && (
-              <span className="text-sm text-[var(--text-muted)]">
-                {journey.difficultyProgression}
-              </span>
-            )}
-            <span className="text-sm text-purple-400">
-              {completedCount}/{journey.itemCount} completed
-            </span>
+          {editorial ? (
+            <div className="stop-intro">
+              <p>
+                {journey.description &&
+                journey.description.length > 130 &&
+                !expandedIntro
+                  ? journey.description.slice(0, 130).replace(/\s+\S*$/, "") +
+                    "…"
+                  : journey.description}
+              </p>
+              {expandedIntro && <p>{journey.difficultyProgression}</p>}
+              {(journey.description?.length > 130 ||
+                journey.difficultyProgression) && (
+                <button
+                  aria-expanded={expandedIntro}
+                  onClick={() => setExpandedIntro((v) => !v)}
+                >
+                  {expandedIntro ? "Show less" : "About this Journey"}
+                </button>
+              )}
+              <div className="stop-progress">
+                <span>
+                  {completedCount} of {journey.itemCount} completed
+                </span>
+                <span>{totalRuntime}</span>
+                <progress
+                  aria-label="Journey progress"
+                  value={completedCount}
+                  max={journey.itemCount || 1}
+                />
+              </div>
+            </div>
+          ) : (
+            <>
+              <p className="text-md md:text-lg text-purple-300/80 mb-4">
+                {journey.description}
+              </p>
+              <div className="flex flex-wrap items-center gap-3 mb-4">
+                <span className="text-sm text-[var(--text-muted)]">
+                  {journey.itemCount} items
+                </span>
+                {totalRuntime && (
+                  <span className="text-sm text-[var(--text-muted)]">
+                    {totalRuntime}
+                  </span>
+                )}
+                {journey.difficultyProgression && (
+                  <span className="text-sm text-[var(--text-muted)]">
+                    {journey.difficultyProgression}
+                  </span>
+                )}
+                <span className="text-sm text-purple-400">
+                  {completedCount}/{journey.itemCount} completed
+                </span>
+              </div>
+            </>
+          )}
+          <div className="flex flex-wrap items-center gap-3">
             {((contentStats?.favorites_count ?? 0) > 0 ||
               (contentStats?.views_count ?? 0) > 0 ||
               forkedCount > 0) && (
@@ -417,7 +465,7 @@ export default function JourneyPath({
               {isBeginning ? "Starting…" : "Begin journey"}
             </button>
           )}
-          <div className="flex gap-2 mb-6 lg:mb-0">
+          <div className="journey-tools flex gap-2 mb-6 lg:mb-0">
             {isOwner && onSaveJourney && (
               <button
                 onClick={onSaveJourney}
@@ -454,7 +502,8 @@ export default function JourneyPath({
 
           {isOwner && (onRefine || onRefresh) && (
             <div className="mt-4">
-              <RefineBar compact={editorial}
+              <RefineBar
+                compact={editorial}
                 onRefine={onRefine ?? (() => {})}
                 onRefresh={onRefresh}
                 isLoading={isLoading}
@@ -465,12 +514,29 @@ export default function JourneyPath({
       </aside>
 
       {/* Right: Timeline - scrolls on desktop, 7/12 of width */}
-      <div className="flex-1 lg:flex-[7] flex flex-col items-center lg:overflow-y-auto lg:min-h-0 min-w-0 max-w-xl lg:max-w-none mx-auto lg:mx-0">
-        <div className="text-xs font-medium text-[var(--text-muted)] mb-2">
-          START
-        </div>
-        <div className="w-0.5 h-4 bg-white/20 rounded-full" />
-
+      <div
+        className={
+          askEdit
+            ? "stop-list"
+            : "flex-1 lg:flex-[7] flex flex-col items-center lg:overflow-y-auto lg:min-h-0 min-w-0 max-w-xl lg:max-w-none mx-auto lg:mx-0"
+        }
+      >
+        {askEdit ? (
+          <div className="stop-heading">
+            <h3>Your path</h3>
+            <span>
+              {journey.items.length}{" "}
+              {journey.items.length === 1 ? "stop" : "stops"}
+            </span>
+          </div>
+        ) : (
+          <>
+            <div className="text-xs font-medium text-[var(--text-muted)] mb-2">
+              START
+            </div>
+            <div className="w-0.5 h-4 bg-white/20 rounded-full" />
+          </>
+        )}
         {journey.items.map((item, idx) => {
           const position = item.position;
           const isCurrent = position === currentPosition;
@@ -478,9 +544,11 @@ export default function JourneyPath({
           const isLocked = position > currentPosition && !isCompleted;
 
           return (
-            <div key={`${item.title}-${position}`} className="w-full">
+            <div key={`${item.title}-${position}`} className="stop-wrap w-full">
               {/* Node Card */}
               <JourneyItemCard
+                compact={askEdit}
+                last={idx === journey.items.length - 1}
                 item={item}
                 journeyId={journeyId}
                 isCurrent={isCurrent}
@@ -499,32 +567,38 @@ export default function JourneyPath({
               />
 
               {/* Transition to next */}
-              {item.transitionToNext && idx < journey.items.length - 1 && (
-                <>
-                  <div className="flex justify-center my-3">
-                    <div className="w-0.5 h-6 bg-white/20 rounded-full" />
-                  </div>
-                  <div className="mb-3 px-4 py-3 rounded-xl bg-white/[0.04] border border-white/[0.06]">
-                    <p className="text-xs font-medium text-[var(--text-muted)] mb-1">
-                      Why next
-                    </p>
-                    <p className="text-sm text-[var(--text-secondary)] italic">
-                      {item.transitionToNext}
-                    </p>
-                  </div>
-                  <div className="flex justify-center mb-3">
-                    <div className="w-0.5 h-4 bg-white/20 rounded-full" />
-                  </div>
-                </>
-              )}
+              {!askEdit &&
+                item.transitionToNext &&
+                idx < journey.items.length - 1 && (
+                  <>
+                    <div className="flex justify-center my-3">
+                      <div className="w-0.5 h-6 bg-white/20 rounded-full" />
+                    </div>
+                    <div className="mb-3 px-4 py-3 rounded-xl bg-white/[0.04] border border-white/[0.06]">
+                      <p className="text-xs font-medium text-[var(--text-muted)] mb-1">
+                        Why next
+                      </p>
+                      <p className="text-sm text-[var(--text-secondary)] italic">
+                        {item.transitionToNext}
+                      </p>
+                    </div>
+                    <div className="flex justify-center mb-3">
+                      <div className="w-0.5 h-4 bg-white/20 rounded-full" />
+                    </div>
+                  </>
+                )}
             </div>
           );
         })}
 
-        <div className="w-0.5 h-4 bg-white/20 rounded-full mt-3" />
-        <div className="text-xs font-medium text-[var(--text-muted)] mt-2">
-          FINISH
-        </div>
+        {!askEdit && (
+          <>
+            <div className="w-0.5 h-4 bg-white/20 rounded-full mt-3" />
+            <div className="text-xs font-medium text-[var(--text-muted)] mt-2">
+              FINISH
+            </div>
+          </>
+        )}
         <Toast
           message={markError ?? beginError}
           onClose={() => {

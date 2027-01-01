@@ -1,3 +1,5 @@
+import { askEdit } from "./theme";
+import { journeyLimit, STANDARD_STOPS } from "./journey-size";
 import {
   ContentType,
   PromoteItem,
@@ -154,6 +156,7 @@ export interface JourneySystemPromptParts {
 export function getJourneySystemPromptParts(
   type: ContentType | ContentType[],
   options?: {
+    query?: string;
     excludeTitles?: string[];
     userContext?: UserRecommendContext;
     /** When set, ONLY include titles available on this streaming service */
@@ -207,7 +210,7 @@ export function getJourneySystemPromptParts(
     effectiveTypes.length > 1;
   const typeMixHint =
     effectiveIsMultiple && !wasAutoBroadened
-      ? ` When multiple types are requested (${typeLabel}), include items from EACH type in the journey (at least 2-3 per type). Do NOT favor one type based on query wording.`
+      ? ` When multiple types are requested (${typeLabel}), include items from EACH type in the journey (at least one per type). Do NOT favor one type based on query wording.`
       : "";
 
   const excludeRule =
@@ -228,8 +231,10 @@ export function getJourneySystemPromptParts(
   const audience = getAudienceLanguage(effectiveTypes);
   const firstItemHook = getFirstItemHookGuidance(effectiveTypes);
   const typeSequencingHint = getTypeSequencingHint(effectiveTypes);
-  const journeyLength =
-    options?.excludeTitles && options.excludeTitles.length > 0 ? "10-12" : "6-8";
+  const limit = journeyLimit(options?.query ?? "");
+  const journeyLength = askEdit
+    ? (limit === STANDARD_STOPS ? "3-5" : "up to 10")
+    : options?.excludeTitles && options.excludeTitles.length > 0 ? "10-12" : "6-8";
 
   // ── Cacheable static block ──────────────────────────────────────────────
   const cacheable = `You are recommending a sequence of ${typeLabel} to someone you care about. Your goal is simple: each piece should make them feel something real, and by the end they should feel moved, satisfied, and eager to tell a friend about what they just experienced. Think like a thoughtful friend, not a film professor.
@@ -293,7 +298,7 @@ For "difficultyLevel" use as emotional weight: "beginner" = lighter and accessib
 For "transitionToNext" use null for the last item, string for all others.`;
 
   // ── Dynamic per-request block ───────────────────────────────────────────
-  const journeyLengthInstruction = `\n\nJOURNEY LENGTH: Build a sequence of ${journeyLength} items that flows naturally from start to finish — emotionally clear, genuinely enjoyable, and deeply satisfying.`;
+  const journeyLengthInstruction = `\n\nJOURNEY LENGTH: Build a sequence of ${journeyLength} items. ${askEdit ? "Only exceed five if essential to follow the named franchise." : ""} Make the final stop a satisfying conclusion. Keep the description to one short sentence and each reason concise.`;
   const dynamic = `${userContextBlock}${referenceBlock}${similarityGuidance}${journeyLengthInstruction}${streamingRule}${excludeRule}`;
 
   return { cacheable, dynamic };
@@ -306,6 +311,7 @@ For "transitionToNext" use null for the last item, string for all others.`;
 export function getJourneySystemPrompt(
   type: ContentType | ContentType[],
   options?: {
+    query?: string;
     excludeTitles?: string[];
     userContext?: UserRecommendContext;
     streamingServiceOnly?: string | null;

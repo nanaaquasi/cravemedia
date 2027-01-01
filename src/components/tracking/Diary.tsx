@@ -308,7 +308,7 @@ export function LogButton({
   label = false,
 }: {
   item: Title;
-  label?: boolean;
+  label?: boolean | string;
 }) {
   const d = useDiary();
   if (!enabled || !item.externalId || item.externalId.includes("-fallback-"))
@@ -321,13 +321,17 @@ export function LogButton({
       ? Play
       : Check;
   const text =
-    item.type === "tv"
-      ? "Log episode"
-      : done
-        ? "Logged"
-        : item.type === "book"
-          ? "Mark read"
-          : "Mark watched";
+    typeof label === "string"
+      ? done
+        ? "Logged privately"
+        : label
+      : item.type === "tv"
+        ? "Log episode"
+        : done
+          ? "Logged"
+          : item.type === "book"
+            ? "Mark read"
+            : "Mark watched";
   return (
     <button
       type="button"

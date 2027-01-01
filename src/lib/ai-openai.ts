@@ -94,6 +94,7 @@ export async function generateJourneyWithOpenAI(
       {
         role: "system",
         content: getJourneySystemPrompt(type, {
+          query,
           excludeTitles: options.excludeTitles,
           userContext: options.userContext,
           streamingServiceOnly: options.streamingServiceOnly,

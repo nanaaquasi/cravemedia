@@ -26,6 +26,8 @@ import MediaSearchModal from "@/components/MediaSearchModal";
 import Papa from "papaparse";
 import Toast from "@/components/Toast";
 import Modal from "@/components/Modal";
+import { askEdit } from "@/lib/theme";
+import { journeyLimit } from "@/lib/journey-size";
 import { JOURNEY_MAX_ITEMS } from "@/config/journey";
 import { JOURNEY_CURATING_MESSAGES } from "@/config/curating-loader-messages";
 import { useRotatingCuratingMessage } from "@/hooks/useRotatingCuratingMessage";
@@ -222,6 +224,7 @@ function CreateCollectionContent() {
 
   // Form state — restore from draft when no query param override
   const [name, setName] = useState(draft?.name ?? "");
+  const journeyMax = askEdit ? journeyLimit(name) : JOURNEY_MAX_ITEMS;
   const [description, setDescription] = useState(draft?.description ?? "");
   const [isPublic, setIsPublic] = useState(draft?.isPublic ?? false);
   const [isRanked, setIsRanked] = useState(draft?.isRanked ?? false);
@@ -921,11 +924,11 @@ function CreateCollectionContent() {
           <h3 className="text-lg font-semibold text-white mb-3">
             Create journey from this list?
           </h3>
-          {items.length > JOURNEY_MAX_ITEMS ? (
+          {items.length > journeyMax ? (
             <p className="text-zinc-400 text-sm mb-6 leading-relaxed">
-              Journeys work best with up to {JOURNEY_MAX_ITEMS} items so each
+              Journeys work best with up to {journeyMax} items so each
               transition feels meaningful. Craveo will select the best{" "}
-              {JOURNEY_MAX_ITEMS} from your {items.length} items to build the
+              {journeyMax} from your {items.length} items to build the
               most compelling arc, and explain its choices in the journey
               description.
             </p>

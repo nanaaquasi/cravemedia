@@ -478,9 +478,6 @@ function SearchContent() {
             </div>
           )}
 
-          {askEdit && (results || journeyResults) && q && (
-            <p className="results-query">“{q}”</p>
-          )}
           <AnimatePresence>
             {showImmersiveLoader && (
               <CuratingLoader

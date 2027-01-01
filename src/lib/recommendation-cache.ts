@@ -1,3 +1,4 @@
+import { askEdit } from "./theme";
 import { ContentType, JourneyResponse, RecommendationResponse } from "./types";
 import { getRedis, reportRedisFailure } from "./redis";
 
@@ -25,7 +26,8 @@ function getCacheKey(
 ): string {
   const normalized = query.trim().toLowerCase().replace(/\s+/g, " ");
   const typeStr = Array.isArray(type) ? [...type].sort().join(",") : type;
-  return `${mode}:${typeStr}:${normalized}`;
+  const version = askEdit && mode === "journey" ? "journey-short-v1" : mode;
+  return `${version}:${typeStr}:${normalized}`;
 }
 
 function evictIfNeeded(): void {

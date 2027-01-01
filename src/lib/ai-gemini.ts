@@ -88,6 +88,7 @@ export async function generateJourneyWithGemini(
     contents: query,
     config: {
       systemInstruction: getJourneySystemPrompt(type, {
+        query,
         excludeTitles: options.excludeTitles,
         userContext: options.userContext,
         streamingServiceOnly: options.streamingServiceOnly,

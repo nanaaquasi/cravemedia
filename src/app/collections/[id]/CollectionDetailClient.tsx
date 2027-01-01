@@ -59,6 +59,8 @@ import {
 import { useLists } from "@/hooks/useLists";
 import Toast from "@/components/Toast";
 import { CRAVELIST_LABEL, CRAVELIST_LABEL_PLURAL } from "@/config/labels";
+import { askEdit } from "@/lib/theme";
+import { journeyLimit } from "@/lib/journey-size";
 import { JOURNEY_MAX_ITEMS } from "@/config/journey";
 import { JOURNEY_CURATING_MESSAGES } from "@/config/curating-loader-messages";
 import { useRotatingCuratingMessage } from "@/hooks/useRotatingCuratingMessage";
@@ -134,6 +136,7 @@ export default function CollectionDetailClient({
   const [isCloning, setIsCloning] = useState(false);
   const [isEditingCollection, setIsEditingCollection] = useState(false);
   const [editName, setEditName] = useState(collection.name);
+  const journeyMax = askEdit ? journeyLimit(collection.name) : JOURNEY_MAX_ITEMS;
   const [editDescription, setEditDescription] = useState(
     collection.description ?? "",
   );
@@ -1024,11 +1027,11 @@ export default function CollectionDetailClient({
           <h3 className="text-lg font-semibold text-white mb-3">
             Create journey from this list?
           </h3>
-          {orderedItems.length > JOURNEY_MAX_ITEMS ? (
+          {orderedItems.length > journeyMax ? (
             <p className="text-zinc-400 text-sm mb-6 leading-relaxed">
-              Journeys work best with up to {JOURNEY_MAX_ITEMS} items so each
+              Journeys work best with up to {journeyMax} items so each
               transition feels meaningful. Craveo will select the best{" "}
-              {JOURNEY_MAX_ITEMS} from your {orderedItems.length} items to build
+              {journeyMax} from your {orderedItems.length} items to build
               the most compelling arc, and explain its choices in the journey
               description.
             </p>
