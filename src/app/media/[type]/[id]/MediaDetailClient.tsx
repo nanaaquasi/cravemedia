@@ -468,7 +468,7 @@ export default function MediaDetailClient({
             fill
             className="object-cover"
             sizes="100vw"
-            unoptimized
+            unoptimized={!details.backdropUrl.startsWith("https://image.tmdb.org/t/p/")}
             priority
           />
         ) : (
@@ -534,7 +534,7 @@ export default function MediaDetailClient({
                     fill
                     className="object-cover"
                     sizes="220px"
-                    unoptimized
+                    unoptimized={!details.posterUrl.startsWith("https://image.tmdb.org/t/p/")}
                   />
                 </div>
               ) : (
@@ -820,7 +820,7 @@ export default function MediaDetailClient({
                               fill
                               className="object-cover"
                               sizes="56px"
-                              unoptimized
+                              unoptimized={!img.startsWith("https://image.tmdb.org/t/p/")}
                             />
                           </div>
                         ))
@@ -1032,7 +1032,6 @@ export default function MediaDetailClient({
                             width={40}
                             height={40}
                             className="object-contain"
-                            unoptimized
                           />
                         ) : (
                           <span className="text-xs text-zinc-500">
@@ -1095,7 +1094,6 @@ export default function MediaDetailClient({
                                 width={40}
                                 height={40}
                                 className="object-contain"
-                                unoptimized
                               />
                             ) : (
                               <span className="text-xs text-zinc-500">
@@ -1175,7 +1173,7 @@ export default function MediaDetailClient({
                                       : ""
                                   }`}
                                   sizes="176px"
-                                  unoptimized
+                                  unoptimized={!posterUrl.startsWith("https://image.tmdb.org/t/p/")}
                                 />
                               ) : (
                                 <div className="absolute inset-0 flex items-center justify-center text-3xl bg-gradient-to-br from-purple-900/50 via-pink-900/30 to-rose-900/40">
@@ -1286,7 +1284,7 @@ export default function MediaDetailClient({
                             fill
                             className="object-cover group-hover:scale-105 transition-transform duration-200"
                             sizes="112px"
-                            unoptimized
+                            unoptimized={!member.profileUrl.startsWith("https://image.tmdb.org/t/p/")}
                           />
                         ) : (
                           <div className="absolute inset-0 flex items-center justify-center text-3xl text-zinc-600">
@@ -1360,7 +1358,7 @@ export default function MediaDetailClient({
                             fill
                             className="object-cover transition-transform duration-300 group-hover:scale-105"
                             sizes="176px"
-                            unoptimized
+                            unoptimized={!rel.posterUrl.startsWith("https://image.tmdb.org/t/p/")}
                           />
                         ) : (
                           <div className="absolute inset-0 flex items-center justify-center text-3xl bg-gradient-to-br from-purple-900/50 via-pink-900/30 to-rose-900/40">
@@ -1453,7 +1451,7 @@ export default function MediaDetailClient({
                           fill
                           className="object-cover"
                           sizes="128px"
-                          unoptimized
+                          unoptimized={!rec.posterUrl.startsWith("https://image.tmdb.org/t/p/")}
                         />
                       ) : (
                         <div className="absolute inset-0 flex items-center justify-center text-3xl text-zinc-600">
@@ -1511,7 +1509,7 @@ export default function MediaDetailClient({
                               fill
                               className="object-cover"
                               sizes="56px"
-                              unoptimized
+                              unoptimized={!img.startsWith("https://image.tmdb.org/t/p/")}
                             />
                           </div>
                         ))
