@@ -1,7 +1,7 @@
 import { enabled as trackingEnabled } from "@/lib/tracking";
 import type { Metadata } from "next";
 import { lateNight } from "@/lib/theme";
-import { Playfair, Poppins, Spline_Sans_Mono, Syne } from "next/font/google";
+import { Poppins, Spline_Sans_Mono, Syne } from "next/font/google";
 import NextTopLoader from "nextjs-toploader";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -22,13 +22,6 @@ const syne = Syne({
 });
 
 // Self-host at build time. The preview fonts are only requested when used.
-const display = Playfair({
-  variable: "--font-playfair",
-  weight: "600",
-  subsets: ["latin"],
-  display: "swap",
-  preload: false,
-});
 const body = Poppins({
   variable: "--font-poppins",
   weight: ["400", "500", "600"],
@@ -147,7 +140,7 @@ export default async function RootLayout({
       data-theme={lateNight ? "late-night" : undefined}
       className={
         lateNight
-          ? `${syne.variable} ${display.variable} ${body.variable} ${metadataFont.variable}`
+          ? `${syne.variable} ${body.variable} ${metadataFont.variable}`
           : syne.variable
       }
     >
