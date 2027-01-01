@@ -1,5 +1,6 @@
 "use client";
-import {shelfEdit} from "@/lib/theme";
+import { shelfEdit } from "@/lib/theme";
+import { enabled as trackingEnabled } from "@/lib/tracking";
 import { accountEdit } from "@/lib/theme";
 
 import { OpenLog, useDiary } from "@/components/tracking/Diary";
@@ -150,11 +151,11 @@ export default function Sidebar({
           );
         })()}
 
-        {active ? (
+        {trackingEnabled ? (
           <>
             <OpenLog />
             <Link
-              href="/library"
+              href={active ? "/library" : "/login?next=%2Flibrary"}
               aria-current={pathname === "/library" ? "page" : undefined}
               className={`flex items-center gap-3 p-3 rounded-xl font-medium text-sm ${pathname === "/library" ? "bg-purple-500/20 text-purple-300" : "text-white/70 hover:bg-white/5"}`}
             >

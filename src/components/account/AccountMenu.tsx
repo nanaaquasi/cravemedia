@@ -1,5 +1,6 @@
 "use client";
-import {shelfEdit} from "@/lib/theme";
+import { shelfEdit } from "@/lib/theme";
+import { enabled as trackingEnabled } from "@/lib/tracking";
 import Link from "next/link";
 import {
   CalendarDays,
@@ -61,7 +62,7 @@ export function AccountMenu() {
         </Link>
       )}
       <nav aria-label="Menu shortcuts">
-        {active && <Row href="/library" label={shelfEdit?"CraveShelf":"Library"} icon={LibraryBig} />}
+        {trackingEnabled && <Row href={active ? "/library" : "/login?next=%2Flibrary"} label={shelfEdit?"CraveShelf":"Library"} icon={LibraryBig} />}
         <Row href="/calendar" label="Release calendar" icon={CalendarDays} />
         <Row href="/import" label="Import Cravelists" icon={UploadCloud} />
         <Row href="/settings" label="Settings" icon={Settings} />

@@ -1,5 +1,6 @@
 "use client";
-import {shelfEdit} from "@/lib/theme";
+import { shelfEdit } from "@/lib/theme";
+import { enabled as trackingEnabled } from "@/lib/tracking";
 import { accountEdit } from "@/lib/theme";
 
 import { OpenLog, useDiary } from "@/components/tracking/Diary";
@@ -77,13 +78,13 @@ export default function MobileTabBar({
                   isActive ? "text-purple-400" : "text-white/50"
                 }`}
               >
-                {active && href === "/" ? "Ask" : label}
+                {trackingEnabled && href === "/" ? "Ask" : label}
               </span>
             </Link>
           );
         })}
 
-        {active ? (
+        {trackingEnabled ? (
           <OpenLog mobile />
         ) : (
           <button
@@ -129,7 +130,7 @@ export default function MobileTabBar({
             href,
             label,
             icon: Icon,
-          } = active && tab.href === "/calendar"
+          } = trackingEnabled && tab.href === "/calendar"
             ? { href: "/library", label: shelfEdit ? "Shelf" : "Library", icon: BookMarked }
             : tab;
           const isActive =
@@ -144,16 +145,18 @@ export default function MobileTabBar({
                 "/privacy",
                 "/terms",
               ].includes(pathname) ||
-                (active && pathname === "/calendar")));
+                (trackingEnabled && pathname === "/calendar")));
           const isMenu = href === "/menu";
-          const profileHref = isMenu
-            ? user || active
+          const destination = isMenu
+            ? user || trackingEnabled
               ? "/menu"
               : "/login"
-            : href;
-          const profileLabel = isLoading
+            : href === "/library" && !active
+              ? "/login?next=%2Flibrary"
+              : href;
+          const profileLabel = !trackingEnabled && isLoading
             ? "..."
-            : isMenu && !active && !user
+            : isMenu && !trackingEnabled && !user
               ? "Sign in"
               : label;
 
@@ -161,10 +164,10 @@ export default function MobileTabBar({
             <Link
               key={href}
               aria-current={isActive ? "page" : undefined}
-              href={profileHref}
+              href={destination}
               className="flex flex-col items-center justify-center gap-1 flex-1 py-2 min-w-0 active:scale-95 transition-transform cursor-pointer"
               aria-label={
-                isMenu && !active && !user && !isLoading ? "Sign in" : label
+                isMenu && !trackingEnabled && !user && !isLoading ? "Sign in" : label
               }
             >
               <Icon
