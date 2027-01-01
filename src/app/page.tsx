@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import { madeForYou } from "@/lib/personalization";
+import Home from "@/components/home/ForYou";
 import AskContent from "@/app/ask/AskContent";
 
 export default function HomePage() {
@@ -8,7 +10,13 @@ export default function HomePage() {
         <div className="min-h-[50vh] flex items-center justify-center" />
       }
     >
-      <AskContent />
+      {madeForYou ? (
+        <Home>
+          <AskContent />
+        </Home>
+      ) : (
+        <AskContent />
+      )}
     </Suspense>
   );
 }

@@ -4,13 +4,44 @@ import { useRouter } from "next/navigation";
 import { Sparkles } from "lucide-react";
 import { MOOD_CARDS, SURPRISE_QUERIES } from "@/config/home-sections";
 
-export function BrowseByMood() {
+export function BrowseByMood({ compact = false }: { compact?: boolean }) {
   const router = useRouter();
 
   const handleSearch = (query: string) => {
     router.push(`/?q=${encodeURIComponent(query)}`);
   };
 
+  if (compact)
+    return (
+      <section className="mb-7">
+        <h2 className="text-xl font-bold mb-3">Browse by mood</h2>
+        <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-2">
+          <button
+            className="inline-flex items-center shrink-0 gap-2 bg-linear-to-r from-purple-600 to-pink-600 text-sm font-semibold px-4 py-3 rounded-full"
+            onClick={() =>
+              handleSearch(
+                SURPRISE_QUERIES[
+                  Math.floor(Math.random() * SURPRISE_QUERIES.length)
+                ],
+              )
+            }
+          >
+            <Sparkles size={16} />
+            Surprise me
+          </button>
+          {MOOD_CARDS.map((m) => (
+            <button
+              key={m.label}
+              onClick={() => handleSearch(m.query)}
+              className="rounded-full border border-white/15 shrink-0 px-5 py-3 text-sm hover:brightness-150"
+              style={{ background: m.gradient }}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
+      </section>
+    );
   return (
     <section className="mb-12">
       <h2 className="text-2xl font-bold text-white mb-2">Browse by Mood</h2>

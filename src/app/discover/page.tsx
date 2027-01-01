@@ -1,3 +1,5 @@
+import { madeForYou, uniqueRows } from "@/lib/personalization";
+import { DiscoverPicks } from "@/components/discover/DiscoverPicks";
 import { challengesEnabled } from "@/lib/challenge";
 import ChallengeShelf from "@/components/challenge/ChallengeShelf";
 import { Suspense, type ComponentProps } from "react";
@@ -17,24 +19,54 @@ import type { Journey } from "@/components/account/queries";
 
 async function Trending() {
   // Only the public catalog is shared. Reuse the layout's request-scoped user.
-  const [media, user] = await Promise.all([getTrendingMedia(), getSessionUser()]);
+  const [raw, user] = await Promise.all([
+    getTrendingMedia().catch(() => ({
+      trending: [],
+      popular: [],
+      trendingAnime: [],
+      popularAnime: [],
+    })),
+    getSessionUser(),
+  ]);
+  const [trending, popular, trendingAnime, popularAnime] = uniqueRows([
+    raw.trending,
+    raw.popular,
+    raw.trendingAnime,
+    raw.popularAnime,
+  ]);
+  const media = madeForYou
+    ? { trending, popular, trendingAnime, popularAnime }
+    : raw;
   // Only signed-in Quick Add needs a synopsis. Keep the shared catalog intact.
   const forCards = (rows: typeof media.trending) =>
-    user ? rows : rows.map(row => ({ ...row, overview: null }));
-  const items = Object.values(media).flat().map(({ type, id }) => ({ type, id }));
-  const status = user && items.length
-    ? await getDiscoverWatchStatusesForItems(await createClient(), user.id, items)
-    : null;
+    user ? rows : rows.map((row) => ({ ...row, overview: null }));
+  const items = Object.values(media)
+    .flat()
+    .map(({ type, id }) => ({ type, id }));
+  const status =
+    user && items.length
+      ? await getDiscoverWatchStatusesForItems(
+          await createClient(),
+          user.id,
+          items,
+        )
+      : null;
 
   return (
-    <TrendingMedia
-      trending={forCards(media.trending)}
-      popular={forCards(media.popular)}
-      trendingAnime={forCards(media.trendingAnime)}
-      popularAnime={forCards(media.popularAnime)}
-      initialWatchedKeys={status?.watchedKeys ?? []}
-      initialWatchingKeys={status?.watchingKeys ?? []}
-    />
+    <>
+      <TrendingMedia
+        trending={forCards(media.trending)}
+        popular={forCards(media.popular)}
+        trendingAnime={forCards(media.trendingAnime)}
+        popularAnime={forCards(media.popularAnime)}
+        initialWatchedKeys={status?.watchedKeys ?? []}
+        initialWatchingKeys={status?.watchingKeys ?? []}
+      />
+      {challengesEnabled && <ChallengeShelf compact />}
+      {madeForYou && (
+        <DiscoverPicks exclude={items.map((i) => i.type + ":" + i.id)} />
+      )}
+    </>
   );
 }
 
@@ -42,7 +74,11 @@ async function Collections() {
   const collections = await getDiscoverCollections(12);
   return (
     <TrendingSection
-      collections={collections as unknown as ComponentProps<typeof TrendingSection>["collections"]}
+      collections={
+        collections as unknown as ComponentProps<
+          typeof TrendingSection
+        >["collections"]
+      }
     />
   );
 }
@@ -62,7 +98,10 @@ async function Journeys() {
 
 function RowPlaceholder({ posters = false }: { posters?: boolean }) {
   return (
-    <div aria-hidden className="mb-12 overflow-hidden motion-safe:animate-pulse">
+    <div
+      aria-hidden
+      className="mb-12 overflow-hidden motion-safe:animate-pulse"
+    >
       <div className="mb-4 h-14 w-48 rounded-xl bg-white/5" />
       <div className="flex gap-4">
         {Array.from({ length: posters ? 9 : 5 }, (_, i) => (
@@ -80,17 +119,24 @@ export default function DiscoverPage() {
   return (
     <main className="flex-1 flex flex-col pb-16">
       <DiscoverHeader />
-      <Suspense fallback={<><RowPlaceholder posters /><RowPlaceholder posters /></>}>
+      {madeForYou && <BrowseByMood compact />}
+      <Suspense
+        fallback={
+          <>
+            <RowPlaceholder posters />
+            <RowPlaceholder posters />
+          </>
+        }
+      >
         <Trending />
       </Suspense>
-      {challengesEnabled && <ChallengeShelf compact />}
       <Suspense fallback={<RowPlaceholder />}>
         <Collections />
       </Suspense>
       <Suspense fallback={<RowPlaceholder />}>
         <Journeys />
       </Suspense>
-      <BrowseByMood />
+      {!madeForYou && <BrowseByMood />}
       <JoinCraveo />
       <SiteFooter />
     </main>

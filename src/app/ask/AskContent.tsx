@@ -10,6 +10,7 @@ import {
   ReferenceTitle,
 } from "@/lib/types";
 import { useIntentRefine } from "@/hooks/useIntentRefine";
+import { madeForYou } from "@/lib/personalization";
 import SearchForm, { SearchMode } from "@/components/SearchForm";
 import { Play } from "lucide-react";
 import { ENABLED_MEDIA_TYPES } from "@/config/media-types";
@@ -293,7 +294,14 @@ function AskFlow({ initialQuery }: { initialQuery: string }) {
           <SearchForm
             onSubmit={handleSubmit}
             isLoading={false}
-            placeholderPrompts={PLACEHOLDER_PROMPTS}
+            placeholderPrompts={madeForYou ? [
+              "A cozy mystery I can finish tonight",
+              "A show like The Bear, with less stress",
+              "Sci-fi movies under 90 minutes",
+              "A short book to end my reading slump",
+              "Anime with found family and big adventures",
+              "A date-night comedy we haven't seen",
+            ] : PLACEHOLDER_PROMPTS}
             labelText={HERO_LABEL}
             onSimilarToClick={() => setIsSimilarToModalOpen(true)}
           />

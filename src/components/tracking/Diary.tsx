@@ -42,7 +42,7 @@ type DiaryState = {
   ready: boolean;
   error: string;
   open: (s?: Selection) => void;
-  quick: (item: Title) => void;
+  quick: (item: Title, action?: "saved" | "completed") => void;
   send: (cmd: Command) => Promise<void>;
   retry: () => void;
   remember: (item: Title) => void;
@@ -197,12 +197,12 @@ function Diary({ active, children }: { active: boolean; children: ReactNode }) {
       return () => clearTimeout(t);
     }
   }, [message]);
-  function quick(item: Title) {
+  function quick(item: Title, action: "saved" | "completed" = "completed") {
     const a = latest.get(keyOf(item));
     if (
       !active ||
       !item.externalId ||
-      item.type === "tv" ||
+      (item.type === "tv" && action !== "saved") ||
       a?.kind === "completed" ||
       a?.kind === "rewatch"
     )
@@ -216,12 +216,14 @@ function Diary({ active, children }: { active: boolean; children: ReactNode }) {
       type: item.type,
       title: item.title,
       poster: item.posterUrl,
-      date: day(),
+      date: action === "saved" ? null : day(),
       entries: [
         {
-          kind: "completed",
+          kind: action,
           minutes:
-            item.type === "movie" ? parseRuntimeMinutes(item.runtime) : null,
+            action === "completed" && item.type === "movie"
+              ? parseRuntimeMinutes(item.runtime)
+              : null,
         },
       ],
     });
