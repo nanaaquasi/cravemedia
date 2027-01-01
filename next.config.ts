@@ -53,22 +53,28 @@ const securityHeaders = [
   },
 ];
 
+// Production and the reviewed preview share defaults. Set any flag to 0
+// before a rebuild to roll back that feature independently.
+const reviewedRelease =
+  process.env.VERCEL_ENV === "production" ||
+  (process.env.VERCEL_ENV === "preview" &&
+    process.env.VERCEL_GIT_COMMIT_REF === "preview/craveo-phase-f");
+const releaseFlag = (value?: string) => value === "0" ? "0" : "1";
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // Scope phone review flags to the dedicated preview branch.
-  ...(process.env.VERCEL_ENV === "preview" &&
-    process.env.VERCEL_GIT_COMMIT_REF === "preview/craveo-phase-f" && {
-      env: {
-        NEXT_PUBLIC_LATE_NIGHT: "1",
-        NEXT_PUBLIC_ACCOUNT_EDIT: "1",
-        NEXT_PUBLIC_TRACKING_EDIT: "1",
-        NEXT_PUBLIC_DISCOVERY_EDIT: "1",
-        NEXT_PUBLIC_ASK_EDIT: "1",
-        NEXT_PUBLIC_TRACKING: "1",
-        NEXT_PUBLIC_MADE_FOR_YOU: "1",
-        NEXT_PUBLIC_CHALLENGES: "1",
-      },
-    }),
+  ...(reviewedRelease && {
+    env: {
+      NEXT_PUBLIC_LATE_NIGHT: releaseFlag(process.env.NEXT_PUBLIC_LATE_NIGHT),
+      NEXT_PUBLIC_ACCOUNT_EDIT: releaseFlag(process.env.NEXT_PUBLIC_ACCOUNT_EDIT),
+      NEXT_PUBLIC_TRACKING_EDIT: releaseFlag(process.env.NEXT_PUBLIC_TRACKING_EDIT),
+      NEXT_PUBLIC_DISCOVERY_EDIT: releaseFlag(process.env.NEXT_PUBLIC_DISCOVERY_EDIT),
+      NEXT_PUBLIC_ASK_EDIT: releaseFlag(process.env.NEXT_PUBLIC_ASK_EDIT),
+      NEXT_PUBLIC_TRACKING: releaseFlag(process.env.NEXT_PUBLIC_TRACKING),
+      NEXT_PUBLIC_MADE_FOR_YOU: releaseFlag(process.env.NEXT_PUBLIC_MADE_FOR_YOU),
+      NEXT_PUBLIC_CHALLENGES: releaseFlag(process.env.NEXT_PUBLIC_CHALLENGES),
+    },
+  }),
   async headers() {
     return [
       {
