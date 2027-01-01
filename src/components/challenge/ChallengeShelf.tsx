@@ -15,7 +15,7 @@ export default function ChallengeShelf({
   compact?: boolean;
 }) {
   return (
-    <section className="mb-12">
+    <section className="challenge-shelf mb-12">
       {compact && (
         <Link
           href="/challenge"

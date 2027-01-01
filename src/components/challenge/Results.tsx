@@ -103,7 +103,7 @@ export default function Results({
         if (e.target === dialog.current) close();
       }}
       aria-label="Your scorecard"
-      className="m-auto w-[94%] max-w-md max-h-[94dvh] rounded-3xl border border-white/10 bg-[#15111e] text-white backdrop:bg-black/80 backdrop:backdrop-blur-sm"
+      className="score-sheet m-auto w-[94%] max-w-md max-h-[94dvh] rounded-3xl border border-white/10 bg-[#15111e] text-white backdrop:bg-black/80 backdrop:backdrop-blur-sm"
     >
       <div className="p-4 sm:p-5 space-y-3">
         <div className="flex justify-between items-center">

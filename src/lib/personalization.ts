@@ -37,7 +37,11 @@ export function summarize(rows: Activity[], today: string) {
       a.experienced_on <= today &&
       ["completed", "rewatch", "episode"].includes(a.kind),
   );
-  const days = new Set(month.map((a) => a.experienced_on)).size;
+  const activeDates = new Set(month.map((a) => a.experienced_on));
+  const days = activeDates.size;
+  const monthLength = new Date(
+    Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)), 0),
+  ).getUTCDate();
   const movies = month.filter((a) => a.media_type === "movie").length;
   const books = month.filter((a) => a.media_type === "book").length;
   const episodes = month.filter((a) => a.kind === "episode").length;
@@ -52,6 +56,9 @@ export function summarize(rows: Activity[], today: string) {
     ongoing,
     forgotten,
     seed: seed ? asTitle(seed) : null,
+    activeDays: Array.from({ length: monthLength }, (_, i) =>
+      activeDates.has(today.slice(0, 8) + String(i + 1).padStart(2, "0")),
+    ),
     month: {
       days,
       movies,

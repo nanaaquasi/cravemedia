@@ -1,0 +1,299 @@
+html[data-discovery-edit] {
+  &
+    :is(
+      .personal-shelves,
+      .discover-page,
+      .challenge-player,
+      .cravelist-summary,
+      .cravelist-editor
+    ) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  & .personal-home header > div:first-child a,
+  & .personal-home .ask-panel > div:last-child > *,
+  & .discover-page > div:first-child button,
+  & .personal-shelves section > div:first-child :is(button, a),
+  & .score-sheet button,
+  & .challenge-player button,
+  & .cravelist-summary button {
+    min-height: 44px;
+    align-items: center;
+  }
+  & .personal-home .ask-panel > div:last-child > * {
+    display: inline-flex;
+    padding: 6px 10px;
+    border-radius: 12px;
+  }
+  & .personal-home .ask-panel,
+  & .personal-home .month-panel {
+    background: var(--bg-secondary);
+    border-color: var(--border-subtle);
+    border-radius: 18px;
+  }
+  & .personal-home .month-panel {
+    background:
+      radial-gradient(ellipse at 100% 0%, #ffb34718, transparent 70%),
+      var(--bg-card);
+  }
+  & .personal-home .month-panel strong {
+    font-family: var(--font-editorial);
+  }
+  & .month-days {
+    display: flex;
+    gap: 3px;
+  }
+  & .month-days > span {
+    height: 14px;
+    flex: 1;
+    border-radius: 3px;
+    background: #ffffff1c;
+  }
+  & .month-days [data-active="true"] {
+    background: var(--primary);
+  }
+  & .month-days [data-today="true"] {
+    outline: 1px solid var(--on-selected);
+    outline-offset: 1px;
+  }
+  & .personal-shelves .resume-title {
+    background: linear-gradient(110deg, #1e1e28, var(--bg-card));
+    border-radius: 16px;
+    gap: 14px;
+  }
+  & .resume-title strong {
+    font: 700 18px/1.2 var(--font-editorial);
+  }
+  & .resume-title span:last-child > span:last-child {
+    color: var(--primary);
+    font-size: 13px;
+  }
+  & .personal-shelves section > div:first-child button {
+    min-width: 44px;
+  }
+  & .discover-page > div:first-child > div:first-child {
+    gap: 12px;
+  }
+  & .discover-page > div:first-child p {
+    font-size: 14px;
+  }
+  & .discover-page > div:first-child button {
+    margin-top: 0;
+  }
+  & .mood-panel {
+    margin: 0 0 20px;
+  }
+  & .mood-panel h2 {
+    font-size: clamp(18px, 4vw, 22px);
+    font-weight: 700;
+  }
+  & .mood-panel button {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--primary);
+    font-size: 13px;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  & #mood-grid {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 8px;
+  }
+  & #mood-grid button {
+    color: var(--text-primary);
+    padding: 10px 12px;
+    border-radius: 13px;
+    border: 1px solid #ffffff21;
+    font-weight: 500;
+    text-align: left;
+  }
+  & #mood-grid svg {
+    color: var(--primary);
+    flex-shrink: 0;
+  }
+  & :is(#mood-grid button, .featured-journey, .resume-title):hover {
+    border-color: var(--primary);
+  }
+  & .discover-page .trend-formats {
+    background: var(--bg-secondary);
+    border-radius: 14px;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+  & .trend-formats button {
+    min-height: 44px;
+    font-size: 13px;
+    border-radius: 10px;
+  }
+  & .trend-formats button[aria-pressed="true"] {
+    background: var(--selected);
+    color: var(--on-selected);
+  }
+  & .featured-journey {
+    flex: 0 0 min(93%, 360px);
+    min-width: 0;
+    scroll-snap-align: start;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 18px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  & .featured-journey > div:first-child {
+    font: 12px var(--font-meta);
+    color: var(--on-selected);
+    text-transform: capitalize;
+  }
+  & .featured-journey h3 {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  & .featured-journey p {
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  & .featured-journey strong {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    margin-top: auto;
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  & .cover-strip {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+    max-width: 460px;
+    margin: 0 auto 16px;
+  }
+  & .cover-strip > span {
+    flex: 1;
+    max-width: 33.333%;
+    aspect-ratio: 2/3;
+    position: relative;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--bg-glass-strong);
+  }
+  & .cover-strip img {
+    object-fit: cover;
+  }
+  & .featured-journey .cover-strip {
+    margin-bottom: 4px;
+  }
+  & .cravelist-summary {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-subtle);
+    border-radius: 20px;
+    padding: clamp(14px, 3vw, 26px);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  & .cravelist-summary .cover-strip {
+    margin-bottom: 4px;
+  }
+  & .cravelist-summary h1 {
+    font-size: clamp(24px, 4vw, 36px);
+    line-height: 1.15;
+  }
+  & .cravelist-editor :is(.liquid-glass, .overflow-y-auto.rounded-2xl) {
+    background: var(--bg-card);
+    border-color: var(--border-subtle);
+    box-shadow: none;
+  }
+  & .cravelist-editor :is(input, textarea) {
+    border-radius: 12px;
+  }
+  & .challenge-shelf a.group,
+  & .challenge-player header {
+    background:
+      radial-gradient(ellipse at 90% 0%, #ffb34720, transparent 74%),
+      var(--bg-card);
+    border-color: var(--border-subtle);
+    border-radius: 18px;
+  }
+  & .challenge-player header > div:first-child {
+    display: none;
+  }
+  & .challenge-player .score-fill {
+    background: var(--accent-gradient);
+  }
+  & .challenge-player button[aria-pressed="true"] > span:first-child {
+    box-shadow: 0 0 0 2px var(--primary);
+  }
+  &
+    .challenge-player
+    button[aria-pressed="true"]
+    > span:first-child
+    > span:last-child {
+    color: var(--on-primary);
+    background: var(--primary);
+    border-color: var(--primary);
+  }
+  & .challenge-player button[aria-pressed="true"] > span:last-child {
+    color: var(--primary);
+  }
+  & .challenge-player .score-dock,
+  & .score-sheet {
+    background: var(--bg-card);
+    border-color: var(--border-glow);
+    border-radius: 18px;
+  }
+  & .score-sheet button[aria-pressed="true"] {
+    background: var(--selected);
+    color: var(--on-selected);
+  }
+  & .score-sheet button[aria-pressed] {
+    border-radius: 12px;
+  }
+  @media (width >= 640px) {
+    & #mood-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (width >= 1024px) {
+    & .cravelist-summary:has(.cover-strip) {
+      display: grid;
+      grid-template-columns: minmax(220px, 34%) 1fr;
+      gap: 24px;
+    }
+    & .cravelist-summary .cover-strip {
+      grid-row: 1 / span 8;
+      margin: 0;
+      align-items: start;
+    }
+  }
+  @media (width >= 1260px) {
+    & #mood-grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+  @media (width < 380px) {
+    & #mood-grid button,
+    & .mood-panel button {
+      padding-inline: 6px;
+      font-size: 12px;
+      gap: 4px;
+    }
+    & .trend-formats button {
+      padding-inline: 8px;
+    }
+    & .personal-home .month-panel {
+      padding-inline: 12px;
+    }
+    & .challenge-player .score-dock {
+      padding: 8px;
+      flex-wrap: wrap;
+    }
+  }
+}

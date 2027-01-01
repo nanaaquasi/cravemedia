@@ -1,3 +1,4 @@
+import { discoveryEdit } from "@/lib/theme";
 import { getImageProps } from "next/image";
 import type { Challenge, PickItem } from "@/lib/challenge";
 
@@ -44,16 +45,16 @@ export async function drawCard(
     document.fonts.load("700 50px " + family).catch(() => null),
   ]);
   const background = ctx.createLinearGradient(0, 0, 940, h);
-  background.addColorStop(0, "#361351");
-  background.addColorStop(0.52, "#13091f");
-  background.addColorStop(1, "#35132a");
+  background.addColorStop(0, discoveryEdit ? "#241b12" : "#361351");
+  background.addColorStop(0.52, discoveryEdit ? "#08080e" : "#13091f");
+  background.addColorStop(1, discoveryEdit ? "#181821" : "#35132a");
   ctx.fillStyle = background;
   ctx.fillRect(0, 0, 1080, h);
   const top = story ? 205 : 45;
   ctx.translate(0, top);
   const glow = ctx.createRadialGradient(540, 550, 20, 540, 550, 700);
-  glow.addColorStop(0, "#b337f78c");
-  glow.addColorStop(1, "#5819a000");
+  glow.addColorStop(0, discoveryEdit ? "#ffb34750" : "#b337f78c");
+  glow.addColorStop(1, discoveryEdit ? "#ffb34700" : "#5819a000");
   ctx.fillStyle = glow;
   ctx.fillRect(0, -top, 1080, h);
   ctx.textAlign = "center";
@@ -74,13 +75,18 @@ export async function drawCard(
     ctx.fillText(value, 540, y);
   }
   const gradient = ctx.createLinearGradient(200, 0, 900, 0);
-  gradient.addColorStop(0, "#d2a4ff");
-  gradient.addColorStop(0.6, "#ff92db");
-  gradient.addColorStop(1, "#ffb896");
+  gradient.addColorStop(0, discoveryEdit ? "#ffe2ad" : "#d2a4ff");
+  gradient.addColorStop(0.6, discoveryEdit ? "#ffb347" : "#ff92db");
+  gradient.addColorStop(1, discoveryEdit ? "#ffcc85" : "#ffb896");
   text("craveo", 64, 62);
-  text("✦   C R A V E L I S T   C H A L L E N G E   ✦", 137, 24, "#e6c6ff");
+  text(
+    "✦   C R A V E L I S T   C H A L L E N G E   ✦",
+    137,
+    24,
+    discoveryEdit ? "#ffb347" : "#e6c6ff",
+  );
   text(list.name, 246, 76);
-  text("by @" + list.creator, 324, 34, "#e5c9f2");
+  text("by @" + list.creator, 324, 34, discoveryEdit ? "#d0c9d6" : "#e5c9f2");
   const extra = story ? 120 : 0;
   const middle = (posters.length - 1) / 2;
   for (const n of posters
@@ -95,7 +101,7 @@ export async function drawCard(
     ctx.shadowOffsetY = 15;
     ctx.beginPath();
     ctx.roundRect(-128, -174, 256, 348, 20);
-    ctx.fillStyle = "#412552";
+    ctx.fillStyle = discoveryEdit ? "#27252b" : "#412552";
     ctx.fill();
     ctx.shadowColor = "transparent";
     ctx.strokeStyle = "#ffffff70";
@@ -131,7 +137,7 @@ export async function drawCard(
       (list.items.every((i) => i.type === "book") ? "READ" : "CHECKED OFF"),
     1010,
     30,
-    "#f8d4fa",
+    discoveryEdit ? "#ffddb6" : "#f8d4fa",
   );
   ctx.fillStyle = "#ffffff24";
   ctx.beginPath();
@@ -150,7 +156,7 @@ export async function drawCard(
     ctx.fill();
   }
   text("Can you beat my score?", 1154, 49);
-  text("craveo.app/challenge", 1230, 33, "#dda2ff");
+  text("craveo.app/challenge", 1230, 33, discoveryEdit ? "#ffb347" : "#dda2ff");
   return new Promise<Blob>((resolve, reject) =>
     canvas.toBlob(
       (blob) => (blob ? resolve(blob) : reject(Error("Card unavailable"))),

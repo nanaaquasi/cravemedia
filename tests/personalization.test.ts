@@ -154,3 +154,23 @@ test("the release calendar balances formats without leaving empty slots", () => 
     ["movie", "movie"],
   );
 });
+
+test("activity strip includes leap day once and skips future, saved and undated entries", () => {
+  const data = summarize(
+    [
+      activity("a", { experienced_on: "2028-02-29" }),
+      activity("b", { experienced_on: "2028-02-29" }),
+      activity("c", { experienced_on: "2028-02-10", kind: "saved" }),
+      activity("d", { experienced_on: null }),
+    ],
+    "2028-02-29",
+  );
+  assert.equal(data.activeDays.length, 29);
+  assert.equal(data.activeDays[28], true);
+  assert.equal(data.activeDays.filter(Boolean).length, 1);
+  assert.equal(
+    summarize([activity("a", { experienced_on: "2028-02-29" })], "2028-02-28")
+      .activeDays[28],
+    false,
+  );
+});

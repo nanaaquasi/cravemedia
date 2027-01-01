@@ -59,7 +59,8 @@ import {
 import { useLists } from "@/hooks/useLists";
 import Toast from "@/components/Toast";
 import { CRAVELIST_LABEL, CRAVELIST_LABEL_PLURAL } from "@/config/labels";
-import { askEdit } from "@/lib/theme";
+import CoverStrip from "@/components/CoverStrip";
+import { askEdit, discoveryEdit } from "@/lib/theme";
 import { journeyLimit } from "@/lib/journey-size";
 import { JOURNEY_MAX_ITEMS } from "@/config/journey";
 import { JOURNEY_CURATING_MESSAGES } from "@/config/curating-loader-messages";
@@ -123,6 +124,7 @@ export default function CollectionDetailClient({
   savesCount = 0,
   linkedJourneyId = null,
 }: CollectionDetailClientProps) {
+  const [avatarFailed, setAvatarFailed] = useState(false);
   const [isPublic, setIsPublic] = useState(initialIsPublic);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
@@ -463,9 +465,10 @@ export default function CollectionDetailClient({
       {!isOwner && (
         <div className="animate-fade-in-up mb-8 p-4 rounded-xl bg-linear-to-r from-purple-500/10 to-pink-500/10 border border-purple-500/20 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
           <div className="flex items-center gap-3">
-            {ownerProfile?.avatarUrl ? (
+            {ownerProfile?.avatarUrl && !avatarFailed ? (
               <img
                 src={ownerProfile.avatarUrl}
+                onError={() => setAvatarFailed(true)}
                 alt=""
                 className="w-10 h-10 rounded-full object-cover border-2 border-purple-500/30 shrink-0"
               />
@@ -479,7 +482,7 @@ export default function CollectionDetailClient({
               </div>
             )}
             <div>
-              <h3 className="text-white font-medium">
+              <p className="text-white font-medium">
                 Curated by{" "}
                 <span className="text-purple-300">
                   {ownerProfile?.fullName ||
@@ -487,7 +490,7 @@ export default function CollectionDetailClient({
                       ? `@${ownerProfile.username}`
                       : "a fellow explorer")}
                 </span>
-              </h3>
+              </p>
               <p className="text-sm text-white/60">
                 Save this {CRAVELIST_LABEL.toLowerCase()} to your library to
                 keep it.
@@ -560,7 +563,8 @@ export default function CollectionDetailClient({
       )}
 
       {/* Cravelist Info */}
-      <div className="mb-12 flex flex-col gap-6">
+      <div className="cravelist-summary mb-12 flex flex-col gap-6">
+        {discoveryEdit && !isEditingCollection && <CoverStrip images={orderedItems.map(item=>item.image_url)}/>}
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2 mb-4">
             <span className="px-3 py-1 rounded-full bg-purple-500/10 text-purple-400 text-[10px] font-bold tracking-wider uppercase border border-purple-500/20">
@@ -883,6 +887,11 @@ export default function CollectionDetailClient({
       </div>
 
       {/* Items Grid */}
+      {orderedItems.length > 0 && (
+        <h2 className={discoveryEdit ? "text-xl font-bold mb-4" : "sr-only"}>
+          In this Cravelist
+        </h2>
+      )}
       {orderedItems.length > 0 ? (
         statusFilter === "all" ? (
           <DndContext
@@ -901,7 +910,9 @@ export default function CollectionDetailClient({
               <div
                 className={
                   viewMode === "grid"
-                    ? "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6"
+                    ? discoveryEdit
+                      ? "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3 sm:gap-5"
+                      : "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6"
                     : "grid grid-cols-1 md:grid-cols-2 gap-4"
                 }
               >
@@ -959,7 +970,9 @@ export default function CollectionDetailClient({
               <div
                 className={
                   viewMode === "grid"
-                    ? "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6"
+                    ? discoveryEdit
+                      ? "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3 sm:gap-5"
+                      : "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6"
                     : "grid grid-cols-1 md:grid-cols-2 gap-4"
                 }
               >

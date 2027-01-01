@@ -291,7 +291,7 @@ function Game({ list, beat }: { list: Challenge; beat: number | null }) {
     }
   }
   return (
-    <div className="max-w-5xl w-full mx-auto pb-44 pt-1">
+    <div className="challenge-player max-w-5xl w-full mx-auto pb-44 pt-1">
       <div className="flex justify-between items-center mb-5 gap-2">
         <Link
           href="/challenge"
@@ -347,7 +347,7 @@ function Game({ list, beat }: { list: Challenge; beat: number | null }) {
         </div>
         <div className="rounded-full h-2 overflow-hidden bg-black/35 mt-3">
           <div
-            className="h-full rounded-full bg-linear-to-r from-purple-500 via-fuchsia-500 to-pink-400 motion-safe:transition-[width]"
+            className="score-fill h-full rounded-full bg-linear-to-r from-purple-500 via-fuchsia-500 to-pink-400 motion-safe:transition-[width]"
             style={{ width: (score / total) * 100 + "%" }}
           />
         </div>
@@ -538,7 +538,7 @@ function Game({ list, beat }: { list: Challenge; beat: number | null }) {
         </>
       )}
       <div className="fixed bottom-[calc(4.6rem+env(safe-area-inset-bottom))] md:bottom-5 inset-x-3 md:left-[256px] md:right-4 z-40 pointer-events-none">
-        <div className="max-w-2xl mx-auto flex items-center justify-between gap-2 bg-[#17121f]/95 backdrop-blur-xl p-2.5 pl-4 rounded-3xl border border-white/15 shadow-xl pointer-events-auto">
+        <div className="score-dock max-w-2xl mx-auto flex items-center justify-between gap-2 bg-[#17121f]/95 backdrop-blur-xl p-2.5 pl-4 rounded-3xl border border-white/15 shadow-xl pointer-events-auto">
           <div>
             <strong>
               {score} / {total}

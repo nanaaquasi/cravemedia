@@ -1,5 +1,7 @@
 "use client";
-import {enabled} from "@/lib/tracking";
+import { trackingEdit } from "@/lib/theme";
+import { Bookmark } from "lucide-react";
+import {enabled,keyOf} from "@/lib/tracking";
 import {useDiary,LogButton} from "@/components/tracking/Diary";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -399,7 +401,7 @@ export default function MediaDetailClient({
     }
   };
 
-  const {remember}=useDiary()
+  const {remember, latest, ready, busy, active, quick, open, error, retry, suggestion}=useDiary()
   useEffect(()=>{if(enabled)remember({title:details.title,type:details.type,externalId:mediaId,posterUrl:details.posterUrl,runtime:details.runtime})},[remember,details,mediaId])
   const isBook = details.type === "book";
   const collectionItem: EnrichedRecommendation = {
@@ -427,6 +429,23 @@ export default function MediaDetailClient({
     externalId: mediaId,
   };
 
+  const activity = latest.get(keyOf(collectionItem));
+  const track = trackingEdit && enabled;
+  const reason = track && suggestion?.path === "/media/" + details.type + "/" + mediaId && (
+    <section className="title-reason">
+      <h2>Why it fits</h2>
+      <p>{suggestion.reason}</p>
+    </section>
+  );
+  const titleActions = track && (
+    <div className="title-actions">
+      <LogButton item={collectionItem} label />
+      <button onClick={() => setShowAddToCollection(true)}>
+        <FolderPlus size={16} /> Add to list
+      </button>
+    </div>
+  );
+
   const statusConfig = status
     ? (STATUS_OPTIONS.find((s) => s.value === status) ?? STATUS_OPTIONS[4])
     : null;
@@ -449,7 +468,7 @@ export default function MediaDetailClient({
           : (details.format ?? "Anime");
 
   return (
-    <main className="min-h-screen flex flex-col w-full max-w-7xl mx-auto pb-20">
+    <main className="title-view min-h-screen flex flex-col w-full max-w-7xl mx-auto pb-20">
       {/* Hero: full width; viewport below md, content column from md (sidebar); see MEDIA_DETAIL_HERO_CLASS */}
       <div className={MEDIA_DETAIL_HERO_CLASS}>
         {/* Back button - inline on banner */}
@@ -461,6 +480,18 @@ export default function MediaDetailClient({
           <ArrowLeft className="w-4 h-4" />
           <span className="text-sm font-medium">Back</span>
         </button>
+        {track && (
+          <button className="title-bookmark" disabled={busy || (active && !ready && !error)}
+            onClick={() => {
+              if (active && !ready && error) retry();
+              else if (activity) router.push("/library");
+              else if (active) quick(collectionItem, "saved");
+              else open({item: collectionItem, saveLater: true});
+            }}>
+            <Bookmark size={16} fill={activity ? "currentColor" : "none"} />
+            {active && !ready && error ? "Retry Library" : activity ? activity.kind === "saved" ? "Saved" : "In Library" : "Save for later"}
+          </button>
+        )}
         {details.backdropUrl ? (
           <Image
             src={details.backdropUrl}
@@ -524,7 +555,7 @@ export default function MediaDetailClient({
         {/* Left column: Poster + Infos */}
         <div className="flex flex-col gap-5">
           {/* Poster + Rating row on mobile */}
-          <div className="flex flex-row gap-4 items-start lg:flex-col lg:gap-5">
+          <div className="poster-line flex flex-row gap-4 items-start lg:flex-col lg:gap-5">
             <div className="shrink-0 w-36 sm:w-52 lg:w-full">
               {details.posterUrl ? (
                 <div className="relative aspect-[2/3] rounded-xl overflow-hidden border border-white/[0.08]">
@@ -552,7 +583,7 @@ export default function MediaDetailClient({
             {/* Rating + actions: right of poster on mobile, hidden on desktop */}
             <div className="flex flex-1 flex-col gap-3 min-w-0 lg:hidden">
               {details.voteAverage > 0 && (
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <span className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 text-sm font-medium">
                     ★ {details.voteAverage.toFixed(1)}
                   </span>
@@ -586,7 +617,7 @@ export default function MediaDetailClient({
                     Play trailer
                   </button>
                 )}
-                <LogButton item={collectionItem} label/>
+                {!track && <LogButton item={collectionItem} label/>}
             {!enabled && statusConfig && (
                   <div
                     ref={statusRefMobile}
@@ -642,7 +673,7 @@ export default function MediaDetailClient({
                     )}
                   </div>
                 )}
-                {collectionNames.length === 0 && (
+                {!track && collectionNames.length === 0 && (
                   <button
                     onClick={() => setShowAddToCollection(true)}
                     className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-[var(--text-secondary)] hover:text-white border border-white/10 transition-colors cursor-pointer text-sm"
@@ -666,6 +697,8 @@ export default function MediaDetailClient({
             </div>
           </div>
 
+          {track && <div className="lg:hidden">{titleActions}{reason}</div>}
+
           {/* Overview + Genres: mobile only (swapped with Infos on mobile) */}
           <div className="flex flex-col gap-4 lg:hidden">
             {details.overview && <OverviewBlock overview={details.overview} />}
@@ -688,10 +721,7 @@ export default function MediaDetailClient({
             )}
           </div>
 
-          {/* Infos panel */}
-          <div className="space-y-3">
-            <h3 className="text-lg font-bold text-white">Infos</h3>
-
+          <TitleFacts>
             <div className="grid grid-cols-2 gap-x-4 gap-y-3 lg:block lg:space-y-3">
               {details.runtime && (
                 <InfoRow
@@ -794,7 +824,7 @@ export default function MediaDetailClient({
                 </div>
               )}
             </div>
-          </div>
+          </TitleFacts>
 
           {/* Other Cravelists (desktop only - under info) */}
           {otherCravelists.length > 0 && (
@@ -882,6 +912,8 @@ export default function MediaDetailClient({
             </div>
           )}
 
+          {track && <div className="hidden lg:block">{titleActions}{reason}</div>}
+
           {/* Action buttons: hidden on mobile (shown next to poster) */}
           <div className="hidden lg:flex flex-wrap items-center gap-3">
             {trailerKey && (
@@ -901,7 +933,7 @@ export default function MediaDetailClient({
               </button>
             )}
 
-            <LogButton item={collectionItem} label/>
+            {!track && <LogButton item={collectionItem} label/>}
             {!enabled && statusConfig && (
               <div
                 ref={statusRef}
@@ -958,7 +990,7 @@ export default function MediaDetailClient({
               </div>
             )}
 
-            {collectionNames.length === 0 && (
+            {!track && collectionNames.length === 0 && (
               <button
                 onClick={() => setShowAddToCollection(true)}
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-[var(--text-secondary)] hover:text-white border border-white/10 transition-colors cursor-pointer"
@@ -1780,4 +1812,15 @@ export default function MediaDetailClient({
       />
     </main>
   );
+}
+
+function TitleFacts({children}: {children: React.ReactNode}) {
+  if (!trackingEdit) return <div className="space-y-3">
+    <h3 className="text-lg font-bold text-white">Infos</h3>
+    {children}
+  </div>;
+  return <details open className="title-facts">
+    <summary>Title details <ChevronDown size={18} /></summary>
+    {children}
+  </details>;
 }

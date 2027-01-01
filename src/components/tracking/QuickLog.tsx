@@ -22,6 +22,7 @@ import {
 import { getEpisodes } from "@/app/actions/tracking";
 import { parseRuntimeMinutes } from "@/lib/runtime";
 import { useDiary, measure, LogButton, type Selection } from "./Diary";
+import { trackingEdit } from "@/lib/theme";
 import Row from "./Row";
 const pill = (on: boolean) =>
   "choice-chip shrink-0 rounded-full px-3 py-2 text-xs font-medium cursor-pointer border " +
@@ -66,6 +67,20 @@ function Picker({ choose }: { choose: (s: Title) => void }) {
       clearTimeout(timer);
     };
   }, [term, type, attempt]);
+  function subtitle(item: Title) {
+    const activity = latest.get(keyOf(item));
+    const year = "year" in item && item.year ? " · " + item.year : "";
+    if (trackingEdit && activity?.episode)
+      return (
+        "TV · " +
+        (activity.kind === "caught_up" ? "Caught up to " : "Watched ") +
+        "S" +
+        activity.season +
+        " E" +
+        activity.episode
+      );
+    return formats[item.type] + year;
+  }
   const filter = (i: Title) => type === "all" || type === i.type;
   const ongoing = [...latest.values()]
     .filter((a) => ["started", "episode", "caught_up"].includes(a.kind))
@@ -103,7 +118,7 @@ function Picker({ choose }: { choose: (s: Title) => void }) {
           className={input + " pl-11! py-3! rounded-full!"}
         />
       </div>
-      <div className="flex gap-1.5 flex-wrap">
+      <div className="format-choices flex gap-1.5 flex-wrap">
         {Object.entries({ all: "All", ...formats }).map(([v, name]) => (
           <button
             className={pill(type === v)}
@@ -142,10 +157,7 @@ function Picker({ choose }: { choose: (s: Title) => void }) {
               <Row
                 key={keyOf(i) + n}
                 item={i}
-                subtitle={
-                  formats[i.type] +
-                  ("year" in i && i.year ? " · " + i.year : "")
-                }
+                subtitle={subtitle(i)}
                 onClick={() => {
                   measure("Search result selected");
                   choose(i);
@@ -181,7 +193,14 @@ function Form({ selection, back }: { selection: Selection; back: () => void }) {
       ["completed", "rewatch"].includes(a.kind),
   );
   const [kind, setKind] = useState<Kind>(
-    edit?.kind || (tv ? "episode" : again ? "rewatch" : "completed"),
+    edit?.kind ||
+      (selection.saveLater && !prev
+        ? "saved"
+        : tv
+          ? "episode"
+          : again
+            ? "rewatch"
+            : "completed"),
   );
   const [date, setDate] = useState(edit ? edit.experienced_on || "" : day()),
     [rating, setRating] = useState(Number(edit?.rating || 0)),
@@ -198,8 +217,9 @@ function Form({ selection, back }: { selection: Selection; back: () => void }) {
   const history = rows.filter(
     (a) => a.media_type === item.type && a.media_id === id,
   );
+  const needsEpisodes = tv && !edit && kind === "episode" && !index;
   useEffect(() => {
-    if (!tv || edit) return;
+    if (!needsEpisodes) return;
     let live = true;
     getEpisodes(id)
       .then((data) => {
@@ -211,7 +231,7 @@ function Form({ selection, back }: { selection: Selection; back: () => void }) {
     return () => {
       live = false;
     };
-  }, [id, tv, edit, attempt]);
+  }, [id, needsEpisodes, attempt]);
   const seen = new Set(history.map((a) => a.season + ":" + a.episode));
   const remaining = (index || []).filter(
     (e) => !seen.has(e.season + ":" + e.episode),
@@ -341,6 +361,17 @@ function Form({ selection, back }: { selection: Selection; back: () => void }) {
                 </button>
               ))}
             </div>
+            {trackingEdit && (
+              <p role="status" className="episode-selection">
+                {catchup
+                  ? "Historical catch-up · No viewing date"
+                  : mode === "Range"
+                    ? "Choose the first and last episodes"
+                    : mode === "Season"
+                      ? "Remaining aired episodes in this season"
+                      : "Choose an aired episode"}
+              </p>
+            )}
             <div className="flex gap-2">
               <select
                 className={input}
@@ -431,7 +462,7 @@ function Form({ selection, back }: { selection: Selection; back: () => void }) {
               onChange={(e) => setDate(e.target.value)}
             />
           </div>
-          <div className="flex items-center gap-1">
+          <div className="log-rating flex items-center gap-1">
             {[1, 2, 3, 4, 5].map((n) => (
               <button
                 aria-label={n + " stars"}
@@ -450,7 +481,9 @@ function Form({ selection, back }: { selection: Selection; back: () => void }) {
                 />
               </button>
             ))}
-            <span className="text-xs text-zinc-400">Optional</span>
+            <span className="text-xs text-zinc-400">
+              {trackingEdit && rating ? rating + "/5" : "Optional"}
+            </span>
           </div>
           <textarea
             className={input}
@@ -466,7 +499,7 @@ function Form({ selection, back }: { selection: Selection; back: () => void }) {
       <button
         onClick={submit}
         disabled={busy || (episodes && !chosen.length) || date > day()}
-        className="primary-action w-full font-semibold cursor-pointer rounded-full bg-linear-to-r from-purple-600 to-pink-600 p-3 disabled:opacity-40"
+        className="log-submit primary-action w-full font-semibold cursor-pointer rounded-full bg-linear-to-r from-purple-600 to-pink-600 p-3 disabled:opacity-40"
       >
         {busy
           ? "Saving…"
@@ -540,11 +573,16 @@ export default function QuickLog({
           {detail && (
             <button aria-label="Back to search" onClick={back}>
               <ArrowLeft size={19} />
+              {trackingEdit && <span>Back</span>}
             </button>
           )}
           <LockKeyhole size={14} />
-          {preview ? "Isolated preview" : "Private"} ·{" "}
-          {sel.edit ? "Edit entry" : "Quick Log"}
+          {preview
+            ? trackingEdit
+              ? "Preview"
+              : "Isolated preview"
+            : "Private"}{" "}
+          · {sel.edit ? "Edit entry" : "Quick Log"}
           <button
             className="ml-auto rounded-full bg-white/10 p-2"
             aria-label="Close"

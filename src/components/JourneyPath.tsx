@@ -1,6 +1,7 @@
 "use client";
 
-import { askEdit } from "@/lib/theme";
+import CoverStrip from "./CoverStrip";
+import { askEdit, discoveryEdit } from "@/lib/theme";
 import { JourneyItem, JourneyResponse } from "@/lib/types";
 import { useJourneyProgress } from "@/hooks/useJourneyProgress";
 import { useState, useCallback, useMemo } from "react";
@@ -97,6 +98,7 @@ export default function JourneyPath({
   const isSavedJourney =
     UUID_REGEX.test(journeyId) && initialProgress !== undefined;
 
+  const timeline = askEdit || (discoveryEdit && editorial);
   const [localProgress, setLocalProgress] = useState<{
     completed: Set<number>;
     currentPosition: number;
@@ -261,7 +263,7 @@ export default function JourneyPath({
 
   return (
     <div
-      data-timeline={askEdit || undefined}
+      data-timeline={timeline || undefined}
       className="animate-fade-in-up flex flex-col lg:flex-row lg:gap-8 lg:min-h-0 lg:flex-1"
     >
       {/* Left: Journey info - fixed on desktop, 5/12 of width */}
@@ -274,7 +276,10 @@ export default function JourneyPath({
       >
         <div className="mb-6 lg:mb-0">
           {/* Circular progress + Begin CTA for owner */}
-          {isOwner && isSavedJourney && (
+          {discoveryEdit && editorial && !onRefine && (
+            <CoverStrip images={journey.items.map((item) => item.posterUrl)} />
+          )}
+          {isOwner && isSavedJourney && !editorial && (
             <div className="flex items-center gap-6 mb-6">
               <div className="relative flex-shrink-0">
                 <svg
@@ -350,17 +355,24 @@ export default function JourneyPath({
                   {expandedIntro ? "Show less" : "About this Journey"}
                 </button>
               )}
-              <div className="stop-progress">
-                <span>
-                  {completedCount} of {journey.itemCount} completed
-                </span>
-                <span>{totalRuntime}</span>
-                <progress
-                  aria-label="Journey progress"
-                  value={completedCount}
-                  max={journey.itemCount || 1}
-                />
-              </div>
+              {isOwner || !discoveryEdit ? (
+                <div className="stop-progress">
+                  <span>
+                    {completedCount} of {journey.itemCount} completed
+                  </span>
+                  <span>{totalRuntime}</span>
+                  <progress
+                    aria-label="Journey progress"
+                    value={completedCount}
+                    max={journey.itemCount || 1}
+                  />
+                </div>
+              ) : (
+                <p className="meta-label">
+                  {journey.itemCount} chapters{" "}
+                  {totalRuntime && " · " + totalRuntime}
+                </p>
+              )}
             </div>
           ) : (
             <>
@@ -516,12 +528,12 @@ export default function JourneyPath({
       {/* Right: Timeline - scrolls on desktop, 7/12 of width */}
       <div
         className={
-          askEdit
+          timeline
             ? "stop-list"
             : "flex-1 lg:flex-[7] flex flex-col items-center lg:overflow-y-auto lg:min-h-0 min-w-0 max-w-xl lg:max-w-none mx-auto lg:mx-0"
         }
       >
-        {askEdit ? (
+        {timeline ? (
           <div className="stop-heading">
             <h3>Your path</h3>
             <span>
@@ -547,7 +559,7 @@ export default function JourneyPath({
             <div key={`${item.title}-${position}`} className="stop-wrap w-full">
               {/* Node Card */}
               <JourneyItemCard
-                compact={askEdit}
+                compact={timeline}
                 last={idx === journey.items.length - 1}
                 item={item}
                 journeyId={journeyId}
@@ -567,7 +579,7 @@ export default function JourneyPath({
               />
 
               {/* Transition to next */}
-              {!askEdit &&
+              {!timeline &&
                 item.transitionToNext &&
                 idx < journey.items.length - 1 && (
                   <>
@@ -591,7 +603,7 @@ export default function JourneyPath({
           );
         })}
 
-        {!askEdit && (
+        {!timeline && (
           <>
             <div className="w-0.5 h-4 bg-white/20 rounded-full mt-3" />
             <div className="text-xs font-medium text-[var(--text-muted)] mt-2">
@@ -654,7 +666,7 @@ export default function JourneyPath({
             <p className="text-zinc-400 text-sm mb-4 truncate">
               {journey.items.find((i) => i.position === reviewItemPosition)
                 ?.title ??
-                (askEdit ? "Chapter " : "Step ") + reviewItemPosition}
+                (timeline ? "Chapter " : "Step ") + reviewItemPosition}
             </p>
             <div className="flex gap-1 mb-4">
               {[1, 2, 3, 4, 5].map((star) => (

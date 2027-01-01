@@ -480,7 +480,7 @@ function CreateCollectionContent() {
   };
 
   return (
-    <main className="flex-1 flex flex-col max-w-6xl mx-auto w-full pt-6 md:pt-6 lg:pt-10 min-h-screen">
+    <main className="cravelist-editor flex-1 flex flex-col max-w-6xl mx-auto w-full pt-6 md:pt-6 lg:pt-10 min-h-screen">
       <div className="mb-4 md:mb-8 lg:mb-10 flex items-center justify-between">
         <button
           onClick={() => router.back()}

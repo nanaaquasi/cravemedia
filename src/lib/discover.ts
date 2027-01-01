@@ -1,3 +1,4 @@
+import { discoveryEdit } from "./theme";
 import { createClient } from "@/lib/supabase/server";
 
 export async function getDiscoverCollections(limit = 12) {
@@ -56,13 +57,13 @@ export async function getDiscoverJourneys(limit = 12) {
     return [];
   }
 
-  // The showcase only renders the current poster, not every step's metadata.
+  // Send artwork only. The public shelf does not need chapter notes.
   return (journeys ?? []).map(({ items, ...journey }) => {
     const steps = Array.isArray(items) ? items : [];
     const step = steps.find((item) => item?.position === (journey.current_position || 1)) ?? steps[0];
     return {
       ...journey,
-      items: step ? [{ position: step.position, posterUrl: step.posterUrl }] : [],
+      items: discoveryEdit ? steps.filter(i => typeof i?.posterUrl === "string").slice(0,3).map(i => ({posterUrl: i.posterUrl})) : step ? [{ position: step.position, posterUrl: step.posterUrl }] : [],
     };
   });
 }

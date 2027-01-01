@@ -1,0 +1,186 @@
+html[data-tracking-edit] {
+  & .log-sheet {
+    overscroll-behavior: contain;
+    scroll-padding-block: 60px 86px;
+    background: var(--bg-secondary);
+  }
+  & .log-sheet .meta-label {
+    position: sticky;
+    top: 0;
+    background: var(--bg-secondary);
+    z-index: 25;
+    padding-block: 4px;
+  }
+  & .log-sheet .meta-label button[aria-label="Back to search"] {
+    display: inline-flex;
+    gap: 4px;
+    color: var(--primary);
+  }
+  & .log-sheet .format-choices button {
+    flex: 1 0 auto;
+    padding-inline: clamp(5px, 1.6vw, 10px);
+  }
+  & .log-sheet .episode-selection {
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  & .log-sheet .log-rating {
+    flex-wrap: wrap;
+    gap: 0;
+  }
+  & .log-sheet .log-rating button {
+    min-width: 40px;
+  }
+  & .log-sheet .log-submit {
+    position: sticky;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    z-index: 24;
+    box-shadow:
+      0 12px 0 6px var(--bg-secondary),
+      0 0 16px #0009;
+  }
+  & .log-sheet .log-submit:disabled {
+    opacity: 1;
+    background: var(--bg-glass-strong);
+    color: var(--text-secondary);
+  }
+  & .tracking-row .log-action {
+    border-radius: 12px;
+    background: var(--selected);
+    border-color: transparent;
+  }
+  & .tracking-row .log-action.bg-emerald-900 {
+    color: #80efb5;
+    background: #103329;
+  }
+  & .tracking-row > button:first-child > span:last-child > span:last-child {
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+  & .personal-library .segment-control button {
+    border-radius: 11px;
+    min-height: 44px;
+  }
+  & .personal-library .segment-control button[aria-pressed="true"] {
+    background: var(--primary);
+    color: #211300;
+    border-color: transparent;
+  }
+  & .personal-library .library-tools :is(label, button, select) {
+    border-radius: 12px;
+  }
+  & .title-view > div:first-child {
+    aspect-ratio: auto;
+    min-height: clamp(194px, 45vw, 310px);
+    max-height: none;
+    display: flex;
+    align-items: end;
+    padding-top: 84px;
+    background: var(--bg-secondary);
+  }
+  & .title-view > div:first-child > div:last-child {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    padding: 20px;
+    background: linear-gradient(transparent, #020205e8 82%, var(--bg-primary));
+  }
+  & .title-view > div:first-child > button {
+    min-height: 44px;
+    background: #05050bd9;
+  }
+  & .title-bookmark {
+    position: absolute;
+    top: max(1rem, env(safe-area-inset-top));
+    right: max(1rem, env(safe-area-inset-right));
+    z-index: 20;
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    font-size: 13px;
+    color: var(--primary);
+    padding-inline: 14px;
+    border-radius: 22px;
+  }
+  & .poster-line > div:nth-child(2) > div {
+    flex-wrap: wrap;
+    font-size: 12px;
+  }
+  & .poster-line button {
+    min-height: 44px;
+  }
+  & .title-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    max-width: 440px;
+  }
+  & .title-actions button {
+    border-radius: 14px;
+    background: var(--bg-glass-strong);
+    color: var(--text-primary);
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 8px;
+  }
+  & .title-actions .log-action {
+    background: var(--primary);
+    color: #211300;
+  }
+  & .title-reason {
+    margin-top: 16px;
+    padding: 16px;
+    background: var(--bg-card);
+    border-radius: 16px;
+    border: 1px solid var(--border-subtle);
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+  & .title-reason h2 {
+    font-size: 17px;
+    color: var(--primary);
+    margin-bottom: 6px;
+  }
+  & .title-facts {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 6px 16px;
+    overflow-wrap: anywhere;
+  }
+  & .title-facts summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font: 700 18px var(--font-syne);
+    min-height: 48px;
+    cursor: pointer;
+  }
+  & .title-facts[open] summary svg {
+    transform: rotate(180deg);
+  }
+  & .title-facts > div {
+    padding-block: 10px;
+  }
+  @media (width < 480px) {
+    & .poster-line > div:first-child {
+      width: 35%;
+    }
+    & .poster-line > div:nth-child(2) > div {
+      gap: 6px;
+    }
+    & .poster-line > div:nth-child(2) button {
+      font-size: 12px;
+      padding-inline: 9px;
+    }
+    & .log-sheet .meta-label {
+      font-size: 11px;
+      gap: 5px;
+    }
+  }
+}

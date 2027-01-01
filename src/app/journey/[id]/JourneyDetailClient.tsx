@@ -1,6 +1,7 @@
 "use client";
 
 import { JourneyResponse } from "@/lib/types";
+import { discoveryEdit } from "@/lib/theme";
 import JourneyPath from "@/components/JourneyPath";
 import { ArrowLeft, Bookmark, Loader2 } from "lucide-react";
 import Link from "next/link";
@@ -127,7 +128,7 @@ export default function JourneyDetailClient({
         <div className="animate-fade-in-up mb-6 p-4 rounded-xl bg-gradient-to-r from-purple-500/10 to-pink-500/10 border border-purple-500/20 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
           <div>
             <h3 className="text-white font-medium mb-1">
-              Created by someone else
+              {discoveryEdit ? "Community Journey" : "Created by someone else"}
             </h3>
             <p className="text-sm text-white/70">
               Save this journey to your library to keep it.
@@ -163,7 +164,7 @@ export default function JourneyDetailClient({
                   ) : (
                     <Bookmark className="w-4 h-4" />
                   )}
-                  {isCloning ? "Saving..." : "Save to My Journeys"}
+                  {isCloning ? "Saving..." : discoveryEdit ? "Save Journey" : "Save to My Journeys"}
                 </button>
               )
             ) : (
@@ -186,6 +187,7 @@ export default function JourneyDetailClient({
       )}
 
       <JourneyPath
+        editorial={discoveryEdit}
         journey={journey}
         journeyId={journeyId}
         isOwner={isOwner}

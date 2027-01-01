@@ -28,13 +28,17 @@ import {
 import { parseRuntimeMinutes } from "@/lib/runtime";
 const Sheet = dynamic(() => import("./QuickLog"));
 export type Selection = {
+  saveLater?: boolean;
   wholeSeason?: boolean;
   item?: Title;
   edit?: Activity;
   season?: number;
   episode?: number;
 };
+type Suggestion = { path: string; reason: string };
 type DiaryState = {
+  suggestion?: Suggestion;
+  explain: (value: Suggestion) => void;
   active: boolean;
   rows: Activity[];
   latest: Map<string, Activity>;
@@ -49,6 +53,7 @@ type DiaryState = {
   recent: Title[];
 };
 const empty: DiaryState = {
+  explain: () => {},
   active: false,
   rows: [],
   latest: new Map(),
@@ -94,6 +99,13 @@ function Diary({ active, children }: { active: boolean; children: ReactNode }) {
   const latest = useMemo(() => progress(rows), [rows]);
   const router = useRouter(),
     path = usePathname();
+  // One navigation only. Never put private recommendation text in URLs or storage.
+  const [suggestion, explain] = useState<Suggestion>();
+  const [previousPath, setPreviousPath] = useState(path);
+  if (previousPath !== path) {
+    setPreviousPath(path);
+    if (suggestion?.path !== path) explain(undefined);
+  }
   const remember = useCallback(
     (item: Title) =>
       setRecent((old) =>
@@ -244,6 +256,8 @@ function Diary({ active, children }: { active: boolean; children: ReactNode }) {
         retry,
         recent,
         remember,
+        suggestion,
+        explain,
       }}
     >
       {children}

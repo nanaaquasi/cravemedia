@@ -15,6 +15,7 @@ import {
   measure,
   LogButton,
 } from "@/components/tracking/Diary";
+import { trackingEdit } from "@/lib/theme";
 import Row from "@/components/tracking/Row";
 import {
   preview,
@@ -123,12 +124,32 @@ export default function Library() {
     collections.reverse();
   }
   const total = entries.length + saved.length + collections.length;
+  const finished = titles.filter((a) =>
+    ["completed", "rewatch"].includes(a.kind),
+  ).length;
+  let summary =
+    titles.filter(ongoing).length + " in progress · " + finished + " completed";
+  if (trackingEdit && ready) {
+    if (q || filter) summary = total + (total === 1 ? " match" : " matches");
+    else if (section === 3 || section === 4)
+      summary = total + " in your collection";
+    else if (section === 5)
+      summary = total + (total === 1 ? " entry" : " entries");
+  }
   return (
-    <div className="mx-auto w-full max-w-4xl pt-3 sm:pt-8 pb-28 space-y-6">
+    <div className="personal-library mx-auto w-full max-w-4xl pt-3 sm:pt-8 pb-28 space-y-6">
       <header className="space-y-4">
         <div className="meta-label flex items-center gap-1.5 text-xs font-medium text-purple-300">
-          <LockKeyhole size={13} />
-          {preview ? "Preview · Sample history" : "Private tracking"}
+          {trackingEdit && (section === 3 || section === 4) ? (
+            <>
+              <LibraryBig size={14} /> Your collections
+            </>
+          ) : (
+            <>
+              <LockKeyhole size={13} />{" "}
+              {preview ? "Preview · Sample history" : "Private tracking"}
+            </>
+          )}
         </div>
         <div className="flex justify-between items-center gap-2">
           <h1 className="text-3xl sm:text-5xl font-bold tracking-tight">
@@ -136,13 +157,8 @@ export default function Library() {
           </h1>
           <OpenLog />
         </div>
-        <p className="text-sm text-zinc-400">
-          {titles.filter(ongoing).length} in progress ·{" "}
-          {
-            titles.filter((a) => ["completed", "rewatch"].includes(a.kind))
-              .length
-          }{" "}
-          completed
+        <p className="text-sm text-zinc-400" aria-live="polite">
+          {summary}
         </p>
       </header>
       <div className="segment-control grid grid-cols-3 gap-1 p-1 xl:flex xl:justify-between xl:gap-2 bg-white/[.04] rounded-2xl border border-white/10">
@@ -246,7 +262,14 @@ export default function Library() {
             );
           })}
           {saved.slice(0, Math.max(0, limit - entries.length)).map((i) => (
-            <Row key={keyOf(i)} item={i} onClick={() => open({ item: i })}>
+            <Row
+              subtitle={
+                trackingEdit ? formats[i.type] + " · In a Cravelist" : undefined
+              }
+              key={keyOf(i)}
+              item={i}
+              onClick={() => open({ item: i })}
+            >
               <LogButton item={i} />
             </Row>
           ))}
@@ -256,10 +279,13 @@ export default function Library() {
               className="p-4 flex gap-2 items-center rounded-2xl bg-white/5 border border-white/10"
               href={(l.isJourney ? "/journey/" : "/collections/") + l.id}
             >
-              <span className="flex-1">
+              <span className="flex-1 min-w-0 break-words">
                 {l.name}
                 <span className="block text-zinc-400 text-sm">
-                  {l.items.length} titles
+                  {l.items.length} {l.items.length === 1 ? "title" : "titles"}
+                  {trackingEdit &&
+                    typeof l.isPublic === "boolean" &&
+                    (l.isPublic ? " · Public" : " · Private")}
                 </span>
               </span>
               <ChevronRight size={18} />

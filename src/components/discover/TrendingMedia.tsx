@@ -1,4 +1,5 @@
 "use client";
+import { discoveryEdit } from "@/lib/theme";
 import {keyOf,highlight} from "@/lib/tracking";
 import {useDiary, LogButton } from "@/components/tracking/Diary";
 
@@ -205,11 +206,12 @@ function FilterTabs({
   onChange: (v: FilterTab) => void;
 }) {
   return (
-    <div className="flex gap-1 p-1 rounded-lg bg-white/5 w-fit">
+    <div className="trend-formats flex gap-1 p-1 rounded-lg bg-white/5 w-fit">
       {FILTER_TABS.map((tab) => (
         <button
           key={tab.value}
           type="button"
+          aria-pressed={value === tab.value}
           onClick={() => onChange(tab.value)}
           className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer ${
             value === tab.value
@@ -309,7 +311,7 @@ function CarouselSection({
       >
         {items.slice(0, visibleCount).map((item, index) => (
           <MediaCard
-            aboveFold={title === "Trending" && index < 2}
+            aboveFold={!discoveryEdit && title === "Trending" && index < 2}
             key={`${item.type}-${item.id}`}
             item={item}
             watchHighlight={watchHighlightFor(item)}

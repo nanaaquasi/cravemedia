@@ -1,4 +1,5 @@
 "use client";
+import { discoveryEdit } from "@/lib/theme";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -283,7 +284,7 @@ function Continue({ data }: { data: ReturnType<typeof summarize> }) {
               measure("Continue tracking opened");
               open({ item });
             }}
-            className="surface-card group snap-start flex shrink-0 text-left items-center gap-4 rounded-2xl bg-linear-to-r from-purple-950/65 to-white/5 hover:bg-white/10 border border-white/10 overflow-hidden w-[85%] sm:w-76 xl:w-[calc((100%-2rem)/3)] p-2.5 pr-4"
+            className="resume-title surface-card group snap-start flex shrink-0 text-left items-center gap-4 rounded-2xl bg-linear-to-r from-purple-950/65 to-white/5 hover:bg-white/10 border border-white/10 overflow-hidden w-[85%] sm:w-76 xl:w-[calc((100%-2rem)/3)] p-2.5 pr-4"
           >
             <span className="relative shrink-0 w-[76px] aspect-[2/3] rounded-lg overflow-hidden">
               <Cover item={item} wide />
@@ -311,9 +312,11 @@ function Continue({ data }: { data: ReturnType<typeof summarize> }) {
   );
 }
 function Welcome({
+  activeDays,
   month,
   today,
 }: {
+  activeDays: boolean[];
   month: ReturnType<typeof summarize>["month"] | null;
   today: string;
 }) {
@@ -413,6 +416,17 @@ function Welcome({
                   </div>
                 ))}
               </div>
+              {discoveryEdit && (
+                <div className="month-days" aria-hidden>
+                  {activeDays.map((active, i) => (
+                    <span
+                      key={i}
+                      data-active={active}
+                      data-today={i + 1 === Number(today.slice(-2))}
+                    />
+                  ))}
+                </div>
+              )}
               <p className="text-xs text-zinc-300">
                 {month.days
                   ? month.days +
@@ -488,6 +502,11 @@ export function Feed({
   }, [type, id, attempt]);
   const ready = !!today && (!diary.active || diary.ready);
   const pending = seed && matches?.key !== keyOf(seed);
+  const matchTitle = seed
+    ? "Because you " +
+      (seed.type === "book" ? "read " : "watched ") +
+      seed.title
+    : "";
   const rows = allocate(
     discover && pool ? { ...pool, upcoming: [] } : (pool ?? blank),
     seed && !pending && matches ? matches.items : [],
@@ -495,8 +514,14 @@ export function Feed({
     today,
   );
   return (
-    <div className="space-y-7 sm:space-y-9 min-w-0 mb-12">
-      {!discover && <Welcome month={ready ? data.month : null} today={today} />}
+    <div className="personal-shelves space-y-7 sm:space-y-9 min-w-0 mb-12">
+      {!discover && (
+        <Welcome
+          activeDays={data.activeDays}
+          month={ready ? data.month : null}
+          today={today}
+        />
+      )}
       {diary.error && (
         <p role="alert">
           {diary.error}{" "}
@@ -516,6 +541,9 @@ export function Feed({
             />
           )
         ))}
+      {discoveryEdit && ready && pending && !failed && !diary.error && (
+        <h2 className={heading + " break-words"}>{matchTitle}</h2>
+      )}
       {(!ready || (!pool && !rows.matches.length) || pending) &&
         !failed &&
         !diary.error && (
@@ -528,16 +556,7 @@ export function Feed({
         )}
       {ready && !pending && (
         <>
-          {seed && (
-            <Shelf
-              title={
-                "Because you " +
-                (seed.type === "book" ? "read " : "watched ") +
-                seed.title
-              }
-              items={rows.matches}
-            />
-          )}
+          {seed && <Shelf title={matchTitle} items={rows.matches} />}
           <Shelf
             title={discover ? "More to explore" : "Picks for you"}
             items={rows.popular}
@@ -564,6 +583,25 @@ export function Feed({
           />
         </>
       )}
+      {discoveryEdit &&
+        ready &&
+        pool &&
+        !failed &&
+        !pending &&
+        ![
+          rows.popular,
+          rows.gems,
+          rows.matches,
+          rows.books,
+          rows.upcoming,
+        ].some((row) => row.length) && (
+          <p role="status">
+            No new recommendations yet.{" "}
+            <button className="underline" onClick={() => retry(attempt + 1)}>
+              Try again
+            </button>
+          </p>
+        )}
       {failed && (
         <button
           className="text-purple-200 underline"
@@ -586,7 +624,7 @@ export default function Home({ children }: { children: ReactNode }) {
   )
     return children;
   return (
-    <main className="pb-24">
+    <main className="personal-home pb-24">
       <Feed />
     </main>
   );

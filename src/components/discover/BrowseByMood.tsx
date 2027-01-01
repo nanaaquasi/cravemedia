@@ -1,8 +1,43 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Sparkles } from "lucide-react";
+import { useState } from "react";
+import { discoveryEdit } from "@/lib/theme";
+import {
+  Sparkles,
+  Coffee,
+  Shuffle,
+  History,
+  Orbit,
+  CloudRain,
+  Moon,
+  Heart,
+  Smile,
+  Flame,
+  Sunrise,
+  Ghost,
+  Sun,
+  Mountain,
+  Compass,
+} from "lucide-react";
 import { MOOD_CARDS, SURPRISE_QUERIES } from "@/config/home-sections";
+
+const moods = [
+  Coffee,
+  Shuffle,
+  History,
+  Orbit,
+  CloudRain,
+  Moon,
+  Heart,
+  Smile,
+  Flame,
+  Sunrise,
+  Ghost,
+  Sun,
+  Mountain,
+  Compass,
+];
 
 export function BrowseByMood({ compact = false }: { compact?: boolean }) {
   const router = useRouter();
@@ -11,6 +46,50 @@ export function BrowseByMood({ compact = false }: { compact?: boolean }) {
     router.push(`/?q=${encodeURIComponent(query)}`);
   };
 
+  const [expanded, expand] = useState(false);
+  if (compact && discoveryEdit)
+    return (
+      <section className="mood-panel" aria-label="Browse by mood">
+        <div className="flex justify-between items-center gap-2">
+          <h2>Browse by mood</h2>
+          <button
+            onClick={() =>
+              handleSearch(
+                SURPRISE_QUERIES[
+                  Math.floor(Math.random() * SURPRISE_QUERIES.length)
+                ],
+              )
+            }
+          >
+            <Sparkles size={15} /> Surprise me
+          </button>
+        </div>
+        <div id="mood-grid">
+          {MOOD_CARDS.slice(0, expanded ? undefined : 6).map((m, i) => {
+            const Icon = moods[i] || Sparkles;
+            return (
+              <button
+                key={m.label}
+                onClick={() => handleSearch(m.query)}
+                style={{ background: m.gradient }}
+              >
+                <Icon size={17} />
+                {m.label}
+              </button>
+            );
+          })}
+        </div>
+        <button
+          aria-controls="mood-grid"
+          aria-expanded={expanded}
+          onClick={() => expand((v) => !v)}
+        >
+          {expanded
+            ? "Show fewer moods"
+            : "All " + MOOD_CARDS.length + " moods"}
+        </button>
+      </section>
+    );
   if (compact)
     return (
       <section className="mb-7">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, type ReactNode } from "react";
+import { trackingEdit } from "@/lib/theme";
 import Image from "next/image";
 import Link from "next/link";
 import { Bookmark, Ellipsis, FolderPlus, Sparkles, Film } from "lucide-react";
@@ -69,7 +70,14 @@ function PickCard({
             )}
           </div>
           {href ? (
-            <Link className="pick-link" href={href}>
+            <Link
+              className="pick-link"
+              href={href}
+              onNavigate={() => {
+                if (trackingEdit && item.description)
+                  diary.explain({ path: href, reason: item.description });
+              }}
+            >
               {title}
             </Link>
           ) : (

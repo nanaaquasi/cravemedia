@@ -1,3 +1,4 @@
+import { discoveryEdit } from "@/lib/theme";
 import { madeForYou, uniqueRows } from "@/lib/personalization";
 import { DiscoverPicks } from "@/components/discover/DiscoverPicks";
 import { challengesEnabled } from "@/lib/challenge";
@@ -71,7 +72,7 @@ async function Trending() {
 }
 
 async function Collections() {
-  const collections = await getDiscoverCollections(12);
+  const collections = await getDiscoverCollections(12).catch(() => []);
   return (
     <TrendingSection
       collections={
@@ -84,13 +85,18 @@ async function Collections() {
 }
 
 async function Journeys() {
-  const journeys = await getDiscoverJourneys(12);
+  const journeys = await getDiscoverJourneys(12).catch(() => []);
   return (
     <section className="mb-12">
       <JourneyShowcase
         journeys={journeys as unknown as Journey[]}
         title="Featured Journeys"
-        description="Curated sequences where each pick leads to the next—follow a path through movies, shows, or music with smooth transitions and a clear narrative arc."
+        featured={discoveryEdit}
+        description={
+          discoveryEdit
+            ? undefined
+            : "Curated sequences where each pick leads to the next—follow a path through movies, shows, or music with smooth transitions and a clear narrative arc."
+        }
       />
     </section>
   );
@@ -117,9 +123,14 @@ function RowPlaceholder({ posters = false }: { posters?: boolean }) {
 
 export default function DiscoverPage() {
   return (
-    <main className="flex-1 flex flex-col pb-16">
+    <main className="discover-page flex-1 flex flex-col pb-16">
       <DiscoverHeader />
-      {madeForYou && <BrowseByMood compact />}
+      {(madeForYou || discoveryEdit) && <BrowseByMood compact />}
+      {discoveryEdit && (
+        <Suspense fallback={<RowPlaceholder />}>
+          <Journeys />
+        </Suspense>
+      )}
       <Suspense
         fallback={
           <>
@@ -133,10 +144,12 @@ export default function DiscoverPage() {
       <Suspense fallback={<RowPlaceholder />}>
         <Collections />
       </Suspense>
-      <Suspense fallback={<RowPlaceholder />}>
-        <Journeys />
-      </Suspense>
-      {!madeForYou && <BrowseByMood />}
+      {!discoveryEdit && (
+        <Suspense fallback={<RowPlaceholder />}>
+          <Journeys />
+        </Suspense>
+      )}
+      {!discoveryEdit && !madeForYou && <BrowseByMood />}
       <JoinCraveo />
       <SiteFooter />
     </main>
