@@ -351,6 +351,23 @@ html[data-theme="late-night"] {
   & .save-actions {
     flex-wrap: wrap;
   }
+  & .save-actions > button {
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    padding-block: 0;
+    line-height: 1;
+    font-size: 13px;
+    transition-property: background-color, color, filter;
+  }
+  & .save-end {
+    margin-top: 22px;
+    display: flex;
+    justify-content: center;
+  }
+  & .save-end > button {
+    width: min(100%, 360px);
+  }
   & .result-actions {
     display: flex;
     align-items: center;
@@ -392,9 +409,14 @@ html[data-theme="late-night"] {
     flex-wrap: wrap;
     margin: 0 0 16px;
   }
-  & .pick-filters button {
-    font-size: 12px;
-    padding: 6px 10px;
+  & .ask-results .pick-filters button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 60px;
+    padding: 0 16px;
+    line-height: 1;
+    font-size: 13px;
   }
   & .pick {
     padding: 18px 0;
@@ -467,6 +489,7 @@ html[data-theme="late-night"] {
     color: var(--success);
   }
   & .pick-actions {
+    position: relative;
     margin-top: 14px;
     gap: 6px;
     flex-wrap: wrap;
@@ -494,6 +517,36 @@ html[data-theme="late-night"] {
   }
   & .pick-top .pick-actions button:first-child.primary-action {
     flex: 1;
+  }
+  & .pick-actions [data-tip] {
+    position: relative;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  & .pick-actions[data-held]::after,
+  & .pick-actions [data-tip]::after {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    right: 0;
+    z-index: 25;
+    width: max-content;
+    padding: 6px 10px;
+    border-radius: 8px;
+    color: var(--bg-card);
+    background: var(--text-primary);
+    font: 500 12px/1.4 var(--font-body);
+    pointer-events: none;
+  }
+  & .pick-actions[data-held]::after {
+    content: attr(data-held);
+  }
+  & .pick-actions [data-tip]:focus-visible:not([aria-expanded="true"])::after {
+    content: attr(data-tip);
+  }
+  @media (hover: hover) {
+    & .pick-actions [data-tip]:hover:not([aria-expanded="true"])::after {
+      content: attr(data-tip);
+    }
   }
   & .pick-more {
     position: relative;
@@ -590,7 +643,9 @@ html[data-theme="late-night"] {
     border: 1px solid var(--primary);
   }
   @media (forced-colors: active) {
-    & .similar-dialog .reference-body input:focus {outline:1px solid Highlight}
+    & .similar-dialog .reference-body input:focus {
+      outline: 1px solid Highlight;
+    }
   }
   & .similar-dialog .reference-body input {
     border-radius: 12px;

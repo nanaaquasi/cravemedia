@@ -306,7 +306,9 @@ function Diary({ active, children }: { active: boolean; children: ReactNode }) {
 export function LogButton({
   item,
   label = false,
+  tooltip = false,
 }: {
+  tooltip?: boolean;
   item: Title;
   label?: boolean | string;
 }) {
@@ -336,7 +338,8 @@ export function LogButton({
     <button
       type="button"
       disabled={d.busy}
-      title={text}
+      title={tooltip ? undefined : text}
+      data-tip={tooltip ? (done ? "Open Quick Log" : text) : undefined}
       aria-label={text + " · " + item.title}
       onKeyDown={(e) => e.stopPropagation()}
       onClick={(e) => {

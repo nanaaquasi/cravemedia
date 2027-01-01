@@ -526,7 +526,7 @@ export default function JourneyPath({
             <h3>Your path</h3>
             <span>
               {journey.items.length}{" "}
-              {journey.items.length === 1 ? "stop" : "stops"}
+              {journey.items.length === 1 ? "chapter" : "chapters"}
             </span>
           </div>
         ) : (
@@ -653,7 +653,8 @@ export default function JourneyPath({
             </h3>
             <p className="text-zinc-400 text-sm mb-4 truncate">
               {journey.items.find((i) => i.position === reviewItemPosition)
-                ?.title ?? "Step " + reviewItemPosition}
+                ?.title ??
+                (askEdit ? "Chapter " : "Step ") + reviewItemPosition}
             </p>
             <div className="flex gap-1 mb-4">
               {[1, 2, 3, 4, 5].map((star) => (

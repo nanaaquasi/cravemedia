@@ -1039,7 +1039,7 @@ export default function CollectionDetailClient({
             <p className="text-zinc-400 text-sm mb-6 leading-relaxed">
               We&apos;ll turn your {CRAVELIST_LABEL.toLowerCase()} into a guided
               journey: Craveo will reorder your titles for the best viewing
-              sequence and add transitions between each step. You can only do
+              sequence and add transitions between titles. You can only do
               this once per list.
             </p>
           )}

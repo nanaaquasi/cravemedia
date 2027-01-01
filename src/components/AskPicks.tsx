@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Bookmark, Ellipsis, FolderPlus, Sparkles, Film } from "lucide-react";
@@ -19,6 +19,10 @@ function PickCard({
   similar,
 }: Actions & { item: Pick; top: boolean }) {
   const diary = useDiary();
+  const [tip, setTip] = useState<string | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const held = useRef(false);
+  useEffect(() => () => clearTimeout(timer.current), []);
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState(false);
   const activity = diary.latest.get(keyOf(item));
@@ -85,7 +89,40 @@ function PickCard({
           <p>{item.description || item.creator}</p>
         </div>
       </div>
-      <div className="pick-actions">
+      <div
+        className="pick-actions"
+        onPointerDownCapture={(event) => {
+          clearTimeout(timer.current);
+          held.current = false;
+          setTip(null);
+          const button = (event.target as Element).closest("button[data-tip]");
+          if (event.pointerType === "mouse" || !button) return;
+          timer.current = setTimeout(() => {
+            held.current = true;
+            setTip(button.getAttribute("data-tip"));
+          }, 450);
+        }}
+        onPointerUpCapture={() => {
+          clearTimeout(timer.current);
+          if (held.current)
+            timer.current = setTimeout(() => setTip(null), 1800);
+        }}
+        onPointerCancel={() => {
+          clearTimeout(timer.current);
+          setTip(null);
+        }}
+        onContextMenu={(event) => {
+          if (held.current) event.preventDefault();
+        }}
+        onClickCapture={(event) => {
+          if (held.current && event.detail) {
+            event.preventDefault();
+            event.stopPropagation();
+            held.current = false;
+          }
+        }}
+        data-held={tip}
+      >
         <button
           className={top ? "primary-action" : "add-pick"}
           onClick={() => add(item)}
@@ -96,7 +133,7 @@ function PickCard({
         </button>
         {canTrack && (
           <button
-            title="Save for later"
+            data-tip={activity ? "Saved to Library" : "Save for later"}
             aria-label={
               (activity?.kind === "saved"
                 ? "Saved to Library · "
@@ -112,7 +149,7 @@ function PickCard({
             />
           </button>
         )}
-        <LogButton item={item} />
+        <LogButton item={item} tooltip />
         <div
           className="pick-more"
           onBlur={(e) => {
@@ -126,6 +163,7 @@ function PickCard({
           }}
         >
           <button
+            data-tip="More options"
             aria-label={"More options · " + item.title}
             aria-expanded={open}
             onClick={() => setOpen(!open)}
@@ -152,8 +190,9 @@ function PickCard({
 
 export default function AskPicks({
   items,
+  listAction,
   ...actions
-}: Actions & { items: Pick[] }) {
+}: Actions & { items: Pick[]; listAction: ReactNode }) {
   const [format, setFormat] = useState("all");
   const types = Array.from(new Set(items.map((item) => item.type)));
   const { first, rest } = groupPicks(items, format);
@@ -198,6 +237,7 @@ export default function AskPicks({
               {...actions}
             />
           ))}
+          <div className="save-actions save-end">{listAction}</div>
         </>
       )}
     </section>

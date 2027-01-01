@@ -423,6 +423,34 @@ function SearchContent() {
     return results.items.filter((item) => types.includes(item.type));
   }, [results, contentType]);
 
+  const listAction = savedCollectionId ? (
+    <button
+      onClick={() => router.push(`/collections/${savedCollectionId}`)}
+      className="inline-flex items-center gap-2 py-2.5 px-5 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 text-white font-medium text-sm hover:brightness-110 transition-all cursor-pointer shadow-lg shadow-purple-500/25"
+    >
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M9 18l6-6-6-6" />
+      </svg>
+      Go to list
+    </button>
+  ) : (
+    <button
+      onClick={handleSaveAll}
+      className="inline-flex py-2.5 px-5 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 text-white font-medium text-sm hover:brightness-110 transition-all cursor-pointer shadow-lg shadow-purple-500/25"
+    >
+      Save list
+    </button>
+  );
+
   return (
     <main
       className={`${askEdit ? "ask-results" : ""} min-h-screen flex flex-col relative`}
@@ -544,35 +572,7 @@ function SearchContent() {
                 </div>
                 <div className={askEdit ? "result-actions" : undefined}>
                   <div className="save-actions flex gap-2">
-                    {savedCollectionId ? (
-                      <button
-                        onClick={() =>
-                          router.push(`/collections/${savedCollectionId}`)
-                        }
-                        className="inline-flex items-center gap-2 py-2.5 px-5 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 text-white font-medium text-sm hover:brightness-110 transition-all cursor-pointer shadow-lg shadow-purple-500/25"
-                      >
-                        <svg
-                          width="16"
-                          height="16"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        >
-                          <path d="M9 18l6-6-6-6" />
-                        </svg>
-                        Go to list
-                      </button>
-                    ) : (
-                      <button
-                        onClick={handleSaveAll}
-                        className="inline-flex py-2.5 px-5 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 text-white font-medium text-sm hover:brightness-110 transition-all cursor-pointer shadow-lg shadow-purple-500/25"
-                      >
-                        Save list
-                      </button>
-                    )}
+                    {listAction}
                     {user && (
                       <button
                         onClick={handleShareCollection}
@@ -626,6 +626,7 @@ function SearchContent() {
                     typeParam,
                     filteredItems.map((i) => i.externalId),
                   ])}
+                  listAction={listAction}
                   items={filteredItems}
                   add={handleAddToList}
                   similar={handleMoreLikeThis}

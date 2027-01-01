@@ -42,7 +42,14 @@ export default function JourneyItemCard({
   onMoreLikeThis,
   isOwner = true,
 }: JourneyItemCardProps) {
-  const [isExpanded, setIsExpanded] = useState(false);
+  const next = compact && isCurrent && !isCompleted;
+  const [wasNext, setWasNext] = useState(next);
+  const [isExpanded, setIsExpanded] = useState(next);
+  // Reset only when progress moves, so manual toggles survive other updates.
+  if (wasNext !== next) {
+    setWasNext(next);
+    setIsExpanded(next);
+  }
   const position = item.position;
 
   const [failed, setFailed] = useState(false);
@@ -114,7 +121,6 @@ export default function JourneyItemCard({
     const format = { movie: "Movie", tv: "TV", anime: "Anime", book: "Book" }[
       item.type
     ];
-    const next = isCurrent && !isCompleted;
     return (
       <article
         className="stop"
@@ -125,8 +131,8 @@ export default function JourneyItemCard({
           <span className="stop-marker" aria-hidden>
             {isCompleted ? <Check size={13} /> : position}
           </span>
-          {next ? "Up next" : isCompleted ? "Completed" : "Step " + position} ·{" "}
-          {format}
+          {next ? "Up next" : isCompleted ? "Completed" : "Chapter " + position}{" "}
+          · {format}
           {item.runtime && " · " + item.runtime}
         </div>
         <div className="stop-card">
@@ -169,7 +175,12 @@ export default function JourneyItemCard({
                   .filter(Boolean)
                   .join(" · ")}
               </p>
-              <p>{item.whyThisPosition || item.description}</p>
+              {(item.whyThisPosition || item.description) && (
+                <p>
+                  <strong>Why this chapter</strong>{" "}
+                  {item.whyThisPosition || item.description}
+                </p>
+              )}
               {item.keyThemes?.length > 0 && (
                 <p>{item.keyThemes.join(" · ")}</p>
               )}
