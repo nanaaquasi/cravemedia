@@ -11,7 +11,8 @@ revoke all on public.challenge_progress from public,anon,authenticated;
 grant select on public.challenge_progress to authenticated;
 create policy private_scores on public.challenge_progress for select to authenticated
  using(user_id=(select auth.uid()) and (challenge_id in ('sci-fi','one-more-episode','anime','page-to-screen')
- or exists(select from public.collections c where c.id::text=challenge_id and c.is_public)));
+ or exists(select from public.collections c where c.id::text=challenge_id and c.is_public
+ and exists(select from public.collection_items i where i.collection_id=c.id))));
 
 create function public.save_challenge(cmd jsonb) returns int language plpgsql
  security definer set search_path='' as $$
@@ -21,7 +22,8 @@ declare
 begin
  if u is null or mode is null or mode not in ('score','history','remaining') then raise exception 'Invalid request'; end if;
  if challenge not in ('sci-fi','one-more-episode','anime','page-to-screen') then
-   perform 1 from public.collections where id::text=challenge and is_public for share;
+   perform 1 from public.collections c where c.id::text=challenge and c.is_public
+     and exists(select from public.collection_items i where i.collection_id=c.id) for share;
    if not found then raise exception 'Unavailable'; end if;
  end if;
  perform pg_advisory_xact_lock(hashtextextended(u::text,0));

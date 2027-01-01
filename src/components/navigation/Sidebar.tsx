@@ -1,4 +1,5 @@
 "use client";
+import {shelfEdit} from "@/lib/theme";
 import { accountEdit } from "@/lib/theme";
 
 import { OpenLog, useDiary } from "@/components/tracking/Diary";
@@ -158,7 +159,7 @@ export default function Sidebar({
               className={`flex items-center gap-3 p-3 rounded-xl font-medium text-sm ${pathname === "/library" ? "bg-purple-500/20 text-purple-300" : "text-white/70 hover:bg-white/5"}`}
             >
               <LibraryBig size={20} />
-              Library
+              {shelfEdit ? "CraveShelf" : "Library"}
             </Link>
           </>
         ) : (
@@ -266,6 +267,12 @@ export default function Sidebar({
             ) : user ? (
               user.avatar_url && failedAvatar !== user.avatar_url ? (
                 <img
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  ref={(image) => {
+                    if (image?.complete && !image.naturalWidth)
+                      setFailedAvatar(user.avatar_url || "");
+                  }}
                   src={user.avatar_url}
                   onError={() => setFailedAvatar(user.avatar_url || "")}
                   alt=""

@@ -91,13 +91,21 @@ begin
  on conflict(user_id,legacy_key) do update set kind=excluded.kind, experienced_on=excluded.experienced_on,
  recorded_at=excluded.recorded_at,runtime_minutes=excluded.runtime_minutes,
  title=coalesce(excluded.title,a.title),poster=coalesce(excluded.poster,a.poster)
- where not a.removed and a.kind<>excluded.kind;
+ -- Legacy episodes have no viewing dates. Keep any date the owner added.
+ where not a.removed and a.kind<>excluded.kind and a.episode is null;
  if owner_id is not null then
  delete from public.media_activity_events a where a.user_id=owner_id and a.legacy_key is not null
  and not exists(select from tracking_private.ranked r where r.user_id=owner_id and r.stable_key=a.legacy_key);
  end if;
 end $$;
+revoke execute on function tracking_private.sync_history(uuid) from public,anon,authenticated;
 select tracking_private.sync_history(null);
+do $$
+begin
+ if (select identifiable from tracking_private.reconciliation) <>
+    (select count(*) from public.media_activity_events where legacy_key is not null)
+ then raise exception 'Activity reconciliation failed'; end if;
+end $$;
 
 -- One transaction per command. The caller cannot select an owner.
 create function public.tracking_command(cmd jsonb) returns void language plpgsql

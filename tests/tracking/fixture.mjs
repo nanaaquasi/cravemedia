@@ -30,13 +30,13 @@ insert into episode_progress values(1,'${owner}','95396',1,1,'watched',57),(2,'$
 `);
   await db.exec(
     readFileSync(
-      "supabase/migrations/20261231000000_media_activity.sql",
+      "supabase/migrations/20270101215014_media_activity.sql",
       "utf8",
     ),
   );
-  await db.exec("grant select on collections to authenticated");
+  await db.exec("grant select on collections,collection_items to authenticated");
   await db.exec(
-    readFileSync("supabase/migrations/20270101000000_challenges.sql", "utf8"),
+    readFileSync("supabase/migrations/20270101220535_challenges.sql", "utf8"),
   );
   const rows = async (sql, args = []) => (await db.query(sql, args)).rows;
   const command = (cmd) =>

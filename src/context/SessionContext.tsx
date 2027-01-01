@@ -114,11 +114,6 @@ export function SessionProvider({
       setIsLoading(false);
     };
 
-    // When server already provided user (e.g. after login redirect), use it immediately.
-    // Don't block UI waiting for fetch—run load in background for sync.
-    if (initialUser !== undefined && initialUser !== null) {
-      setIsLoading(false);
-    }
     load();
 
     const handleFocus = () => {

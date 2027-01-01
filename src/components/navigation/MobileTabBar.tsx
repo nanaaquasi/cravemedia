@@ -1,4 +1,5 @@
 "use client";
+import {shelfEdit} from "@/lib/theme";
 import { accountEdit } from "@/lib/theme";
 
 import { OpenLog, useDiary } from "@/components/tracking/Diary";
@@ -129,7 +130,7 @@ export default function MobileTabBar({
             label,
             icon: Icon,
           } = active && tab.href === "/calendar"
-            ? { href: "/library", label: "Library", icon: BookMarked }
+            ? { href: "/library", label: shelfEdit ? "Shelf" : "Library", icon: BookMarked }
             : tab;
           const isActive =
             pathname === href ||

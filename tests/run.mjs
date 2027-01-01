@@ -27,6 +27,10 @@ for (const name of specs)
   );
 execFileSync(
   process.execPath,
-  ["--test", "tests/tracking/migration.test.mjs"],
+  [
+    "--test",
+    "tests/tracking/migration.test.mjs",
+    "tests/tracking/actions.test.mjs",
+  ],
   options,
 );

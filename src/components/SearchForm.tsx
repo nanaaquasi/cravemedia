@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { usePromptTyping } from "@/hooks/usePromptTyping";
 import { SUGGESTION_CATEGORIES } from "@/config/suggestion-categories";
 import { X, Plus, Sparkles, Info } from "lucide-react";
 
@@ -36,9 +37,6 @@ interface SearchFormProps {
   /** Optional callback when user clicks "Similar To" button */
   onSimilarToClick?: React.MouseEventHandler<HTMLButtonElement>;
 }
-
-const TYPING_SPEED_MS = 55;
-const PAUSE_BETWEEN_PHRASES_MS = 2500;
 
 const ALL_PROMPTS_FALLBACK = SUGGESTION_CATEGORIES.flatMap((c) =>
   c.prompts.slice(0, 2),
@@ -87,15 +85,9 @@ export default function SearchForm({
     });
   }, []);
 
-  // Always use PLACEHOLDER_PROMPTS for typewriter; fallback only if not provided
-  const phrases = (placeholderPrompts ?? ALL_PROMPTS_FALLBACK).slice(0, 6);
-  const [displayedText, setDisplayedText] = useState("");
-  const [phraseIndex, setPhraseIndex] = useState(0);
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // Use query (not deferredQuery) for isEmpty so typewriter stops immediately on first keystroke.
-  // deferredQuery would lag and keep typewriter firing, competing with input updates and causing typing delay.
+  const phrases = placeholderPrompts ?? ALL_PROMPTS_FALLBACK;
   const isEmpty = !query.trim();
+  const displayedText = usePromptTyping(phrases, isEmpty);
   const expandedCategory = SUGGESTION_CATEGORIES.find(
     (c) => c.id === expandedCategoryId,
   );
@@ -105,43 +97,6 @@ export default function SearchForm({
       onSubmit(suggestion.trim());
     }
   };
-
-  // Typewriter effect: plays PLACEHOLDER_PROMPTS when input is empty
-  useEffect(() => {
-    const list = (placeholderPrompts ?? ALL_PROMPTS_FALLBACK).slice(0, 8);
-    if (
-      list.length === 0 ||
-      !isEmpty ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
-      return;
-
-    const phrase = list[phraseIndex];
-    let charIndex = displayedText.length;
-
-    const tick = () => {
-      if (charIndex < phrase.length) {
-        setDisplayedText(phrase.slice(0, charIndex + 1));
-        charIndex++;
-        timeoutRef.current = setTimeout(tick, TYPING_SPEED_MS);
-      } else {
-        timeoutRef.current = setTimeout(() => {
-          setPhraseIndex((i) => (i + 1) % list.length);
-          setDisplayedText("");
-        }, PAUSE_BETWEEN_PHRASES_MS);
-      }
-    };
-
-    tick();
-    return () => {
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-        timeoutRef.current = null;
-      }
-    };
-    // displayedText.length used only to init charIndex when resuming; omit to avoid re-running on every keystroke
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isEmpty, phraseIndex, placeholderPrompts]);
 
   const handleSubmit = () => {
     const text = query.trim();

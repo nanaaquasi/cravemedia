@@ -34,9 +34,16 @@ export default function AddToCollectionModal({
   useEffect(() => {
     if (isOpen && item) {
       void refreshLists();
-      setAddedToLists(new Set());
+
     }
   }, [isOpen, item, refreshLists]);
+
+  const activeItem = isOpen ? item : null;
+  const [previousItem, setPreviousItem] = useState(activeItem);
+  if (previousItem !== activeItem) {
+    setPreviousItem(activeItem);
+    setAddedToLists(new Set());
+  }
 
   const handleAdd = async (listId: string) => {
     if (!item) return;

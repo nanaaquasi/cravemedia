@@ -99,6 +99,7 @@ interface CollectionDetailClientProps {
   user: SessionUser | null;
   ownerProfile?: OwnerProfile;
   /** When true, auto-clone on mount (guest returned from login via Sign in to Save) */
+  initialAction?: string;
   saveOnLoad?: boolean;
   /** When true, show "Saved to your cravelists" toast (redirected after clone) */
   savedToast?: boolean;
@@ -117,6 +118,7 @@ export default function CollectionDetailClient({
   isPublic: initialIsPublic,
   user,
   ownerProfile,
+  initialAction,
   saveOnLoad = false,
   savedToast = false,
   existingCloneId = null,
@@ -126,15 +128,15 @@ export default function CollectionDetailClient({
 }: CollectionDetailClientProps) {
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [isPublic, setIsPublic] = useState(initialIsPublic);
-  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
-  const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
+  const [isShareModalOpen, setIsShareModalOpen] = useState(initialAction === "share" && (isOwner || initialIsPublic));
+  const [isSearchModalOpen, setIsSearchModalOpen] = useState(isOwner && initialAction === "add");
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [reviewItem, setReviewItem] = useState<CollectionItem | null>(null);
   const [reviewRating, setReviewRating] = useState(0);
   const [reviewText, setReviewText] = useState("");
   const [reviewSpoilers, setReviewSpoilers] = useState(false);
   const [isSavingReview, setIsSavingReview] = useState(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(savedToast ? `Saved to your ${CRAVELIST_LABEL_PLURAL.toLowerCase()}` : null);
   const [isCloning, setIsCloning] = useState(false);
   const [isEditingCollection, setIsEditingCollection] = useState(false);
   const [editName, setEditName] = useState(collection.name);
@@ -165,7 +167,6 @@ export default function CollectionDetailClient({
   // Show toast when redirected after successful save (guest saved list flow)
   useEffect(() => {
     if (savedToast) {
-      setToastMessage(`Saved to your ${CRAVELIST_LABEL_PLURAL.toLowerCase()}`);
       router.replace(`/collections/${collection.id}`, { scroll: false });
     }
   }, [savedToast, collection.id, router]);
@@ -189,13 +190,6 @@ export default function CollectionDetailClient({
       cancelled = true;
     };
   }, [user, isOwner, saveOnLoad, collection.id, router]);
-
-  useEffect(() => {
-    if (!isEditingCollection) {
-      setEditName(collection.name);
-      setEditDescription(collection.description ?? "");
-    }
-  }, [collection.name, collection.description, isEditingCollection]);
 
   useEffect(() => {
     if (!statusDropdownOpen) return;
@@ -379,7 +373,7 @@ export default function CollectionDetailClient({
       router.refresh();
     } catch (e) {
       console.error(e);
-      setToastMessage("An error occurred");
+      setToastMessage("Couldn’t add to this Cravelist. Try again.");
     }
   };
 

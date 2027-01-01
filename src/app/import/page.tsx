@@ -128,7 +128,7 @@ export default function ImportPage() {
   if (isLoading) return <p role="status">Loading account…</p>;
   if (!user) {
     return (
-      <main className="import-page flex-1 flex items-center justify-center p-4">
+      <main className="import-page import-guest flex-1 flex items-center justify-center p-4">
         <div className="text-center p-8 liquid-glass rounded-2xl">
           <UploadCloud className="w-12 h-12 text-zinc-500 mx-auto mb-4" />
           <h1 className="text-xl font-bold text-white mb-2">

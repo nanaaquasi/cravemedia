@@ -87,7 +87,7 @@ async function Collections() {
 async function Journeys() {
   const journeys = await getDiscoverJourneys(12).catch(() => []);
   return (
-    <section className="mb-12">
+    <section id="featured-journeys" className="mb-12">
       <JourneyShowcase
         journeys={journeys as unknown as Journey[]}
         title="Featured Journeys"
@@ -113,7 +113,7 @@ function RowPlaceholder({ posters = false }: { posters?: boolean }) {
         {Array.from({ length: posters ? 9 : 5 }, (_, i) => (
           <div
             key={i}
-            className={`shrink-0 rounded-2xl bg-white/5 ${posters ? "h-64 w-36" : "h-80 w-72"}`}
+            className={`shrink-0 rounded-2xl bg-white/5 ${posters ? "h-64 w-36" : discoveryEdit ? "h-44 w-80" : "h-80 w-72"}`}
           />
         ))}
       </div>
@@ -126,11 +126,6 @@ export default function DiscoverPage() {
     <main className="discover-page flex-1 flex flex-col pb-16">
       <DiscoverHeader />
       {(madeForYou || discoveryEdit) && <BrowseByMood compact />}
-      {discoveryEdit && (
-        <Suspense fallback={<RowPlaceholder />}>
-          <Journeys />
-        </Suspense>
-      )}
       <Suspense
         fallback={
           <>
@@ -144,11 +139,9 @@ export default function DiscoverPage() {
       <Suspense fallback={<RowPlaceholder />}>
         <Collections />
       </Suspense>
-      {!discoveryEdit && (
-        <Suspense fallback={<RowPlaceholder />}>
-          <Journeys />
-        </Suspense>
-      )}
+      <Suspense fallback={<RowPlaceholder />}>
+        <Journeys />
+      </Suspense>
       {!discoveryEdit && !madeForYou && <BrowseByMood />}
       <JoinCraveo />
       <SiteFooter />

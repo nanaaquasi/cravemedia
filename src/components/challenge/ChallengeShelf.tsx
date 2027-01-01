@@ -55,7 +55,8 @@ export default function ChallengeShelf({
                   src={c.items[i].poster!}
                   fill
                   sizes={compact ? "82px" : "144px"}
-                  fetchPriority={compact ? "low" : "auto"}
+                  preload={!compact && n === 0 && i === 0}
+                  fetchPriority={compact ? "low" : n === 0 && i === 0 ? "high" : "auto"}
                   alt=""
                   className="rounded-xl object-cover border border-white/20 shadow-xl"
                   style={{

@@ -55,6 +55,20 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Scope phone review flags to the dedicated preview branch.
+  ...(process.env.VERCEL_ENV === "preview" &&
+    process.env.VERCEL_GIT_COMMIT_REF === "preview/craveo-phase-f" && {
+      env: {
+        NEXT_PUBLIC_LATE_NIGHT: "1",
+        NEXT_PUBLIC_ACCOUNT_EDIT: "1",
+        NEXT_PUBLIC_TRACKING_EDIT: "1",
+        NEXT_PUBLIC_DISCOVERY_EDIT: "1",
+        NEXT_PUBLIC_ASK_EDIT: "1",
+        NEXT_PUBLIC_TRACKING: "1",
+        NEXT_PUBLIC_MADE_FOR_YOU: "1",
+        NEXT_PUBLIC_CHALLENGES: "1",
+      },
+    }),
   async headers() {
     return [
       {

@@ -41,30 +41,26 @@ export function usePushNotifications(user?: SessionUser | null) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    if (
-      typeof window !== "undefined" &&
-      "serviceWorker" in navigator &&
-      "PushManager" in window &&
-      "Notification" in window
-    ) {
-      setIsSupported(true);
-      checkSubscription();
-    } else {
-      setIsLoading(false);
+    const supported = "serviceWorker" in navigator &&
+      "PushManager" in window && "Notification" in window;
+    let active = true;
+    async function checkSubscription() {
+      try {
+        const registration = supported ? await readyWorker() : null;
+        const subscription = await registration?.pushManager.getSubscription();
+        if (active) setIsSubscribed(!!subscription);
+      } catch (error) {
+        console.error("Error checking push subscription:", error);
+      } finally {
+        if (active) {
+          setIsSupported(supported);
+          setIsLoading(false);
+        }
+      }
     }
+    void checkSubscription();
+    return () => { active = false; };
   }, []);
-
-  const checkSubscription = async () => {
-    try {
-      const registration = await readyWorker();
-      const subscription = await registration.pushManager.getSubscription();
-      setIsSubscribed(!!subscription);
-    } catch (error) {
-      console.error("Error checking push subscription:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   const subscribeToPush = async () => {
     if (!user) {

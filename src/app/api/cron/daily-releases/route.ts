@@ -2,38 +2,43 @@ import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import webpush from "web-push";
 
-webpush.setVapidDetails(
-  "mailto:craveo@example.com",
-  process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!,
-  process.env.VAPID_PRIVATE_KEY!
-);
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY || ""
-);
-
 const TMDB_API_KEY = process.env.TMDB_API_KEY;
 
 export async function GET(request: Request) {
   // Validate authorization
   const authHeader = request.headers.get("authorization");
   if (
-    process.env.CRON_SECRET &&
+    process.env.VERCEL_ENV === "preview" ||
+    !process.env.CRON_SECRET ||
     authHeader !== `Bearer ${process.env.CRON_SECRET}`
   ) {
     return new NextResponse("Unauthorized", { status: 401 });
   }
 
-  // Ensure Service Key is present
-  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    return new NextResponse(
-      "Missing SUPABASE_SERVICE_ROLE_KEY in environment variables. Required to bypass RLS for Cron Jobs.",
-      { status: 500 }
-    );
+  const {
+    SUPABASE_SERVICE_ROLE_KEY,
+    NEXT_PUBLIC_VAPID_PUBLIC_KEY,
+    VAPID_PRIVATE_KEY,
+  } = process.env;
+  if (
+    !SUPABASE_SERVICE_ROLE_KEY ||
+    !NEXT_PUBLIC_VAPID_PUBLIC_KEY ||
+    !VAPID_PRIVATE_KEY ||
+    !TMDB_API_KEY
+  ) {
+    return new NextResponse("Notifications unavailable", { status: 503 });
   }
 
   try {
+    webpush.setVapidDetails(
+      "mailto:test@craveo.app",
+      NEXT_PUBLIC_VAPID_PUBLIC_KEY,
+      VAPID_PRIVATE_KEY,
+    );
+    const supabase = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      SUPABASE_SERVICE_ROLE_KEY,
+    );
     // 1. Fetch TV shows airing today from TMDB
     let airingTvIds: number[] = [];
     const tvRes = await fetch(

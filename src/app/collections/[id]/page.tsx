@@ -73,10 +73,10 @@ export default async function CollectionDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ save?: string; saved?: string }>;
+  searchParams: Promise<{ save?: string; saved?: string; action?:string }>;
 }) {
   const { id } = await params;
-  const { save, saved } = await searchParams;
+  const { save, saved, action } = await searchParams;
   const supabase = await createClient();
 
   const {
@@ -176,6 +176,7 @@ export default async function CollectionDetailPage({
       isOwner={isOwner}
       isPublic={isPublic}
       user={toSessionUser(user)}
+      initialAction={action}
       saveOnLoad={save === "1"}
       savedToast={saved === "1"}
       existingCloneId={existingCloneId}

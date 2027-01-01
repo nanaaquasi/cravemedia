@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { CollectionItem } from "@/lib/supabase/types";
-import { Play, BookOpen } from "lucide-react";
+import { Play, BookOpen, Film } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -85,7 +85,10 @@ export function InProgressMedia({ items }: InProgressMediaProps) {
 
 function InProgressCard({ item }: { item: CollectionItem }) {
   const meta = item.metadata as { posterUrl?: string; type?: string } | null;
-  const posterUrl = item.image_url || meta?.posterUrl;
+  const [failed, setFailed] = useState<string[]>([]);
+  const posterUrl = [item.image_url, meta?.posterUrl].find(
+    (url) => url && !failed.includes(url),
+  );
   const title = item.title || "Untitled";
 
   return (
@@ -99,13 +102,14 @@ function InProgressCard({ item }: { item: CollectionItem }) {
             src={posterUrl}
             alt={title}
             fill
-            unoptimized
+            unoptimized={!posterUrl.startsWith("https://image.tmdb.org/t/p/")}
+            onError={() => setFailed((prev) => [...prev, posterUrl])}
             className="object-cover transition-transform duration-300 group-hover:scale-105"
             sizes="128px"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-2xl bg-gradient-to-br from-blue-900/30 to-purple-900/30">
-            {item.media_type === "book" ? "📚" : "🎬"}
+            {item.media_type === "book" ? <BookOpen /> : <Film />}
           </div>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />

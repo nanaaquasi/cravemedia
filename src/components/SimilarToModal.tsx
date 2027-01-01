@@ -65,7 +65,11 @@ function buildQuery(items: EnrichedRecommendation[], mood?: string): string {
   return mood?.trim() ? `${base} - ${mood.trim()}` : base;
 }
 
-export default function SimilarToModal({
+export default function SimilarToModal(props: SimilarToModalProps) {
+  return props.isOpen ? <OpenModal {...props} /> : null;
+}
+
+function OpenModal({
   isOpen,
   onClose,
   onFindSimilar,
@@ -82,17 +86,6 @@ export default function SimilarToModal({
   const [searchError, setSearchError] = useState(false);
   const [attempt, retry] = useState(0);
   const [mode, setMode] = useState<SearchMode>("list");
-
-  useEffect(() => {
-    if (!isOpen) {
-      setQuery("");
-      setResults([]);
-      setType("all");
-      setSelectedItems([]);
-      setMood("");
-      setMode("list");
-    }
-  }, [isOpen]);
 
   useEffect(() => {
     if (isOpen) {

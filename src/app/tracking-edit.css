@@ -184,3 +184,96 @@ html[data-tracking-edit] {
     }
   }
 }
+
+.personal-library .library-tile {
+  border: 1px solid var(--border-subtle, #ffffff24);
+  border-radius: 18px;
+  background:
+    linear-gradient(115deg, #ffb3470b, transparent 60%), var(--bg-card, #14141b);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 14px 14px 6px;
+}
+.library-tile .tile-main {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+  padding-bottom: 14px;
+}
+.library-tile .tile-art {
+  width: 92px;
+  height: 100px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--primary);
+}
+.library-tile .tile-art:has(.cover-strip) > svg {
+  display: none;
+}
+.personal-library .tile-art .cover-strip {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  margin: 0;
+}
+.personal-library .tile-art .cover-strip > span {
+  grid-area: 1/1;
+  position: relative;
+  width: 62px;
+  max-width: none;
+  aspect-ratio: 2/3;
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1px solid #ffffff35;
+  background: var(--bg-card);
+  box-shadow: 0 3px 8px #0008;
+  z-index: 3;
+}
+.personal-library .tile-art .cover-strip img {
+  object-fit: cover;
+}
+.personal-library .tile-art .cover-strip > span:nth-child(2) {
+  transform: translateX(-18%) rotate(-9deg) scale(0.92);
+  z-index: 1;
+}
+.personal-library .tile-art .cover-strip > span:nth-child(3) {
+  transform: translateX(18%) rotate(9deg) scale(0.92);
+  z-index: 2;
+}
+.library-tile .tile-actions {
+  display: flex;
+  gap: 8px;
+  border-top: 1px solid var(--border-subtle, #ffffff24);
+  padding-top: 4px;
+}
+.library-tile .tile-actions a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1;
+  font-size: 13px;
+  min-height: 44px;
+  border-radius: 12px;
+}
+.library-tile .tile-actions a:first-child,
+.library-tile a:hover {
+  color: var(--primary);
+}
+.library-tile .tile-actions a:hover {
+  background: #ffffff09;
+}
+@media (width<365px) {
+  .library-tile .tile-actions a {
+    font-size: 12px;
+  }
+  .library-tile .tile-main {
+    gap: 10px;
+  }
+  .library-tile .tile-main p {
+    flex-wrap: wrap;
+  }
+}

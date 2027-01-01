@@ -469,7 +469,7 @@ export async function markJourneyItemWatched(
   }
 
   // 1. Update journey progress
-  const { data: progress, error: progressError } = await supabase
+  const { error: progressError } = await supabase
     .from("journey_progress")
     .update({
       status: "completed",
@@ -487,42 +487,49 @@ export async function markJourneyItemWatched(
     return { error: progressError.message };
   }
 
-  // 2. Update next item to 'current'
-  await supabase
+  // Use actual progress rows so both legacy and one-based positions work.
+  const { data: chapters, error: readError } = await supabase
     .from("journey_progress")
-    .update({ status: "current" })
+    .select("item_position,status")
     .eq("journey_id", journeyId)
-    .eq("item_position", itemPosition + 1)
-    .eq("user_id", user.id);
+    .eq("user_id", user.id)
+    .order("item_position");
+  if (readError || !chapters?.length)
+    return { error: "Could not load Journey progress." };
 
-  // 3. Update journey current position and status
-  const { data: journey } = await supabase
-    .from("journeys")
-    .select("total_items")
-    .eq("id", journeyId)
-    .single();
-
-  if (journey) {
-    await supabase
-      .from("journeys")
-      .update({ current_position: itemPosition + 1 })
-      .eq("id", journeyId);
-
-    if (itemPosition + 1 >= (journey.total_items || 0)) {
-      await supabase
-        .from("journeys")
-        .update({
-          status: "completed",
-          completed_at: new Date().toISOString(),
-        })
-        .eq("id", journeyId);
-    } else {
-      await supabase
-        .from("journeys")
-        .update({ status: "in_progress", started_at: new Date().toISOString() })
-        .eq("id", journeyId);
-    }
+  const next = chapters.find((row) => row.status !== "completed");
+  if (next && next.status !== "current") {
+    const { error } = await supabase
+      .from("journey_progress")
+      .update({ status: "current" })
+      .eq("journey_id", journeyId)
+      .eq("user_id", user.id)
+      .eq("item_position", next.item_position)
+      .neq("status", "completed");
+    if (error) return { error: error.message };
   }
+
+  const { data: journey, error: journeyError } = await supabase
+    .from("journeys")
+    .select("total_items,started_at")
+    .eq("id", journeyId)
+    .eq("user_id", user.id)
+    .single();
+  if (journeyError || !journey || chapters.length !== journey.total_items)
+    return { error: "Could not reconcile Journey progress." };
+
+  const now = new Date().toISOString();
+  const { error } = await supabase
+    .from("journeys")
+    .update({
+      current_position: next?.item_position ?? chapters[chapters.length - 1].item_position + 1,
+      status: next ? "in_progress" : "completed",
+      started_at: journey.started_at ?? now,
+      completed_at: next ? null : now,
+    })
+    .eq("id", journeyId)
+    .eq("user_id", user.id);
+  if (error) return { error: error.message };
 
   revalidatePath(`/journey/${journeyId}`);
   revalidatePath("/profile");

@@ -1,5 +1,4 @@
 "use client";
-import { discoveryEdit } from "@/lib/theme";
 import {keyOf,highlight} from "@/lib/tracking";
 import {useDiary, LogButton } from "@/components/tracking/Diary";
 
@@ -311,7 +310,7 @@ function CarouselSection({
       >
         {items.slice(0, visibleCount).map((item, index) => (
           <MediaCard
-            aboveFold={!discoveryEdit && title === "Trending" && index < 2}
+            aboveFold={title === "Trending" && index < 2}
             key={`${item.type}-${item.id}`}
             item={item}
             watchHighlight={watchHighlightFor(item)}

@@ -88,12 +88,7 @@ function SearchContent() {
   const isAnyLoading = isLoading;
 
   useEffect(() => {
-    let timer: NodeJS.Timeout;
-    if (isAnyLoading) {
-      timer = setTimeout(() => setShowImmersiveLoader(true), 500);
-    } else {
-      setShowImmersiveLoader((prev) => (prev ? false : prev));
-    }
+    const timer = setTimeout(() => setShowImmersiveLoader(isAnyLoading), isAnyLoading ? 500 : 0);
     return () => clearTimeout(timer);
   }, [isAnyLoading]);
 
@@ -113,10 +108,12 @@ function SearchContent() {
     };
   }, [q, typeParam, contentType, viewMode, fetchRecommendations, router]);
 
-  // Clear saved collection when search changes (new results)
-  useEffect(() => {
+  const searchKey = JSON.stringify([q, typeParam]);
+  const [previousSearch, rememberSearch] = useState(searchKey);
+  if (searchKey !== previousSearch) {
+    rememberSearch(searchKey);
     setSavedCollectionId(null);
-  }, [q, typeParam]);
+  }
 
   const updateSearchParams = useCallback(
     (updates: Record<string, string | null>) => {
@@ -136,6 +133,8 @@ function SearchContent() {
   // After login redirect: open save modal if intent param is present
   useEffect(() => {
     if (!user || isSessionLoading) return;
+    if (!["addPick", "openSaveModal", "openSaveJourneyModal"].some(key => searchParams.has(key))) return;
+    const frame = requestAnimationFrame(() => {
     const addPick = searchParams.get("addPick");
     const picks = viewMode === "list" ? results : journeyResults;
     if (askEdit && addPick && picks) {
@@ -156,6 +155,8 @@ function SearchContent() {
       setIsSaveModalOpen(true);
       updateSearchParams({ openSaveJourneyModal: null });
     }
+    });
+    return () => cancelAnimationFrame(frame);
   }, [
     user,
     viewMode,

@@ -39,3 +39,17 @@ select source, count(*) from tracking_private.ranked where stable_key is null gr
 - Owners read their own activity through row-level security. The server sends commands to tracking_command. Refresh reconciles legacy statuses when opening Library. Private commands do not write shared collections, public profile totals or the Journey feed. Private history is a separate view of progress. Removing an imported event hides the diary entry and preserves its original record.
 - Completion dates are local calendar dates. Historical UTC timestamps use their UTC day. Episode update timestamps are insufficient to infer viewing dates. Unknown dates stay null. Count only dated completions, rewatches and episodes for recaps. Exclude show runtime when counting episodes.
 - The admin-only tracking_private.weekly_retention view counts distinct UTC logging days per week. It excludes imports, undone events and saves. The historical proxy uses mutable status timestamps, so establish a fresh cohort after launch.
+
+## Live migration reconciliation · 2027-01-01 UTC
+
+Supabase recorded version `20270101215014` for media_activity. Do not reapply it. The subsequent Challenges migration is recorded in challenges-release.md. The local authenticated preview uses NEXT_PUBLIC_TRACKING=1.
+
+| Source | Eligible | Imported | Overlaps |
+| --- | ---: | ---: | ---: |
+| Standalone statuses | 35 | 19 | 16 |
+| Cravelists | 49 | 45 | 4 |
+| Journeys | 7 | 7 | 0 |
+| Episodes | 494 | 494 | 0 |
+| Total | 585 | 565 | 20 |
+
+The post-migration count matched the expected 565 with zero unresolved records. The source checksum was unchanged. 57 events had dates. All 494 episode catch-ups remained undated. Anonymous reads and RPC execution were denied. The security advisor flags authenticated execution of tracking_command, which is intentional. The function uses auth.uid() for ownership and an empty search path. Direct inserts are disabled.

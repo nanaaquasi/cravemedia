@@ -20,7 +20,10 @@ export async function OPTIONS(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
-  const headers = corsHeaders(request);
+  const headers = {
+    ...corsHeaders(request),
+    "Cache-Control": "private, no-store",
+  };
 
   try {
     const authHeader = request.headers.get("authorization");
@@ -58,7 +61,7 @@ export async function GET(request: NextRequest) {
     }
 
     // 1. Fetch Collections
-    const { data: collections } = await supabase
+    const { data: collections, error: collectionError } = await supabase
       .from("collections")
       .select("*, collection_items(*)")
       .eq("user_id", user.id)
@@ -68,13 +71,19 @@ export async function GET(request: NextRequest) {
     // 2. Fetch Journeys (New Table)
     // We want all journeys, regardless of status, or maybe just wishlist/in_progress?
     // The side sheet usually shows "Saved Cravings", so likely all of them.
-    const { data: journeys } = await supabase
+    const { data: journeys, error: journeyError } = await supabase
       .from("journeys")
       .select("*")
       .eq("user_id", user.id)
       .eq("is_explicitly_saved", true)
       .order("created_at", { ascending: false });
 
+    if (collectionError || journeyError) {
+      return NextResponse.json(
+        { error: "Could not load your collections" },
+        { status: 503, headers },
+      );
+    }
     // 3. Map Collections to SavedList
     const mappedCollections: SavedList[] =
       collections?.map((c) => ({

@@ -2,13 +2,6 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import webpush from "web-push";
 
-// Initialize web-push with VAPID keys
-webpush.setVapidDetails(
-  "mailto:test@craveo.app", // Use a real email in production
-  process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY as string,
-  process.env.VAPID_PRIVATE_KEY as string
-);
-
 export async function POST(request: Request) {
   try {
     const supabase = await createClient();
@@ -20,6 +13,17 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
+    const { NEXT_PUBLIC_VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY } = process.env;
+    if (!NEXT_PUBLIC_VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY)
+      return NextResponse.json(
+        { error: "Notifications unavailable" },
+        { status: 503 },
+      );
+    webpush.setVapidDetails(
+      "mailto:test@craveo.app",
+      NEXT_PUBLIC_VAPID_PUBLIC_KEY,
+      VAPID_PRIVATE_KEY,
+    );
     const { title, body, url } = await request.json();
 
     // Fetch the user's push subscriptions
@@ -64,7 +68,7 @@ export async function POST(request: Request) {
         ) {
           await supabase.from("push_subscriptions").delete().eq("id", sub.id);
         }
-        return { success: false, error: err };
+        return { success: false };
       }
     });
 
@@ -73,9 +77,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: true, results });
   } catch (err) {
     console.error("Test push error:", err);
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Push failed" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: "Push failed" }, { status: 500 });
   }
 }

@@ -10,7 +10,11 @@ export function sanitizeRedirectPath(next: string | null): string {
   const trimmed = next.trim();
 
   // Reject protocol-relative URLs (//evil.com)
-  if (trimmed.startsWith("//")) {
+  if (
+    trimmed.startsWith("//") ||
+    trimmed.includes("\\") ||
+    /[\r\n\t]/.test(trimmed)
+  ) {
     return "/profile";
   }
 

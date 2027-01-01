@@ -80,9 +80,11 @@ export default function SeasonDetailClient({
     watchedCount === seasonDetails.episodes.length &&
     seasonDetails.episodes.length > 0;
 
-  useEffect(() => {
+  const [previousInitial, rememberInitial] = useState(initialProgress);
+  if (previousInitial !== initialProgress) {
+    rememberInitial(initialProgress);
     setEpisodeProgress(initialProgress);
-  }, [initialProgress]);
+  }
 
   useEffect(() => {
     if (highlightEpisodeNumber && highlightedRef.current) {

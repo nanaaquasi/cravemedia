@@ -141,6 +141,22 @@ html[data-account-edit] {
     padding: 16px 0 72px;
     overflow-wrap: anywhere;
   }
+  & .pwa-safe-area-main:has(.import-guest) {
+    display: flex;
+    min-height: 100dvh;
+    @media (width < 768px) {
+      padding-bottom: calc(73px + env(safe-area-inset-bottom, 0px));
+    }
+  }
+  & .page-frame:has(.import-guest) {
+    display: flex;
+  }
+  & .page-frame > div:has(> .import-guest) {
+    padding-top: 0;
+  }
+  & .import-guest {
+    padding-block: 16px;
+  }
   & .auth-page > div {
     padding: clamp(16px, 5vw, 32px);
   }

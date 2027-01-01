@@ -26,11 +26,15 @@ export async function GET(request: NextRequest) {
   });
 
   if (error) {
-    return NextResponse.redirect(`${origin}/login?error=${encodeURIComponent(error.message)}`);
+    return NextResponse.redirect(
+      `${origin}/login?error=${encodeURIComponent(error.message)}`,
+    );
   }
 
   if (!data.url) {
-    return NextResponse.redirect(`${origin}/login?error=Failed+to+initiate+sign-in`);
+    return NextResponse.redirect(
+      `${origin}/login?error=Failed+to+initiate+sign-in`,
+    );
   }
 
   const res = NextResponse.redirect(data.url, { status: 302 });
@@ -38,7 +42,13 @@ export async function GET(request: NextRequest) {
     path: "/",
     maxAge: AUTH_NEXT_MAX_AGE,
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure:
+      process.env.NODE_ENV === "production" &&
+      !(
+        !process.env.VERCEL &&
+        process.env.TRACKING_SANDBOX &&
+        origin === process.env.NEXT_PUBLIC_APP_URL
+      ),
     sameSite: "lax",
   });
   return res;

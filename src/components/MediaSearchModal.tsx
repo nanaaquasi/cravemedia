@@ -28,7 +28,11 @@ const CONTENT_TYPES = [
   { id: "anime", label: "Anime" },
 ] as const;
 
-export default function MediaSearchModal({
+export default function MediaSearchModal(props: MediaSearchModalProps) {
+  return props.isOpen ? <OpenModal {...props} /> : null;
+}
+
+function OpenModal({
   isOpen,
   onClose,
   onSelect,
@@ -41,14 +45,6 @@ export default function MediaSearchModal({
   const [type, setType] = useState("all");
   const [results, setResults] = useState<EnrichedRecommendation[]>([]);
   const [isSearching, setIsSearching] = useState(false);
-
-  useEffect(() => {
-    if (!isOpen) {
-      setQuery("");
-      setResults([]);
-      setType("all");
-    }
-  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;

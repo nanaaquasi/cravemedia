@@ -1,5 +1,5 @@
 "use client";
-import { trackingEdit } from "@/lib/theme";
+import { trackingEdit, shelfEdit } from "@/lib/theme";
 import { Bookmark } from "lucide-react";
 import {enabled,keyOf} from "@/lib/tracking";
 import {useDiary,LogButton} from "@/components/tracking/Diary";
@@ -305,12 +305,8 @@ export default function MediaDetailClient({
   );
 
   useEffect(() => {
-    if (details.type !== "tv") {
-      setEpisodeQualityLoad("idle");
-      return;
-    }
+    if (details.type !== "tv") return;
     let cancelled = false;
-    setEpisodeQualityLoad("loading");
     fetch(`/api/tv/${encodeURIComponent(mediaId)}/episode-ratings`)
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error("bad"))))
       .then((json: { episodeQuality?: EpisodeQualityData }) => {
@@ -364,9 +360,11 @@ export default function MediaDetailClient({
     };
   }, [statusOpen]);
 
-  useEffect(() => {
+  const [previousInitial, rememberInitial] = useState(initialStatus);
+  if (previousInitial !== initialStatus) {
+    rememberInitial(initialStatus);
     setStatus(initialStatus);
-  }, [initialStatus]);
+  }
 
   const handleStatusChange = async (newStatus: WatchStatus) => {
     const prev = status;
@@ -484,12 +482,16 @@ export default function MediaDetailClient({
           <button className="title-bookmark" disabled={busy || (active && !ready && !error)}
             onClick={() => {
               if (active && !ready && error) retry();
-              else if (activity) router.push("/library");
+              else if (activity) {
+                const tab = activity.kind === "saved" ? "saved"
+                  : ["completed", "rewatch"].includes(activity.kind) ? "completed" : "progress";
+                router.push(shelfEdit ? "/library?tab=" + tab : "/library");
+              }
               else if (active) quick(collectionItem, "saved");
               else open({item: collectionItem, saveLater: true});
             }}>
             <Bookmark size={16} fill={activity ? "currentColor" : "none"} />
-            {active && !ready && error ? "Retry Library" : activity ? activity.kind === "saved" ? "Saved" : "In Library" : "Save for later"}
+            {active && !ready && error ? "Retry Library" : activity ? activity.kind === "saved" ? "Saved" : shelfEdit ? "On shelf" : "In Library" : "Save for later"}
           </button>
         )}
         {details.backdropUrl ? (

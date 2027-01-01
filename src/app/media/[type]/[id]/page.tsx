@@ -40,7 +40,7 @@ export default async function MediaDetailPage({ params }: PageProps) {
     redirect("/");
   }
 
-  try {
+  const { mediaDetails, currentStatus, communityStats, reviews, user, collectionNames, tvSeasons, seasonWatchHighlights, animeRelations, watchProviders, otherCravelists, contentStats } = await (async () => {
     let mediaDetails: MediaDetails;
 
     let animeRelations: Array<{
@@ -470,10 +470,17 @@ export default async function MediaDetailPage({ params }: PageProps) {
       views_count: 0,
     };
 
+    return { mediaDetails, currentStatus, communityStats, reviews, user, collectionNames, tvSeasons, seasonWatchHighlights, animeRelations, watchProviders, otherCravelists, contentStats };
+  })().catch((e) => {
+    console.error("Error fetching details:", e);
+    redirect("/");
+  });
+
     return (
       <>
         <ViewTracker targetType={type} targetId={id} />
         <MediaDetailClient
+          key={`${type}:${id}`}
           details={mediaDetails}
           mediaId={id}
           currentStatus={currentStatus}
@@ -490,8 +497,4 @@ export default async function MediaDetailPage({ params }: PageProps) {
         />
       </>
     );
-  } catch (e) {
-    console.error("Error fetching details:", e);
-    redirect("/");
-  }
 }

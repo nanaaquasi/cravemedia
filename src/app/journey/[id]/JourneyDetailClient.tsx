@@ -19,6 +19,7 @@ interface JourneyDetailClientProps {
   isPublic: boolean;
   user: SessionUser | null;
   /** When true, auto-clone on mount (guest returned from login via Sign in to Save) */
+  initialAction?: string;
   saveOnLoad?: boolean;
   /** When true, show "Saved to your journeys" toast (redirected after clone) */
   savedToast?: boolean;
@@ -48,6 +49,7 @@ export default function JourneyDetailClient({
   isOwner,
   isPublic: initialIsPublic,
   user,
+  initialAction,
   saveOnLoad = false,
   savedToast = false,
   existingCloneId = null,
@@ -58,7 +60,7 @@ export default function JourneyDetailClient({
   journeyReviewData,
 }: JourneyDetailClientProps) {
   const [isPublic, setIsPublic] = useState(initialIsPublic);
-  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  const [isShareModalOpen, setIsShareModalOpen] = useState(initialAction === "share" && (isOwner || initialIsPublic));
   const [toastMessage, setToastMessage] = useState<string | null>(savedToast ? "Saved to your journeys" : null);
   const [isCloning, setIsCloning] = useState(false);
   const router = useRouter();

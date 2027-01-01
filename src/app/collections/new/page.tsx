@@ -26,6 +26,7 @@ import MediaSearchModal from "@/components/MediaSearchModal";
 import Papa from "papaparse";
 import Toast from "@/components/Toast";
 import Modal from "@/components/Modal";
+import { useLists } from "@/hooks/useLists";
 import { askEdit } from "@/lib/theme";
 import { journeyLimit } from "@/lib/journey-size";
 import { JOURNEY_MAX_ITEMS } from "@/config/journey";
@@ -217,8 +218,10 @@ function loadDraft() {
 function CreateCollectionContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { refreshLists } = useLists();
+  const buildingJourney = searchParams.get("journey") === "1";
 
-  const draft = useRef(loadDraft()).current;
+  const [draft] = useState(loadDraft);
   const itemParam = searchParams.get("item");
   const hasItemParam = Boolean(itemParam);
 
@@ -440,6 +443,7 @@ function CreateCollectionContent() {
         return;
       }
       if (result.journeyId) {
+        void refreshLists();
         router.push(`/journey/${result.journeyId}`);
       }
     } finally {
@@ -468,6 +472,8 @@ function CreateCollectionContent() {
       } else if (result.collectionId) {
         clearDraft();
         setSavedCollectionId(result.collectionId);
+        void refreshLists();
+        if(buildingJourney && items.length) setIsPromoteModalOpen(true);
         setToastMessage(`${CRAVELIST_LABEL} saved successfully!`);
         setIsSubmitting(false);
       }
@@ -493,11 +499,12 @@ function CreateCollectionContent() {
         </button>
       </div>
 
+      {buildingJourney && <p className="mb-4 text-sm text-purple-200">To build a Journey, add titles and save your Cravelist. You’ll confirm before Craveo arranges them into chapters.</p>}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 lg:gap-8">
         {/* Left Column: Form Details - Sticky on large screens */}
         <div className="lg:col-span-1 lg:sticky lg:top-8 lg:self-start space-y-2 lg:space-y-6">
           <h1 className="lg:hidden text-xl font-bold text-white">
-            Create {CRAVELIST_LABEL}
+            Create {buildingJourney ? "Journey" : CRAVELIST_LABEL}
           </h1>
           <button
             type="button"
@@ -523,7 +530,7 @@ function CreateCollectionContent() {
           >
           <div className="bg-white/5 border border-white/10 rounded-2xl lg:rounded-3xl p-4 lg:p-6 liquid-glass">
             <h1 className="hidden lg:block text-2xl font-bold text-white mb-6">
-              Create {CRAVELIST_LABEL}
+              Create {buildingJourney ? "Journey" : CRAVELIST_LABEL}
             </h1>
 
             <div className="space-y-3 lg:space-y-5">

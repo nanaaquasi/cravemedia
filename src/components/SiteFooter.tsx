@@ -5,7 +5,7 @@ const ATTRIBUTIONS = ["TMDB", "Anilist", "Google Books", "Open Library"];
 export function SiteFooter() {
   return (
     <footer className="mt-12 pt-8 pb-8 border-t border-white/10">
-      <div className="flex flex-col sm:flex-row sm:items-start gap-6 sm:gap-10">
+      <div className="flex flex-wrap items-start gap-y-6 gap-x-10">
         {/* Attributions */}
         <div>
           <h3 className="text-sm font-bold text-white mb-3">Attributions</h3>

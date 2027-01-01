@@ -28,10 +28,14 @@ export async function GET(request: Request) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
       revalidatePath("/", "layout");
-      const forwardedHost = request.headers.get("x-forwarded-host");
-      const isLocalEnv = process.env.NODE_ENV === "development";
-      const base = isLocalEnv ? origin : forwardedHost ? `https://${forwardedHost}` : origin;
-      const redirectUrl = `${base}${safeNext}`;
+
+      const isLocalEnv =
+        process.env.NODE_ENV === "development" ||
+        (!process.env.VERCEL &&
+          !!process.env.TRACKING_SANDBOX &&
+          origin === process.env.NEXT_PUBLIC_APP_URL);
+      const redirectUrl = new URL(safeNext, origin);
+      if (!isLocalEnv) redirectUrl.protocol = "https:";
       const res = NextResponse.redirect(redirectUrl);
       res.cookies.delete(AUTH_NEXT_COOKIE);
       return res;

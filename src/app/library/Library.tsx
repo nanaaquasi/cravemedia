@@ -1,10 +1,18 @@
 "use client";
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import {
+  CollectionTile,
+  createHref,
+  summarizeCollection,
+  type CollectionSummary,
+} from "./CollectionTile";
 import {
   Search,
+  ChevronLeft,
   ArrowUpDown,
-  ChevronRight,
+  Plus,
   Ellipsis,
   LockKeyhole,
   LibraryBig,
@@ -15,7 +23,8 @@ import {
   measure,
   LogButton,
 } from "@/components/tracking/Diary";
-import { trackingEdit } from "@/lib/theme";
+import CraveShelf from "./CraveShelf";
+import { trackingEdit, shelfEdit } from "@/lib/theme";
 import Row from "@/components/tracking/Row";
 import {
   preview,
@@ -55,12 +64,33 @@ function detail(a: Activity) {
     .filter(Boolean)
     .join("  ·  ");
 }
-export default function Library() {
+const tabs = [
+  "progress",
+  "saved",
+  "completed",
+  "cravelists",
+  "journeys",
+  "history",
+];
+export default function Library({
+  examples,
+}: {
+  examples: CollectionSummary[];
+}) {
   const { active, rows, latest, open, ready, error, retry } = useDiary();
-  const { isLoading } = useSession();
-  const { lists } = useLists();
-  const [section, select] = useState(0),
-    [q, search] = useState(""),
+  const { isLoading, user } = useSession();
+  const {
+    lists,
+    isLoading: loadingLists,
+    loadFailed,
+    refreshLists,
+  } = useLists();
+  const params = useSearchParams();
+  const requested = tabs.indexOf(params.get("tab") ?? "");
+  const section = Math.max(0, requested);
+  const personal = section === 3 || section === 4;
+  const journey = section === 4;
+  const [q, search] = useState(""),
     [filter, setFilter] = useState(""),
     [asc, sort] = useState(false),
     [limit, more] = useState(30);
@@ -74,20 +104,32 @@ export default function Library() {
       </Link>
     );
   const titles = [...latest.values()];
+  const finished = titles.filter((a) =>
+    ["completed", "rewatch"].includes(a.kind),
+  ).length;
+  if (shelfEdit && requested < 0)
+    return (
+      <CraveShelf
+        examples={examples}
+        progress={titles.filter(ongoing)}
+        finished={finished}
+      />
+    );
   const matches = (i: Title) =>
     (!filter || i.type === filter) &&
     i.title.toLowerCase().includes(q.toLowerCase().trim());
-  const entries = (
-    section === 5
-      ? rows.filter((a) => a.kind !== "saved")
-      : titles.filter((a) =>
-          section === 0
-            ? ongoing(a)
-            : section === 1
-              ? a.kind === "saved"
-              : ["completed", "rewatch"].includes(a.kind),
-        )
-  ).filter((a) => matches(asTitle(a)));
+  const entries = personal
+    ? []
+    : (section === 5
+        ? rows.filter((a) => a.kind !== "saved")
+        : titles.filter((a) =>
+            section === 0
+              ? ongoing(a)
+              : section === 1
+                ? a.kind === "saved"
+                : ["completed", "rewatch"].includes(a.kind),
+          )
+      ).filter((a) => matches(asTitle(a)));
   if (section === 5)
     entries.sort(
       (a, b) =>
@@ -124,50 +166,42 @@ export default function Library() {
     collections.reverse();
   }
   const total = entries.length + saved.length + collections.length;
-  const finished = titles.filter((a) =>
-    ["completed", "rewatch"].includes(a.kind),
-  ).length;
   let summary =
     titles.filter(ongoing).length + " in progress · " + finished + " completed";
-  if (trackingEdit && ready) {
-    if (q || filter) summary = total + (total === 1 ? " match" : " matches");
+  if (personal || (trackingEdit && ready)) {
+    if (shelfEdit && section === 1 && !q && !filter) summary = total + " saved";
+    else if (q || filter)
+      summary = total + (total === 1 ? " match" : " matches");
     else if (section === 3 || section === 4)
       summary = total + " in your collection";
     else if (section === 5)
       summary = total + (total === 1 ? " entry" : " entries");
   }
-  return (
-    <div className="personal-library mx-auto w-full max-w-4xl pt-3 sm:pt-8 pb-28 space-y-6">
-      <header className="space-y-4">
-        <div className="meta-label flex items-center gap-1.5 text-xs font-medium text-purple-300">
-          {trackingEdit && (section === 3 || section === 4) ? (
-            <>
-              <LibraryBig size={14} /> Your collections
-            </>
-          ) : (
-            <>
-              <LockKeyhole size={13} />{" "}
-              {preview ? "Preview · Sample history" : "Private tracking"}
-            </>
-          )}
-        </div>
-        <div className="flex justify-between items-center gap-2">
-          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight">
-            Library
-          </h1>
-          <OpenLog />
-        </div>
-        <p className="text-sm text-zinc-400" aria-live="polite">
-          {summary}
-        </p>
-      </header>
-      <div className="segment-control grid grid-cols-3 gap-1 p-1 xl:flex xl:justify-between xl:gap-2 bg-white/[.04] rounded-2xl border border-white/10">
-        {sections.map((s, n) => (
+  const viewButtons = (
+    <div
+      role="group"
+      aria-label={shelfEdit ? "Tracking view" : "Library view"}
+      className={
+        "segment-control grid gap-1 p-1 bg-white/[.04] rounded-2xl border border-white/10 " +
+        (shelfEdit
+          ? "grid-cols-2 min-[380px]:grid-cols-[1.25fr_0.85fr_1.25fr_0.9fr]"
+          : "grid-cols-3 xl:flex xl:justify-between xl:gap-2")
+      }
+    >
+      {sections.map((s, n) =>
+        shelfEdit && (n === 3 || n === 4) ? null : (
           <button
+            type="button"
             key={s}
             aria-pressed={n === section}
             onClick={() => {
-              select(n);
+              const url = new URL(window.location.href);
+              url.searchParams.set("tab", tabs[n]);
+              window.history.replaceState(null, "", url);
+              if (personal !== (n === 3 || n === 4)) {
+                search("");
+                setFilter("");
+              }
               more(30);
             }}
             className={
@@ -179,15 +213,110 @@ export default function Library() {
           >
             {s}
           </button>
-        ))}
-      </div>
+        ),
+      )}
+    </div>
+  );
+  return (
+    <div className="personal-library mx-auto w-full max-w-4xl pt-3 sm:pt-8 pb-28 space-y-6">
+      {shelfEdit ? (
+        <header className="space-y-3">
+          <Link
+            className="inline-flex items-center gap-1 min-h-11 text-sm text-zinc-400"
+            href="/library"
+          >
+            <ChevronLeft size={16} /> CraveShelf
+          </Link>
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <h1 className="font-bold text-2xl sm:text-4xl">
+              {personal ? "My " + sections[section] : "My tracking"}
+            </h1>
+            {personal ? (
+              <Link
+                className="primary-action px-4 py-3 rounded-full inline-flex gap-1 items-center text-sm font-semibold"
+                href={createHref(journey, !!user)}
+              >
+                <Plus size={16} />
+                {journey ? "New Journey" : "New Cravelist"}
+              </Link>
+            ) : (
+              <OpenLog />
+            )}
+          </div>
+          {!personal && viewButtons}
+          <div className="flex items-center justify-between gap-2 flex-wrap text-zinc-400">
+            <p aria-live="polite" className="text-sm">
+              {personal && !user ? null : summary}
+            </p>
+            {!personal && (
+              <span className="flex items-center gap-1.5 text-xs">
+                <LockKeyhole size={13} />
+                {preview ? "Sample history" : "Private"}
+              </span>
+            )}
+          </div>
+        </header>
+      ) : (
+        <>
+          <header className="space-y-4">
+            <div className="meta-label flex items-center gap-1.5 text-xs font-medium text-purple-300">
+              {trackingEdit && (section === 3 || section === 4) ? (
+                <>
+                  <LibraryBig size={14} /> Your collections
+                </>
+              ) : (
+                <>
+                  <LockKeyhole size={13} />{" "}
+                  {preview ? "Preview · Sample history" : "Private tracking"}
+                </>
+              )}
+            </div>
+            <div className="flex justify-between items-center gap-2">
+              <h1 className="text-3xl sm:text-5xl font-bold tracking-tight">
+                Library
+              </h1>
+              <OpenLog />
+            </div>
+            <p className="text-sm text-zinc-400" aria-live="polite">
+              {summary}
+            </p>
+          </header>
+          {viewButtons}
+          {personal && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-xl font-bold">
+                {journey ? "My Journeys" : "My Cravelists"}
+              </h2>
+              <Link
+                className="primary-action inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-full text-sm font-semibold"
+                href={createHref(journey, !!user)}
+              >
+                <Plus size={16} />
+                {journey ? "New Journey" : "New Cravelist"}
+              </Link>
+            </div>
+          )}
+        </>
+      )}
       <div className="library-tools flex items-center gap-2 text-sm">
         <label className="flex gap-2 items-center rounded-full focus-within:border-purple-400 border border-white/10 px-3 py-2.5 min-w-0 flex-1 bg-white/5">
           <Search size={17} className="text-zinc-400 shrink-0" />
           <input
             className="w-full min-w-0 outline-none"
-            placeholder="Search Library"
-            aria-label="Search Library"
+            placeholder={
+              shelfEdit
+                ? personal
+                  ? "Search " + sections[section]
+                  : "Search titles"
+                : "Search Library"
+            }
+            aria-label={
+              shelfEdit
+                ? personal
+                  ? "Search " + sections[section]
+                  : "Search titles"
+                : "Search Library"
+            }
             value={q}
             onChange={(e) => search(e.target.value)}
           />
@@ -213,7 +342,55 @@ export default function Library() {
           <ArrowUpDown size={17} className={asc ? "text-purple-300" : ""} />
         </button>
       </div>
-      {!ready ? (
+      {personal && (loadingLists || isLoading) ? (
+        <p role="status">Loading collections…</p>
+      ) : personal && loadFailed ? (
+        <button className="shelf-empty" onClick={() => void refreshLists()}>
+          Couldn’t load your collections. Retry
+        </button>
+      ) : personal && !total && !q && !filter ? (
+        <>
+          <p className="text-sm text-zinc-400">
+            {!user ? (
+              <Link
+                className="text-purple-300"
+                href={
+                  "/login?next=" +
+                  encodeURIComponent("/library?tab=" + tabs[section])
+                }
+              >
+                Sign in to see your own {sections[section]}.
+              </Link>
+            ) : journey ? (
+              "Build a Journey from a Cravelist or save one from Discover."
+            ) : (
+              "Create your first Cravelist, then add titles and share it with friends."
+            )}
+          </p>
+          {journey && (
+            <Link
+              className="inline-block text-sm text-purple-300"
+              href="/discover#featured-journeys"
+            >
+              Explore Journeys ↗
+            </Link>
+          )}
+          {!user && examples.some((e) => e.journey === journey) && (
+            <section className="space-y-3">
+              <h3 className="text-sm font-semibold">
+                Preview · Public examples
+              </h3>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                {examples
+                  .filter((e) => e.journey === journey)
+                  .map((item) => (
+                    <CollectionTile key={item.id} item={item} example />
+                  ))}
+              </div>
+            </section>
+          )}
+        </>
+      ) : !personal && !ready ? (
         error ? (
           <button onClick={retry}>Retry loading Library</button>
         ) : (
@@ -223,14 +400,16 @@ export default function Library() {
         <div className="text-center py-12 space-y-3 rounded-3xl border border-white/10 bg-linear-to-b from-purple-900/15 to-transparent">
           <LibraryBig className="mx-auto text-purple-300" size={36} />
           <p>{q || filter ? "No matching titles" : "Nothing here yet"}</p>
-          {section === 3 ? (
-            <Link className="text-purple-300" href="/collections/new">
-              Create a Cravelist
-            </Link>
-          ) : section === 4 ? (
-            <Link href="/discover" className="text-purple-300">
-              Explore Journeys
-            </Link>
+          {personal ? (
+            <button
+              className="text-purple-300"
+              onClick={() => {
+                search("");
+                setFilter("");
+              }}
+            >
+              Clear filters
+            </button>
           ) : (
             <button onClick={() => open()} className="text-purple-300">
               Log a title
@@ -274,22 +453,7 @@ export default function Library() {
             </Row>
           ))}
           {collections.slice(0, limit).map((l) => (
-            <Link
-              key={l.id}
-              className="p-4 flex gap-2 items-center rounded-2xl bg-white/5 border border-white/10"
-              href={(l.isJourney ? "/journey/" : "/collections/") + l.id}
-            >
-              <span className="flex-1 min-w-0 break-words">
-                {l.name}
-                <span className="block text-zinc-400 text-sm">
-                  {l.items.length} {l.items.length === 1 ? "title" : "titles"}
-                  {trackingEdit &&
-                    typeof l.isPublic === "boolean" &&
-                    (l.isPublic ? " · Public" : " · Private")}
-                </span>
-              </span>
-              <ChevronRight size={18} />
-            </Link>
+            <CollectionTile key={l.id} item={summarizeCollection(l)} />
           ))}
         </div>
       )}

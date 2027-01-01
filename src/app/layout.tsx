@@ -25,7 +25,7 @@ import { SerwistProvider } from "./serwist";
 const syne = Syne({
   subsets: ["latin"],
   variable: "--font-syne",
-  weight: ["400", "500", "600", "700", "800"],
+  weight: "variable",
   display: "swap",
 });
 

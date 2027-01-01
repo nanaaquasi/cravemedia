@@ -1,11 +1,12 @@
 "use client";
-import { discoveryEdit } from "@/lib/theme";
+import { discoveryEdit, shelfEdit } from "@/lib/theme";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
+import { usePromptTyping } from "@/hooks/usePromptTyping";
 import { useEffect, useMemo, useState, useRef, type ReactNode } from "react";
 import {
-  ArrowRight,
+  BookMarked, Route, ArrowRight,
   ArrowUpRight,
   BookOpen,
   CalendarDays,
@@ -311,6 +312,15 @@ function Continue({ data }: { data: ReturnType<typeof summarize> }) {
     </Rail>
   );
 }
+const compactPrompts = [
+  "A cozy whodunit",
+  "TV like The Bear",
+  "A short sci-fi film",
+  "A feel-good anime",
+  "A book for a flight",
+  "Date night movies",
+];
+
 function Welcome({
   activeDays,
   month,
@@ -321,9 +331,12 @@ function Welcome({
   today: string;
 }) {
   const { user } = useSession();
-  const name = preview ? "Alex" : user?.full_name?.trim().split(/\s+/)[0];
+  const sampleGuest = preview && !user;
+  const name = sampleGuest ? "Alex" : user?.full_name?.trim().split(/\s+/)[0];
   const router = useRouter();
   const [q, setQ] = useState("");
+  const [focused, setFocused] = useState(false);
+  const prompt = usePromptTyping(compactPrompts, discoveryEdit && !focused && !q);
   const date = today
     ? new Date(today + "T12:00:00").toLocaleDateString("en-US", {
         month: "long",
@@ -339,10 +352,10 @@ function Welcome({
           </span>
         </h1>
         <Link
-          href={preview ? "/?guest=1" : "/library"}
+          href={sampleGuest ? "/?guest=1" : "/library"}
           className="flex items-center gap-1 text-sm text-purple-200 shrink-0"
         >
-          {preview ? "Guest view" : "Library"}
+          {sampleGuest ? "Guest view" : shelfEdit ? "CraveShelf" : "Library"}
           <ArrowUpRight size={16} />
         </Link>
       </div>
@@ -362,7 +375,9 @@ function Welcome({
             <input
               aria-label="What are you craving?"
               className="min-w-0 flex-1 outline-none text-base placeholder:text-zinc-300"
-              placeholder="What are you craving?"
+              placeholder={prompt || "What are you craving?"}
+              onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
               value={q}
               onChange={(e) => setQ(e.target.value)}
               maxLength={200}
@@ -392,7 +407,7 @@ function Welcome({
           </div>
         </div>
         <Link
-          href="/library"
+          href={shelfEdit?"/library?tab=history":"/library"}
           className="surface-card month-panel p-4 sm:p-6 rounded-3xl border border-white/10 bg-linear-to-br from-[#282044] to-[#191122] flex flex-col justify-between gap-3"
         >
           <div className="flex items-center gap-2 text-sm font-semibold text-purple-200">
@@ -441,7 +456,7 @@ function Welcome({
           ) : (
             <>
               <span aria-hidden className="block h-14 bg-white/5 rounded-lg" />
-              <span className="text-xs text-zinc-400">View your Library</span>
+              <span className="text-xs text-zinc-400">{shelfEdit?"View tracking history":"View your Library"}</span>
             </>
           )}
         </Link>
@@ -521,6 +536,16 @@ export function Feed({
           month={ready ? data.month : null}
           today={today}
         />
+      )}
+      {!discover && discoveryEdit && (
+        <nav aria-label="My collections" className="grid grid-cols-2 gap-3">
+          <Link href="/library?tab=cravelists" className="surface-card rounded-2xl flex items-center justify-center gap-2 py-3 text-xs sm:text-sm font-medium">
+            <BookMarked size={17} className="text-purple-400"/> My Cravelists
+          </Link>
+          <Link href="/library?tab=journeys" className="surface-card rounded-2xl flex items-center justify-center gap-2 py-3 text-xs sm:text-sm font-medium">
+            <Route size={17} className="text-purple-400"/> My Journeys
+          </Link>
+        </nav>
       )}
       {diary.error && (
         <p role="alert">

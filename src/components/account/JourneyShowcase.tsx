@@ -1,7 +1,7 @@
 "use client";
 
 import CoverStrip from "@/components/CoverStrip";
-import { Play, Calendar, Star, ChevronLeft, ChevronRight } from "lucide-react";
+import { Route, Play, Calendar, Star, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { NearViewport } from "@/components/discover/NearViewport";
@@ -116,20 +116,17 @@ export function JourneyShowcase({
         ref={scrollRef}
         className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide snap-x snap-mandatory scroll-smooth"
       >
-        {journeys.map((journey, index) => {
+        {journeys.map((journey) => {
           const items = Array.isArray(journey.items)
             ? (journey.items as { position?: number; posterUrl?: string }[])
             : [];
           if (featured) return (
-            <Link key={journey.id} href={"/journey/" + journey.id} className="featured-journey" prefetch={false}>
-              <div className="flex justify-between gap-2 items-center">
-                <span>{journey.total_items} {journey.total_items === 1 ? "chapter" : "chapters"}</span>
-                <span>{journey.content_type}</span>
-              </div>
-              <CoverStrip lead={index === 0} images={items.map(i => i?.posterUrl)} />
+            <Link key={journey.id} href={"/journey/" + journey.id} className="community-card featured-journey" prefetch={false}>
+              <CoverStrip lead={false} images={items.map(i => i?.posterUrl)} />
+              <small><Route size={15} />{journey.total_items} {journey.total_items === 1 ? "chapter" : "chapters"} · {journey.content_type}</small>
               <h3>{journey.title}</h3>
               <p className="line-clamp-2">{journey.description}</p>
-              <strong>Explore Journey <ChevronRight size={16} /></strong>
+              <strong>Explore Journey <ChevronRight size={15} /></strong>
             </Link>
           );
           const currentPos = journey.current_position || 1;

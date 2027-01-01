@@ -30,7 +30,7 @@ export default async function SeasonPage({
     redirect(`/media/tv/${id}`);
   }
 
-  try {
+  const { showDetails, posterUrl, backdropUrl, seasonDetails, episodeProgress, user, highlightEpisodeNum } = await (async () => {
     const supabase = await createClient();
     const [
       { data: { user } },
@@ -53,6 +53,12 @@ export default async function SeasonPage({
       ? Number.parseInt(highlightEpisode, 10)
       : null;
 
+    return { showDetails, posterUrl, backdropUrl, seasonDetails, episodeProgress, user, highlightEpisodeNum };
+  })().catch((e) => {
+    console.error("Error fetching season:", e);
+    redirect(`/media/tv/${id}`);
+  });
+
     return (
       <SeasonDetailClient
         showTitle={showDetails.title}
@@ -71,8 +77,4 @@ export default async function SeasonPage({
         }
       />
     );
-  } catch (e) {
-    console.error("Error fetching season:", e);
-    redirect(`/media/tv/${id}`);
-  }
 }

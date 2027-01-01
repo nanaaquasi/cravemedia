@@ -102,6 +102,13 @@ test("private catch-up, correction and removal leave original records intact", a
   assert.equal(episodes.length, 3);
   assert.equal(episodes.find((a) => a.episode === 1).runtime_minutes, 57);
   assert.ok(episodes.every((a) => a.experienced_on === null));
+  const imported = episodes.find((a) => a.episode === 1);
+  await command({ op: "edit", id: imported.id, date: "2026-12-28" });
+  await command({ op: "refresh" });
+  const corrected = (await read()).find((a) => a.id === imported.id);
+  assert.equal(corrected.kind, "episode");
+  assert.ok(corrected.experienced_on);
+  assert.equal(corrected.runtime_minutes, 57);
   const added = episodes.find((a) => a.episode === 3);
   await command({
     op: "edit",
@@ -170,6 +177,7 @@ test("challenge scores are private, revocable, and independent of activity", asy
   );
   for (const sql of [
     "update collections set is_public=false",
+    "update collections set is_public=true; delete from collection_items",
     "delete from collections",
   ]) {
     await db.exec("reset role;" + sql);

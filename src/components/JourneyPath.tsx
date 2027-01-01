@@ -221,7 +221,7 @@ export default function JourneyPath({
             reverted.delete(position);
             return {
               completed: reverted,
-              currentPosition: prev.currentPosition,
+              currentPosition: Math.min(prev.currentPosition, position),
             };
           });
         }

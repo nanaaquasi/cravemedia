@@ -53,19 +53,27 @@ export interface ListsContextType {
   exportListAsText: (list: SavedList) => string;
   refreshLists: () => Promise<void>;
   isLoading: boolean;
+  loadFailed: boolean;
 }
 
 const ListsContext = createContext<ListsContextType | undefined>(undefined);
 
 export function ListsProvider({ children }: { children: ReactNode }) {
   const { user } = useSession();
+  return <AccountLists key={user?.id ?? "guest"}>{children}</AccountLists>;
+}
+
+// Discard in-flight requests and cached lists when the signed-in account changes.
+function AccountLists({ children }: { children: ReactNode }) {
+  const { user } = useSession();
+  const [loadFailed, setLoadFailed] = useState(false);
   const [lists, setLists] = useState<SavedList[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   // Local storage fallback for non-auth users
   const [localLists, setLocalLists] = useState<SavedList[]>([]);
   const localListsRef = useRef(localLists);
-  localListsRef.current = localLists;
+  useEffect(() => { localListsRef.current = localLists; }, [localLists]);
 
   const refreshLists = useCallback(async () => {
     if (!user) {
@@ -81,8 +89,10 @@ export function ListsProvider({ children }: { children: ReactNode }) {
         throw new Error("Failed to fetch lists");
       }
       const data = await response.json();
+      setLoadFailed(false);
       setLists(data.lists || []);
     } catch (e) {
+      setLoadFailed(true);
       console.error("Error fetching lists", e);
     } finally {
       setIsLoading(false);
@@ -103,9 +113,11 @@ export function ListsProvider({ children }: { children: ReactNode }) {
         const res = await fetch("/api/lists", { signal: ac.signal });
         if (!res.ok) throw new Error("Failed to fetch lists");
         const data = await res.json();
+        setLoadFailed(false);
         setLists(data.lists || []);
       } catch (e) {
         if ((e as Error).name === "AbortError") return;
+        setLoadFailed(true);
         console.error("Error fetching lists", e);
       } finally {
         if (!ac.signal.aborted) setIsLoading(false);
@@ -116,9 +128,10 @@ export function ListsProvider({ children }: { children: ReactNode }) {
   }, [user, localLists]);
 
   // Set up realtime subscriptions for automatic updates (token-based, no browser refresh)
-  const clientRef = useRef<Awaited<ReturnType<typeof createAuthenticatedClient>>>(null);
+  const clientRef =
+    useRef<Awaited<ReturnType<typeof createAuthenticatedClient>>>(null);
   const refreshListsRef = useRef(refreshLists);
-  refreshListsRef.current = refreshLists;
+  useEffect(() => { refreshListsRef.current = refreshLists; }, [refreshLists]);
 
   useEffect(() => {
     if (!user) return;
@@ -181,13 +194,6 @@ export function ListsProvider({ children }: { children: ReactNode }) {
       }
     };
   }, [user?.id]);
-
-  // Keep local lists in sync if not logged in
-  useEffect(() => {
-    if (!user) {
-      setLists(localLists);
-    }
-  }, [localLists, user]);
 
   const createList = useCallback(
     async (
@@ -288,8 +294,7 @@ export function ListsProvider({ children }: { children: ReactNode }) {
       const result = await addItemToCollection(listId, item);
 
       if (result.error) {
-        console.error("Failed to add item to list:", result.error);
-        return;
+        throw new Error(result.error);
       }
 
       // Update local state
@@ -350,7 +355,8 @@ export function ListsProvider({ children }: { children: ReactNode }) {
     text += `${list.description}\n\n`;
     list.items.forEach((item, i) => {
       text += `${i + 1}. ${item.title} (${item.year}) — ${item.creator}\n`;
-      if (item.rating) text += `   Rating: ${Number(item.rating).toFixed(1)}/10\n`;
+      if (item.rating)
+        text += `   Rating: ${Number(item.rating).toFixed(1)}/10\n`;
       text += `   ${item.description}\n\n`;
     });
     return text;
@@ -366,6 +372,7 @@ export function ListsProvider({ children }: { children: ReactNode }) {
         removeItemFromList,
         exportListAsText,
         refreshLists,
+        loadFailed: !!user && loadFailed,
         isLoading,
       }}
     >
