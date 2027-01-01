@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { askEdit } from "@/lib/theme";
 import { X, Search, Loader2 } from "lucide-react";
 import Image from "next/image";
 import {
@@ -77,6 +78,9 @@ export default function SimilarToModal({
     [],
   );
   const [mood, setMood] = useState("");
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [searchError, setSearchError] = useState(false);
+  const [attempt, retry] = useState(0);
   const [mode, setMode] = useState<SearchMode>("list");
 
   useEffect(() => {
@@ -92,30 +96,35 @@ export default function SimilarToModal({
 
   useEffect(() => {
     if (isOpen) {
+      const el = dialog.current;
+      el?.showModal();
+      el?.querySelector("input")?.focus();
       const prev = document.body.style.overflow;
       document.body.style.overflow = "hidden";
       return () => {
+        el?.close();
         document.body.style.overflow = prev;
       };
     }
   }, [isOpen]);
 
   useEffect(() => {
+    const controller = new AbortController();
     const delayDebounceFn = setTimeout(async () => {
       if (query.trim().length > 2) {
         setIsSearching(true);
         try {
           const res = await fetch(
             `/api/search/media?q=${encodeURIComponent(query)}&type=${type}`,
+            { signal: controller.signal },
           );
-          if (res.ok) {
-            const data = await res.json();
-            setResults(data.items || []);
-          }
-        } catch (error) {
-          console.error("Search failed:", error);
+          if (!res.ok) throw new Error("Search failed");
+          const data = await res.json();
+          if (!controller.signal.aborted) setResults(data.items || []);
+        } catch {
+          if (!controller.signal.aborted) setSearchError(true);
         } finally {
-          setIsSearching(false);
+          if (!controller.signal.aborted) setIsSearching(false);
         }
       } else {
         setResults([]);
@@ -123,12 +132,28 @@ export default function SimilarToModal({
       }
     }, 500);
 
-    return () => clearTimeout(delayDebounceFn);
-  }, [query, type]);
+    return () => {
+      controller.abort();
+      clearTimeout(delayDebounceFn);
+    };
+  }, [query, type, attempt]);
+
+  function updateSearch(next: string, format: string) {
+    setResults([]);
+    setSearchError(false);
+    setIsSearching(next.trim().length > 2);
+    setQuery(next);
+    setType(format);
+  }
 
   const addItem = (item: EnrichedRecommendation) => {
     if (selectedItems.length >= MAX_SELECTIONS) return;
-    if (selectedItems.some((s) => s.externalId === item.externalId)) return;
+    if (
+      selectedItems.some(
+        (s) => s.type === item.type && s.externalId === item.externalId,
+      )
+    )
+      return;
     setSelectedItems((prev) => [...prev, item]);
   };
 
@@ -152,8 +177,8 @@ export default function SimilarToModal({
 
   if (!isOpen) return null;
 
-  return (
-    <div className="fixed inset-0 z-[100] flex justify-end md:justify-center md:items-center overflow-hidden md:px-4">
+  const picker = (
+    <div className="similar-picker fixed inset-0 z-[100] flex justify-end md:justify-center md:items-center overflow-hidden md:px-4">
       <div
         className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity overflow-hidden"
         onClick={onClose}
@@ -179,14 +204,16 @@ export default function SimilarToModal({
           </button>
         </div>
 
-        <div className="px-6 py-4 flex flex-col flex-1 min-h-0 overflow-hidden">
+        <div className="reference-body px-6 py-4 flex flex-col flex-1 min-h-0 overflow-hidden">
           <div className="space-y-1.5 shrink-0  mb-4">
-            <div className="flex gap-1.5 overflow-x-auto scrollbar-none">
+            <div className="reference-types flex gap-1.5 overflow-x-auto scrollbar-none">
               {contentTypes.map((t) => (
                 <button
                   key={t.id}
                   aria-pressed={type === t.id}
-                  onClick={() => setType(t.id)}
+                  onClick={() => {
+                    if (type !== t.id) updateSearch(query, t.id);
+                  }}
                   className={`choice-chip px-3 py-1 rounded-full text-sm font-medium whitespace-nowrap transition-colors border ${
                     type === t.id
                       ? "bg-white text-black border-transparent"
@@ -209,9 +236,14 @@ export default function SimilarToModal({
             <input
               type="text"
               autoFocus
-              placeholder="Search for movies, books, TV shows..."
+              aria-label="Search titles"
+              placeholder={
+                askEdit
+                  ? "Search titles…"
+                  : "Search for movies, books, TV shows..."
+              }
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => updateSearch(e.target.value, type)}
               className={`w-full bg-black/50 border border-white/10 rounded-xl pl-12 py-3 text-white placeholder-zinc-500 focus:outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50 transition-all shadow-inner ${
                 query ? "pr-12" : "pr-4"
               }`}
@@ -219,7 +251,7 @@ export default function SimilarToModal({
             {query ? (
               <button
                 type="button"
-                onClick={() => setQuery("")}
+                onClick={() => updateSearch("", type)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-white/10 text-zinc-400 hover:text-white transition-colors"
                 aria-label="Clear search"
               >
@@ -231,11 +263,23 @@ export default function SimilarToModal({
           {/* Search results dropdown - directly below search input */}
           <div className="mt-2 overflow-y-auto overscroll-contain rounded-xl border border-white/10 bg-black/30 max-h-[220px] shrink-0">
             {query.trim().length > 2 ? (
-              results.length > 0 ? (
+              searchError ? (
+                <button
+                  className="p-4 text-sm text-purple-300"
+                  onClick={() => {
+                    updateSearch(query, type);
+                    retry((i) => i + 1);
+                  }}
+                >
+                  Search failed. Try again
+                </button>
+              ) : results.length > 0 ? (
                 <div className="space-y-1 p-2">
                   {results.map((item, idx) => {
                     const isSelected = selectedItems.some(
-                      (s) => s.externalId === item.externalId,
+                      (s) =>
+                        s.type === item.type &&
+                        s.externalId === item.externalId,
                     );
                     const canAdd =
                       selectedItems.length < MAX_SELECTIONS && !isSelected;
@@ -257,7 +301,12 @@ export default function SimilarToModal({
                               alt={item.title}
                               fill
                               className="object-cover"
-                              unoptimized
+                              sizes="48px"
+                              unoptimized={
+                                !item.posterUrl.startsWith(
+                                  "https://image.tmdb.org/t/p/",
+                                )
+                              }
                             />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center text-zinc-600 text-xs p-1">
@@ -312,7 +361,7 @@ export default function SimilarToModal({
             )}
           </div>
 
-          <div className="mt-4 space-y-4 flex-1 min-h-0 overflow-y-auto overscroll-contain pb-4">
+          <div className="reference-settings mt-4 space-y-4 flex-1 min-h-0 overflow-y-auto overscroll-contain pb-4">
             {selectedItems.length > 0 && (
               <div className="flex flex-wrap gap-2">
                 {selectedItems.map((item, idx) => (
@@ -392,5 +441,17 @@ export default function SimilarToModal({
         </div>
       </div>
     </div>
+  );
+  return askEdit ? (
+    <dialog
+      className="similar-dialog"
+      aria-label="Find similar titles"
+      ref={dialog}
+      onCancel={onClose}
+    >
+      {picker}
+    </dialog>
+  ) : (
+    picker
   );
 }

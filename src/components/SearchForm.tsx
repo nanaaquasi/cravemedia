@@ -8,7 +8,7 @@ import {
   useState,
 } from "react";
 import { SUGGESTION_CATEGORIES } from "@/config/suggestion-categories";
-import { X, Plus } from "lucide-react";
+import { X, Plus, Sparkles, Info } from "lucide-react";
 
 const QUERY_MAX_LENGTH = 200;
 const PROMPTS_PER_CATEGORY = 5;
@@ -26,6 +26,7 @@ function shuffleAndTake<T>(arr: readonly T[], n: number): T[] {
 export type SearchMode = "list" | "journey";
 
 interface SearchFormProps {
+  onExplain?: () => void;
   onSubmit: (query: string) => void;
   isLoading: boolean;
   /** Placeholder prompts for typewriter effect (e.g. PLACEHOLDER_PROMPTS). */
@@ -33,7 +34,7 @@ interface SearchFormProps {
   /** Optional label above the input (e.g. "WHAT ARE YOU CRAVING?") */
   labelText?: string;
   /** Optional callback when user clicks "Similar To" button */
-  onSimilarToClick?: () => void;
+  onSimilarToClick?: React.MouseEventHandler<HTMLButtonElement>;
 }
 
 const TYPING_SPEED_MS = 55;
@@ -47,6 +48,7 @@ export default function SearchForm({
   onSubmit,
   isLoading,
   placeholderPrompts,
+  onExplain,
   labelText,
   onSimilarToClick,
 }: SearchFormProps) {
@@ -107,7 +109,12 @@ export default function SearchForm({
   // Typewriter effect: plays PLACEHOLDER_PROMPTS when input is empty
   useEffect(() => {
     const list = (placeholderPrompts ?? ALL_PROMPTS_FALLBACK).slice(0, 8);
-    if (list.length === 0 || !isEmpty) return;
+    if (
+      list.length === 0 ||
+      !isEmpty ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
 
     const phrase = list[phraseIndex];
     let charIndex = displayedText.length;
@@ -145,7 +152,7 @@ export default function SearchForm({
 
   return (
     <div className="w-full flex flex-col items-center pb-8 sm:pb-8 mt-4 sm:mt-6 px-2 sm:px-0">
-      <div className="w-full max-w-3xl mx-auto sm:px-6">
+      <div className="composer-parent w-full max-w-3xl mx-auto sm:px-6">
         <div
           className={`surface-card composer relative rounded-3xl border border-white/25 bg-white/3 sm:backdrop-blur-md transition-colors duration-200 min-h-[100px] sm:min-h-[200px] ${
             isEmpty ? "" : "border-white/0 bg-white/5 ring-0"
@@ -155,7 +162,9 @@ export default function SearchForm({
             <textarea
               ref={textareaRef}
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) =>
+                setQuery(e.target.value.slice(0, QUERY_MAX_LENGTH))
+              }
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
                   e.preventDefault();
@@ -170,7 +179,10 @@ export default function SearchForm({
             />
             {/* Typewriter placeholder overlay - on top when empty */}
             {isEmpty && phrases.length > 0 && (
-              <div className="absolute inset-0 flex items-start p-5 sm:p-4 pointer-events-none z-10">
+              <div
+                aria-hidden
+                className="absolute inset-0 flex items-start p-5 sm:p-4 pointer-events-none z-10"
+              >
                 <span className="text-lg sm:text-xl text-white/50 leading-relaxed">
                   {displayedText || phrases[0]}
                   <span className="animate-pulse">|</span>
@@ -179,7 +191,7 @@ export default function SearchForm({
             )}
             <div className="flex items-center justify-between gap-2 mt-4">
               <div className="flex items-center gap-2 shrink-0">
-                {onSimilarToClick && (
+                {!onExplain && onSimilarToClick && (
                   <button
                     type="button"
                     onClick={onSimilarToClick}
@@ -228,21 +240,27 @@ export default function SearchForm({
                     onClick={handleSubmit}
                     disabled={!deferredQuery.trim()}
                     className="primary-action w-12 h-12 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white disabled:opacity-30 disabled:cursor-not-allowed hover:brightness-110 transition-all cursor-pointer shadow-lg shadow-purple-500/30"
-                    aria-label="Search"
+                    aria-label={onExplain ? "Ask Craveo" : "Search"}
                   >
-                    <svg
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <line x1="5" y1="12" x2="19" y2="12" />
-                      <polyline points="12 5 19 12 12 19" />
-                    </svg>
+                    {onExplain ? (
+                      <>
+                        <Sparkles size={18} /> Ask Craveo
+                      </>
+                    ) : (
+                      <svg
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                        <polyline points="12 5 19 12 12 19" />
+                      </svg>
+                    )}
                   </button>
                 )}
               </div>
@@ -250,6 +268,21 @@ export default function SearchForm({
           </div>
         </div>
 
+        {onExplain && (
+          <>
+            <div className="ask-links">
+              <button type="button" onClick={onSimilarToClick}>
+                <Plus size={16} />
+                Similar To
+              </button>
+              <button type="button" onClick={onExplain}>
+                <Info size={15} />
+                What is Craveo?
+              </button>
+            </div>
+            <p className="quick-label">Quick modes</p>
+          </>
+        )}
         {/* Category chips + expand panel */}
         <div ref={dropdownRef} className="mt-4 sm:mt-5 sm:relative">
           <div
@@ -324,16 +357,22 @@ export default function SearchForm({
           )}
         </div>
 
-        {/* AI disclaimer */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-2 mt-4 sm:mt-6 text-center sm:text-left">
-          <span className="shrink-0 text-xs font-semibold px-2 py-1 rounded-full bg-purple-500/25 text-purple-300 border border-purple-500/30">
-            AI
-          </span>
-          <span className="text-xs text-white/45">
-            craveo uses AI to personalize results — responses may occasionally
-            miss the mark
-          </span>
-        </div>
+        {onExplain ? (
+          <p className="ask-note">
+            <Info size={14} />
+            AI suggestions can miss the mark.
+          </p>
+        ) : (
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-2 mt-4 sm:mt-6 text-center sm:text-left">
+            <span className="shrink-0 text-xs font-semibold px-2 py-1 rounded-full bg-purple-500/25 text-purple-300 border border-purple-500/30">
+              AI
+            </span>
+            <span className="text-xs text-white/45">
+              craveo uses AI to personalize results — responses may occasionally
+              miss the mark
+            </span>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -19,6 +19,7 @@ import Modal from "@/components/Modal";
 import { Star, Check, Loader2 } from "lucide-react";
 
 interface JourneyPathProps {
+  editorial?: boolean;
   journey: JourneyResponse;
   journeyId: string;
   onSaveJourney?: () => void;
@@ -67,6 +68,7 @@ const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default function JourneyPath({
+  editorial = false,
   journey,
   journeyId,
   onSaveJourney,
@@ -259,7 +261,7 @@ export default function JourneyPath({
   return (
     <div className="animate-fade-in-up flex flex-col lg:flex-row lg:gap-8 lg:min-h-0 lg:flex-1">
       {/* Left: Journey info - fixed on desktop, 5/12 of width */}
-      <aside className="lg:flex-[5] lg:min-w-0 lg:sticky lg:top-1/2 lg:-translate-y-1/2 lg:self-start">
+      <aside className={editorial ? "lg:flex-[5] lg:min-w-0 lg:self-start" : "lg:flex-[5] lg:min-w-0 lg:sticky lg:top-1/2 lg:-translate-y-1/2 lg:self-start"}>
         <div className="mb-6 lg:mb-0">
           {/* Circular progress + Begin CTA for owner */}
           {isOwner && isSavedJourney && (
@@ -452,7 +454,7 @@ export default function JourneyPath({
 
           {isOwner && (onRefine || onRefresh) && (
             <div className="mt-4">
-              <RefineBar
+              <RefineBar compact={editorial}
                 onRefine={onRefine ?? (() => {})}
                 onRefresh={onRefresh}
                 isLoading={isLoading}

@@ -1,5 +1,8 @@
 "use client";
 
+import AskPicks from "@/components/AskPicks";
+import { askEdit } from "@/lib/theme";
+import "../ask/ask-edit.css";
 import { saveJourneyData } from "@/app/actions/journey";
 
 import { useState, useCallback, useEffect, useMemo, Suspense } from "react";
@@ -51,8 +54,14 @@ function SearchContent() {
   const [showImmersiveLoader, setShowImmersiveLoader] = useState(false);
   const { user, isLoading: isSessionLoading } = useSession();
 
-  const { results, journeyResults, previews, isLoading, error, fetchRecommendations } =
-    useRecommendations();
+  const {
+    results,
+    journeyResults,
+    previews,
+    isLoading,
+    error,
+    fetchRecommendations,
+  } = useRecommendations();
   const { createList, refreshLists } = useLists();
 
   const q = searchParams.get("q");
@@ -127,6 +136,17 @@ function SearchContent() {
   // After login redirect: open save modal if intent param is present
   useEffect(() => {
     if (!user || isSessionLoading) return;
+    const addPick = searchParams.get("addPick");
+    const picks = viewMode === "list" ? results : journeyResults;
+    if (askEdit && addPick && picks) {
+      const item = picks.items.find(
+        (i) => i.type + ":" + i.externalId === addPick,
+      );
+      if (item) setItemToAdd(item);
+      else setSaveToast("That pick is no longer in these results.");
+      updateSearchParams({ addPick: null });
+      return;
+    }
     const openSaveModal = searchParams.get("openSaveModal");
     const openSaveJourneyModal = searchParams.get("openSaveJourneyModal");
     if (openSaveModal === "1" && results) {
@@ -138,6 +158,7 @@ function SearchContent() {
     }
   }, [
     user,
+    viewMode,
     isSessionLoading,
     searchParams,
     results,
@@ -154,10 +175,15 @@ function SearchContent() {
   );
 
   const handleAuthGuard = useCallback(
-    (intent?: "saveCollection" | "saveJourney") => {
+    (
+      intent?: "saveCollection" | "saveJourney",
+      item?: EnrichedRecommendation,
+    ) => {
       if (isSessionLoading) return false;
       if (!user) {
         const params = new URLSearchParams(searchParams.toString());
+        if (askEdit && item?.externalId)
+          params.set("addPick", item.type + ":" + item.externalId);
         if (intent === "saveCollection") params.set("openSaveModal", "1");
         if (intent === "saveJourney") params.set("openSaveJourneyModal", "1");
         const currentUrl = `${pathname}?${params.toString()}`;
@@ -171,7 +197,7 @@ function SearchContent() {
 
   const handleAddToList = useCallback(
     (item: EnrichedRecommendation | JourneyItem) => {
-      if (!handleAuthGuard()) return;
+      if (!handleAuthGuard(undefined, item)) return;
       setItemToAdd(item as EnrichedRecommendation);
     },
     [handleAuthGuard],
@@ -351,7 +377,7 @@ function SearchContent() {
   );
 
   const handleRefresh = useCallback(() => {
-    if (!q) return;
+    if (!q || isLoading) return;
     const excludeTitles =
       viewMode === "list" && results
         ? results.items.map((i) => i.title)
@@ -363,7 +389,15 @@ function SearchContent() {
       excludeTitles,
       referenceTitles: referenceTitles.length > 0 ? referenceTitles : undefined,
     });
-  }, [q, contentType, viewMode, results, journeyResults, fetchRecommendations]);
+  }, [
+    q,
+    contentType,
+    viewMode,
+    results,
+    journeyResults,
+    fetchRecommendations,
+    isLoading,
+  ]);
 
   const handleMoreLikeThis = useCallback(
     (item: EnrichedRecommendation | JourneyItem) => {
@@ -390,15 +424,17 @@ function SearchContent() {
   }, [results, contentType]);
 
   return (
-    <main className="min-h-screen flex flex-col relative">
+    <main
+      className={`${askEdit ? "ask-results" : ""} min-h-screen flex flex-col relative`}
+    >
       {/* Content area - always show results view on /search */}
       <div className="flex-1 flex flex-col min-h-0 pb-24 sm:pb-28">
         <div className="flex-1 flex flex-col min-h-0 px-4 sm:px-6 md:px-6 lg:px-0 max-w-6xl lg:max-w-7xl xl:max-w-[90rem] mx-auto w-full">
           {/* Back button + View mode toggle */}
           {(results || journeyResults) && (
-            <div className="animate-fade-in-up">
+            <div className="results-nav animate-fade-in-up">
               <button
-                onClick={() => router.push("/")}
+                onClick={() => router.push(askEdit ? "/?ask=1" : "/")}
                 className="flex items-center gap-1 text-[var(--text-secondary)] hover:text-white text-base mb-4 mt-2 transition-colors cursor-pointer"
               >
                 <svg
@@ -417,6 +453,7 @@ function SearchContent() {
               {/* List / Journey toggle */}
               <div className="flex items-center justify-center gap-2 mb-4">
                 <button
+                  aria-pressed={viewMode === "list"}
                   onClick={() => handleViewModeChange("list")}
                   className={`px-4 py-2 rounded-full text-sm font-medium transition-colors cursor-pointer ${
                     viewMode === "list"
@@ -427,6 +464,7 @@ function SearchContent() {
                   List
                 </button>
                 <button
+                  aria-pressed={viewMode === "journey"}
                   onClick={() => handleViewModeChange("journey")}
                   className={`px-4 py-2 rounded-full text-sm font-medium transition-colors cursor-pointer ${
                     viewMode === "journey"
@@ -440,13 +478,20 @@ function SearchContent() {
             </div>
           )}
 
+          {askEdit && (results || journeyResults) && q && (
+            <p className="results-query">“{q}”</p>
+          )}
           <AnimatePresence>
             {showImmersiveLoader && (
-              <CuratingLoader previews={previews} mode={viewMode} mediaType={contentType} />
+              <CuratingLoader
+                previews={previews}
+                mode={viewMode}
+                mediaType={contentType}
+              />
             )}
           </AnimatePresence>
 
-          {error && !results && !journeyResults && (
+          {error && (askEdit || (!results && !journeyResults)) && (
             <div className="flex-1 flex flex-col justify-center items-center min-h-0">
               <div className="text-center py-16 sm:py-20 px-4 sm:px-6 animate-fade-in-up">
                 <p className="text-3xl mb-3">😵</p>
@@ -455,7 +500,12 @@ function SearchContent() {
                 </p>
                 <button
                   onClick={() =>
-                    fetchRecommendations(q ?? "", contentType, viewMode)
+                    fetchRecommendations(q ?? "", contentType, viewMode, {
+                      referenceTitles: readReferenceTitles(
+                        q ?? "",
+                        contentType,
+                      ),
+                    })
                   }
                   className="text-base text-purple-400 hover:text-purple-300 mt-3 cursor-pointer"
                 >
@@ -466,9 +516,15 @@ function SearchContent() {
           )}
 
           {viewMode === "list" && results && (
-            <div className="flex flex-col lg:flex-row lg:gap-8 lg:min-h-0 lg:flex-1 mt-6 sm:mt-8 animate-fade-in-up">
+            <div className="result-list flex flex-col lg:flex-row lg:gap-8 lg:min-h-0 lg:flex-1 mt-6 sm:mt-8 animate-fade-in-up">
               {/* Left: List info - sticky on desktop, 5/12 of width */}
-              <aside className="lg:flex-[5] lg:min-w-0 lg:sticky lg:top-1/2 lg:-translate-y-1/2 lg:self-start mb-6 lg:mb-0">
+              <aside
+                className={
+                  askEdit
+                    ? "lg:flex-[5] lg:min-w-0 lg:self-start"
+                    : "lg:flex-[5] lg:min-w-0 lg:sticky lg:top-1/2 lg:-translate-y-1/2 lg:self-start mb-6 lg:mb-0"
+                }
+              >
                 <h2 className="text-2xl md:text-3xl font-bold tracking-tight mb-3">
                   {results.collectionTitle}
                 </h2>
@@ -483,99 +539,128 @@ function SearchContent() {
                     />
                   )}
                   <p className="text-base text-[var(--text-muted)]">
-                    {filteredItems.length} recommendations
+                    {filteredItems.length}{" "}
+                    {filteredItems.length === 1
+                      ? "recommendation"
+                      : "recommendations"}
                   </p>
                 </div>
-                <div className="flex gap-2">
-                  {savedCollectionId ? (
-                    <button
-                      onClick={() =>
-                        router.push(`/collections/${savedCollectionId}`)
-                      }
-                      className="inline-flex items-center gap-2 py-2.5 px-5 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 text-white font-medium text-sm hover:brightness-110 transition-all cursor-pointer shadow-lg shadow-purple-500/25"
-                    >
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
+                <div className={askEdit ? "result-actions" : undefined}>
+                  <div className="save-actions flex gap-2">
+                    {savedCollectionId ? (
+                      <button
+                        onClick={() =>
+                          router.push(`/collections/${savedCollectionId}`)
+                        }
+                        className="inline-flex items-center gap-2 py-2.5 px-5 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 text-white font-medium text-sm hover:brightness-110 transition-all cursor-pointer shadow-lg shadow-purple-500/25"
                       >
-                        <path d="M9 18l6-6-6-6" />
-                      </svg>
-                      Go to list
-                    </button>
-                  ) : (
-                    <button
-                      onClick={handleSaveAll}
-                      className="inline-flex py-2.5 px-5 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 text-white font-medium text-sm hover:brightness-110 transition-all cursor-pointer shadow-lg shadow-purple-500/25"
-                    >
-                      Save list
-                    </button>
-                  )}
-                  {user && (
-                    <button
-                      onClick={handleShareCollection}
-                      className="inline-flex items-center gap-2 py-2.5 px-5 rounded-xl bg-white/5 border border-white/10 text-white font-medium text-sm hover:bg-white/10 transition-all cursor-pointer"
-                    >
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <path d="M9 18l6-6-6-6" />
+                        </svg>
+                        Go to list
+                      </button>
+                    ) : (
+                      <button
+                        onClick={handleSaveAll}
+                        className="inline-flex py-2.5 px-5 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 text-white font-medium text-sm hover:brightness-110 transition-all cursor-pointer shadow-lg shadow-purple-500/25"
                       >
-                        <circle cx="18" cy="5" r="3"></circle>
-                        <circle cx="6" cy="12" r="3"></circle>
-                        <circle cx="18" cy="19" r="3"></circle>
-                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-                        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-                      </svg>
-                      Share
-                    </button>
-                  )}
-                </div>
-                <div className="mt-4">
-                  <RefineBar
-                    onRefine={handleRefine}
-                    onRefresh={handleRefresh}
-                    isLoading={isLoading}
-                  />
+                        Save list
+                      </button>
+                    )}
+                    {user && (
+                      <button
+                        onClick={handleShareCollection}
+                        className="inline-flex items-center gap-2 py-2.5 px-5 rounded-xl bg-white/5 border border-white/10 text-white font-medium text-sm hover:bg-white/10 transition-all cursor-pointer"
+                      >
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <circle cx="18" cy="5" r="3"></circle>
+                          <circle cx="6" cy="12" r="3"></circle>
+                          <circle cx="18" cy="19" r="3"></circle>
+                          <line
+                            x1="8.59"
+                            y1="13.51"
+                            x2="15.42"
+                            y2="17.49"
+                          ></line>
+                          <line
+                            x1="15.41"
+                            y1="6.51"
+                            x2="8.59"
+                            y2="10.49"
+                          ></line>
+                        </svg>
+                        Share
+                      </button>
+                    )}
+                  </div>
+                  <div className={askEdit ? "refine-wrap" : "mt-4"}>
+                    <RefineBar
+                      compact={askEdit}
+                      onRefine={handleRefine}
+                      onRefresh={handleRefresh}
+                      isLoading={isLoading}
+                    />
+                  </div>
                 </div>
               </aside>
 
-              {/* Right: Cards grid - 3 per row on desktop, 7/12 of width */}
-              <div className="flex-1 lg:flex-[7] lg:min-w-0 lg:overflow-y-auto lg:min-h-0">
-                <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
-                  {filteredItems.length > 0 ? (
-                    filteredItems.map((item, i) => (
-                      <RecommendationItem
-                        key={`${item.title}-${i}`}
-                        item={item}
-                        index={i}
-                        onAddToList={handleAddToList}
-                        onMoreLikeThis={handleMoreLikeThis}
-                      />
-                    ))
-                  ) : (
-                    <p className="col-span-full text-center py-12 text-[var(--text-muted)]">
-                      No items matching your selection in this list
-                    </p>
-                  )}
+              {askEdit ? (
+                <AskPicks
+                  key={JSON.stringify([
+                    q,
+                    typeParam,
+                    filteredItems.map((i) => i.externalId),
+                  ])}
+                  items={filteredItems}
+                  add={handleAddToList}
+                  similar={handleMoreLikeThis}
+                />
+              ) : (
+                <div className="flex-1 lg:flex-[7] lg:min-w-0 lg:overflow-y-auto lg:min-h-0">
+                  <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
+                    {filteredItems.length > 0 ? (
+                      filteredItems.map((item, i) => (
+                        <RecommendationItem
+                          key={`${item.title}-${i}`}
+                          item={item}
+                          index={i}
+                          onAddToList={handleAddToList}
+                          onMoreLikeThis={handleMoreLikeThis}
+                        />
+                      ))
+                    ) : (
+                      <p className="col-span-full text-center py-12 text-[var(--text-muted)]">
+                        No items matching your selection in this list
+                      </p>
+                    )}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           )}
 
           {viewMode === "journey" && journeyResults && (
-            <div className="flex-1 flex flex-col min-h-0 mt-6 animate-fade-in-up">
+            <div className="result-journey flex-1 flex flex-col min-h-0 mt-6 animate-fade-in-up">
               <JourneyPath
+                editorial={askEdit}
                 journey={journeyResults}
                 journeyId={getJourneyIdFromResults(
                   journeyResults.journeyTitle,
@@ -595,6 +680,12 @@ function SearchContent() {
         </div>
       </div>
 
+      {askEdit && (results || journeyResults) && (
+        <footer className="ask-again">
+          <span>AI suggestions can miss the mark.</span>
+          <button onClick={() => router.push("/?ask=1")}>Ask again ↗</button>
+        </footer>
+      )}
       <FloatingSearchButton
         onClick={() => router.push("/ask")}
         isLoading={isLoading}

@@ -1,5 +1,6 @@
 "use client";
 
+import { askEdit } from "@/lib/theme";
 import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { RefineQuestion, RefineAnswer, ContentType } from "@/lib/types";
@@ -22,24 +23,6 @@ const TYPE_OPTIONS: { value: ContentType; label: string }[] = [
             : "Anime",
   })),
 ];
-
-function formatTypeLabel(type: ContentType | ContentType[]): string {
-  if (type === "all") return "All";
-  const arr = Array.isArray(type) ? type : [type];
-  return arr
-    .map((t) =>
-      t === "movie"
-        ? "Movies"
-        : t === "tv"
-          ? "TV Shows"
-          : t === "book"
-            ? "Books"
-            : t === "anime"
-              ? "Anime"
-              : "All",
-    )
-    .join(", ");
-}
 
 /** Format type for natural sentence: "Movies and TV Shows" or "TV Shows" */
 function formatTypeForSentence(type: ContentType | ContentType[]): string {
@@ -86,7 +69,7 @@ interface IntentRefineStepProps {
   onSubmitAnswers: (answers: RefineAnswer[]) => void;
   onSkip: () => void;
   onCancel: () => void;
-  onBackToTypeSelect?: () => void;
+  onBackToTypeSelect?: (mode: SearchMode) => void;
   onBackToModeSelect?: () => void;
   onModeSelected: (mode: SearchMode) => void;
   onTypeSelected: (type: ContentType | ContentType[]) => void;
@@ -183,6 +166,17 @@ function ContextBar({
   const rawQuery = initialQuery?.trim();
   if (!rawQuery) return null;
 
+  if (askEdit)
+    return (
+      <div className="craving-quote" role="status">
+        <q>{rawQuery}</q>
+        {previousAnswers?.length ? (
+          <small>
+            {previousAnswers.flatMap((a) => a.selected).join(" · ")}
+          </small>
+        ) : null}
+      </div>
+    );
   const query = ensureQueryReflectsTypes(rawQuery, selectedType ?? "all");
   const queryPhrase = normalizeQueryForSentence(query);
   const typeStr = selectedType
@@ -259,7 +253,6 @@ export default function IntentRefineStep({
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selections, setSelections] = useState<Record<string, string[]>>({});
 
-
   const [typeSelections, setTypeSelections] = useState<ContentType[]>(() => {
     const arr = Array.isArray(initialTypeSelection)
       ? initialTypeSelection
@@ -270,38 +263,58 @@ export default function IntentRefineStep({
     selectedMode ?? "list",
   );
 
-  const [previousStep,setPreviousStep]=useState({showTypeSelect,showModeSelect,selectedMode,types:initialTypeSelection.toString()});
-  if(previousStep.showTypeSelect!==showTypeSelect||previousStep.showModeSelect!==showModeSelect||previousStep.selectedMode!==selectedMode||previousStep.types!==initialTypeSelection.toString()){
-    setPreviousStep({showTypeSelect,showModeSelect,selectedMode,types:initialTypeSelection.toString()})
-    if(showTypeSelect){
-      const arr=Array.isArray(initialTypeSelection)?initialTypeSelection:[initialTypeSelection]
-      setTypeSelections(arr.includes("all")?["all"]:arr)
+  const [previousStep, setPreviousStep] = useState({
+    showTypeSelect,
+    showModeSelect,
+    selectedMode,
+    types: initialTypeSelection.toString(),
+  });
+  if (
+    previousStep.showTypeSelect !== showTypeSelect ||
+    previousStep.showModeSelect !== showModeSelect ||
+    previousStep.selectedMode !== selectedMode ||
+    previousStep.types !== initialTypeSelection.toString()
+  ) {
+    setPreviousStep({
+      showTypeSelect,
+      showModeSelect,
+      selectedMode,
+      types: initialTypeSelection.toString(),
+    });
+    if (showTypeSelect) {
+      const arr = Array.isArray(initialTypeSelection)
+        ? initialTypeSelection
+        : [initialTypeSelection];
+      setTypeSelections(arr.includes("all") ? ["all"] : arr);
     }
-    if(showModeSelect)setModeSelection(selectedMode??"list")
+    if (showModeSelect) setModeSelection(selectedMode ?? "list");
   }
 
   const currentQuestion = questions[currentQuestionIndex];
   const totalQuestions = questions.length;
   const isLastQuestion = currentQuestionIndex === totalQuestions - 1;
 
-  const handleContinue = useCallback((answersById=selections) => {
-    if (!isLastQuestion) {
-      setCurrentQuestionIndex((i) => i + 1);
-      return;
-    }
+  const handleContinue = useCallback(
+    (answersById = selections) => {
+      if (!isLastQuestion) {
+        setCurrentQuestionIndex((i) => i + 1);
+        return;
+      }
 
-    const answers: RefineAnswer[] = questions
-      .filter((q) => (answersById[q.id] || []).length > 0)
-      .map((q) => ({
-        questionId: q.id,
-        questionText: q.text,
-        selected: answersById[q.id],
-      }));
+      const answers: RefineAnswer[] = questions
+        .filter((q) => (answersById[q.id] || []).length > 0)
+        .map((q) => ({
+          questionId: q.id,
+          questionText: q.text,
+          selected: answersById[q.id],
+        }));
 
-    onSubmitAnswers(answers);
-    setCurrentQuestionIndex(0);
-    setSelections({});
-  }, [isLastQuestion, questions, selections, onSubmitAnswers]);
+      onSubmitAnswers(answers);
+      setCurrentQuestionIndex(0);
+      setSelections({});
+    },
+    [isLastQuestion, questions, selections, onSubmitAnswers],
+  );
 
   const handleSkipQuestion = useCallback(() => {
     if (!isLastQuestion) {
@@ -325,12 +338,23 @@ export default function IntentRefineStep({
     : [];
   const hasSelection = currentSelections.length > 0;
 
-  function toggleOption(questionId:string,option:string,multiSelect:boolean){
-    const current=selections[questionId]||[]
-    const selected=current.includes(option)
-    const next={...selections,[questionId]:selected?current.filter(o=>o!==option):multiSelect?[...current,option]:[option]}
-    setSelections(next)
-    if(!multiSelect&&!selected)handleContinue(next)
+  function toggleOption(
+    questionId: string,
+    option: string,
+    multiSelect: boolean,
+  ) {
+    const current = selections[questionId] || [];
+    const selected = current.includes(option);
+    const next = {
+      ...selections,
+      [questionId]: selected
+        ? current.filter((o) => o !== option)
+        : multiSelect
+          ? [...current, option]
+          : [option],
+    };
+    setSelections(next);
+    if (!multiSelect && !selected) handleContinue(next);
   }
 
   const toggleType = useCallback((value: ContentType) => {
@@ -371,13 +395,15 @@ export default function IntentRefineStep({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-50 flex flex-col px-6"
+        className="refine-stage fixed inset-0 z-50 flex flex-col px-6"
         style={{
           background:
             "linear-gradient(135deg, #020205 0%, #050508 50%, #08080c 100%)",
         }}
       >
-        <AnimatedBackground prefersReducedMotion={prefersReducedMotion} />
+        {!askEdit && (
+          <AnimatedBackground prefersReducedMotion={prefersReducedMotion} />
+        )}
 
         <div className="relative z-10 flex-1 flex flex-col items-center justify-center max-w-2xl mx-auto w-full px-4">
           <motion.div
@@ -399,10 +425,15 @@ export default function IntentRefineStep({
               </div>
             )}
             <p className="text-sm text-purple-300/70 font-medium mb-3 uppercase tracking-wider">
-              Narrow it down
+              {askEdit ? "Format" : "Narrow it down"}
             </p>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white mb-2 leading-tight">
-              What are you looking for?
+            <h2
+              aria-live="polite"
+              className="text-2xl sm:text-3xl font-extrabold text-white mb-2 leading-tight"
+            >
+              {askEdit
+                ? "What format are you leaning toward?"
+                : "What are you looking for?"}
             </h2>
             <p className="text-sm text-white/40 mb-8">Select all that apply</p>
 
@@ -412,6 +443,7 @@ export default function IntentRefineStep({
                 return (
                   <motion.button
                     key={opt.value}
+                    aria-pressed={selected}
                     whileTap={{ scale: 0.95 }}
                     onClick={() => toggleType(opt.value)}
                     className={`inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-base font-medium transition-all duration-200 cursor-pointer border ${
@@ -437,7 +469,7 @@ export default function IntentRefineStep({
               })}
             </div>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <div className="refine-actions flex flex-col sm:flex-row items-center justify-center gap-4">
               <button
                 onClick={onCancel}
                 className="text-sm text-white/40 hover:text-white/70 transition-colors cursor-pointer flex items-center gap-1.5"
@@ -507,13 +539,15 @@ export default function IntentRefineStep({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-50 flex flex-col px-6"
+        className="refine-stage fixed inset-0 z-50 flex flex-col px-6"
         style={{
           background:
             "linear-gradient(135deg, #020205 0%, #050508 50%, #08080c 100%)",
         }}
       >
-        <AnimatedBackground prefersReducedMotion={prefersReducedMotion} />
+        {!askEdit && (
+          <AnimatedBackground prefersReducedMotion={prefersReducedMotion} />
+        )}
 
         {/* Mode cards — centered */}
         <div className="relative z-10 flex-1 flex flex-col items-center justify-center max-w-2xl mx-auto w-full">
@@ -532,9 +566,12 @@ export default function IntentRefineStep({
               </div>
             )}
             <p className="text-sm text-purple-300/70 font-medium mb-3 uppercase tracking-wider">
-              How do you want your results?
+              {askEdit ? "Results" : "How do you want your results?"}
             </p>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white mb-10 leading-tight">
+            <h2
+              aria-live="polite"
+              className="text-2xl sm:text-3xl font-extrabold text-white mb-10 leading-tight"
+            >
               Pick your experience
             </h2>
 
@@ -542,6 +579,7 @@ export default function IntentRefineStep({
               {/* List card */}
               <motion.button
                 whileTap={{ scale: 0.97 }}
+                aria-pressed={modeSelection === "list"}
                 onClick={() => setModeSelection("list")}
                 className={`group liquid-glass p-6 rounded-2xl border transition-all duration-300 cursor-pointer text-left relative ${
                   modeSelection === "list"
@@ -600,6 +638,7 @@ export default function IntentRefineStep({
               {/* Journey card */}
               <motion.button
                 whileTap={{ scale: 0.97 }}
+                aria-pressed={modeSelection === "journey"}
                 onClick={() => setModeSelection("journey")}
                 className={`group liquid-glass p-6 rounded-2xl border transition-all duration-300 cursor-pointer text-left relative ${
                   modeSelection === "journey"
@@ -653,10 +692,10 @@ export default function IntentRefineStep({
               </motion.button>
             </div>
 
-            <div className="mt-8 flex items-center justify-center gap-6">
+            <div className="refine-actions mt-8 flex items-center justify-center gap-6">
               {onBackToTypeSelect && (
                 <button
-                  onClick={onBackToTypeSelect}
+                  onClick={() => onBackToTypeSelect(modeSelection)}
                   className="text-sm text-white/40 hover:text-white/70 transition-colors cursor-pointer flex items-center gap-1.5"
                   aria-label="Back"
                 >
@@ -725,13 +764,15 @@ export default function IntentRefineStep({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-50 flex flex-col px-6"
+        className="refine-stage fixed inset-0 z-50 flex flex-col px-6"
         style={{
           background:
             "linear-gradient(135deg, #020205 0%, #050508 50%, #08080c 100%)",
         }}
       >
-        <AnimatedBackground prefersReducedMotion={prefersReducedMotion} />
+        {!askEdit && (
+          <AnimatedBackground prefersReducedMotion={prefersReducedMotion} />
+        )}
 
         <div className="relative z-10 flex-1 flex flex-col items-center justify-center text-center">
           {(initialQuery?.trim() ||
@@ -786,7 +827,12 @@ export default function IntentRefineStep({
   }
 
   /* ─── AI-generated questions ───────────────────────────────────────── */
-  if (!currentQuestion || !Array.isArray(currentQuestion.options) || currentQuestion.options.length === 0) return null;
+  if (
+    !currentQuestion ||
+    !Array.isArray(currentQuestion.options) ||
+    currentQuestion.options.length === 0
+  )
+    return null;
 
   // Total progress dots = all questions across all visible rounds
   const progressDotCount = totalQuestions;
@@ -810,13 +856,15 @@ export default function IntentRefineStep({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex flex-col px-6"
+      className="refine-stage fixed inset-0 z-50 flex flex-col px-6"
       style={{
         background:
           "linear-gradient(135deg, #020205 0%, #050508 50%, #08080c 100%)",
       }}
     >
-      <AnimatedBackground prefersReducedMotion={prefersReducedMotion} />
+      {!askEdit && (
+        <AnimatedBackground prefersReducedMotion={prefersReducedMotion} />
+      )}
 
       {/* Question content — vertically centered */}
       <div className="relative z-10 flex-1 flex flex-col items-center justify-center max-w-2xl mx-auto w-full px-4">
@@ -862,7 +910,10 @@ export default function IntentRefineStep({
               {round <= 1 ? "Let\u2019s refine your taste" : "Almost there"}
             </p>
 
-            <h2 className="text-2xl sm:text-3xl font-bold text-white mb-2 leading-tight">
+            <h2
+              aria-live="polite"
+              className="text-2xl sm:text-3xl font-bold text-white mb-2 leading-tight"
+            >
               {currentQuestion.text}
             </h2>
 
@@ -879,6 +930,7 @@ export default function IntentRefineStep({
                 return (
                   <motion.button
                     key={option}
+                    aria-pressed={isSelected}
                     whileTap={{ scale: 0.95 }}
                     onClick={() =>
                       toggleOption(
@@ -913,7 +965,7 @@ export default function IntentRefineStep({
             </div>
 
             {/* Actions: Back, Continue & Skip */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <div className="refine-actions flex flex-col sm:flex-row items-center justify-center gap-4">
               {(currentQuestionIndex > 0 || onBackToModeSelect) && (
                 <button
                   onClick={handleBackQuestion}
@@ -937,7 +989,7 @@ export default function IntentRefineStep({
               )}
               <motion.button
                 whileTap={{ scale: 0.97 }}
-                onClick={()=>handleContinue()}
+                onClick={() => handleContinue()}
                 disabled={!hasSelection}
                 className={`px-8 py-3.5 rounded-full font-semibold text-base transition-all duration-300 cursor-pointer ${
                   hasSelection

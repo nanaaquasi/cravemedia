@@ -4,12 +4,14 @@ import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface RefineBarProps {
+  compact?:boolean;
   onRefine: (feedback: string) => void;
   onRefresh?: () => void;
   isLoading: boolean;
 }
 
 export default function RefineBar({
+  compact=false,
   onRefine,
   onRefresh,
   isLoading,
@@ -44,7 +46,7 @@ export default function RefineBar({
   };
 
   return (
-    <div className="mt-4">
+    <div className={compact ? "refine-tools" : "mt-4"}>
       <AnimatePresence mode="wait">
         {!isOpen ? (
           <div
@@ -73,11 +75,11 @@ export default function RefineBar({
                 <path d="M12 20h9" />
                 <path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.855z" />
               </svg>
-              Not what you expected? Refine it
+              {compact ? "Refine" : "Not what you expected? Refine it"}
             </motion.button>
             {onRefresh && (
               <>
-                <span className="text-white/30">or</span>
+                {!compact && <span className="text-white/30">or</span>}
                 <button
                   onClick={() => !isLoading && onRefresh()}
                   disabled={isLoading}
@@ -118,7 +120,7 @@ export default function RefineBar({
                 What would you change?
               </p>
               <textarea
-                ref={inputRef}
+                aria-label="What would you change?" ref={inputRef}
                 value={feedback}
                 onChange={(e) => setFeedback(e.target.value)}
                 onKeyDown={handleKeyDown}

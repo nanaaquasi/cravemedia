@@ -49,7 +49,7 @@ export default function CuratingLoader({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.4, ease: "easeInOut" }}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center px-4 overflow-hidden overscroll-none touch-none"
+      className="curating fixed inset-0 z-50 flex flex-col items-center justify-center px-4 overflow-hidden overscroll-none touch-none"
       style={{
         background:
           "linear-gradient(135deg, #020205 0%, #050508 50%, #08080c 100%)",

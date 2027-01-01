@@ -1,0 +1,649 @@
+/* Phase B shares the Late Night palette. Keep these overrides local to Ask. */
+html[data-theme="late-night"] {
+  & .ask-edit .ask-hero {
+    max-width: 660px;
+    margin: auto;
+    width: 100%;
+    padding: 0;
+    min-height: calc(100dvh - 11rem);
+  }
+  & .ask-edit .ask-hero > .relative > div {
+    width: 100%;
+    padding-inline: 0;
+    margin: 0;
+    align-items: stretch;
+    text-align: left;
+  }
+  & .ask-edit .year-greeting {
+    align-self: center;
+    margin: 18px 0;
+  }
+  & .ask-edit .ask-hero h1 {
+    font-size: clamp(24px, 6.55vw, 41px);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    margin-bottom: 10px;
+  }
+  & .ask-edit h1 + p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 22px;
+  }
+  & .ask-edit .composer {
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    background: var(--bg-card);
+    box-shadow: none;
+  }
+  & .ask-edit .composer:focus-within {
+    border-color: var(--primary);
+  }
+  & .ask-edit .composer textarea {
+    min-height: 98px;
+  }
+  & .ask-edit .composer textarea + div.absolute {
+    padding: 16px;
+  }
+  & .ask-edit .composer > div > div:last-child {
+    border-top: 1px solid var(--border-subtle);
+    padding-top: 10px;
+  }
+  & .ask-edit .composer .primary-action {
+    width: auto;
+    height: 44px;
+    font-size: 14px;
+    gap: 8px;
+    padding: 0 18px;
+    white-space: nowrap;
+  }
+  & .ask-edit .composer .primary-action:disabled {
+    background: #e7ac57;
+    color: var(--on-primary);
+  }
+  & .ask-edit .composer-count {
+    font: 12px var(--font-meta);
+  }
+  & .ask-edit .composer-parent {
+    padding-inline: 0;
+  }
+  & .ask-links,
+  & .ask-links button,
+  & .ask-note {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+  }
+  & .ask-links {
+    justify-content: space-between;
+    margin: 4px 0 14px;
+  }
+  & .ask-links button {
+    min-height: 44px;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+  & .ask-links button:first-child,
+  & .ask-links button:hover {
+    color: var(--primary);
+  }
+  & .ask-note,
+  .quick-label {
+    color: var(--text-secondary);
+    font-size: 12px;
+  }
+  & .ask-note {
+    margin: 14px 0;
+  }
+  & .quick-label + div {
+    margin-top: 7px;
+  }
+  & .ask-edit .quick-modes {
+    justify-content: start;
+    padding: 2px;
+    gap: 8px;
+  }
+  & .ask-edit .quick-modes .choice-chip {
+    border-radius: 12px;
+    font-size: 13px;
+    padding-inline: 13px;
+  }
+  & .ask-edit [role="dialog"]:not(dialog) {
+    background: var(--bg-card);
+  }
+  &:has(.refine-dialog[open]) {
+    overflow: hidden;
+  }
+  & .refine-dialog {
+    margin: auto;
+    max-width: none;
+    max-height: none;
+    width: 100%;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    overscroll-behavior: contain;
+  }
+  & .refine-stage {
+    position: relative;
+    min-height: 100%;
+    padding: max(24px, env(safe-area-inset-top)) var(--page-inset)
+      max(14px, env(safe-area-inset-bottom));
+    background: var(--bg-primary) !important;
+  }
+  & .refine-stage > .flex-1 {
+    padding: 0;
+    max-width: 580px;
+  }
+  & .refine-stage > div:has(> button[aria-label="Cancel"]) {
+    padding: 0;
+  }
+  & .refine-stage button,
+  .refine-failure button {
+    min-height: 44px;
+    cursor: pointer;
+    color: var(--text-secondary);
+  }
+  & .refine-stage .uppercase,
+  .pick-label {
+    font: 500 12px/1.5 var(--font-meta);
+    letter-spacing: 0.1em;
+    color: var(--primary);
+    text-transform: uppercase;
+  }
+  & .refine-stage h2 {
+    font-size: clamp(25px, 6.6vw, 36px);
+    font-weight: 700;
+    margin-inline: auto;
+    max-width: 24ch;
+    overflow-wrap: anywhere;
+  }
+  & .refine-stage p:not(.uppercase) {
+    color: var(--text-secondary);
+  }
+  & .refine-stage button[aria-pressed],
+  & .pick-filters button,
+  & .results-nav button[aria-pressed] {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    color: var(--text-primary);
+    font: 500 14px/1.45 var(--font-body);
+    padding: 10px 16px;
+    box-shadow: none;
+    overflow-wrap: anywhere;
+  }
+  & .refine-stage button[aria-pressed="true"],
+  & .pick-filters button[aria-pressed="true"],
+  & .results-nav button[aria-pressed="true"] {
+    background: var(--selected);
+    border-color: var(--primary);
+    color: var(--on-selected);
+  }
+  & .refine-stage .grid {
+    gap: 12px;
+  }
+  & .refine-stage .grid button {
+    padding: 16px;
+    border-radius: 16px;
+  }
+  & .refine-stage .grid button > div {
+    margin-bottom: 6px;
+  }
+  & .refine-stage .grid button p {
+    font-size: 13px;
+    max-width: 95%;
+  }
+  & .craving-quote {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    padding: 10px 16px;
+    font-size: 13px;
+    border-radius: 16px;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+    text-align: center;
+    margin: 0 auto clamp(12px, 5vh, 52px);
+  }
+  & .craving-quote q::before {
+    color: var(--primary);
+  }
+  & .craving-quote small {
+    display: block;
+    margin-top: 5px;
+    color: var(--on-selected);
+    font-size: 12px;
+  }
+  & .refine-actions {
+    position: sticky;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 12px;
+    padding: 10px 0;
+    background: var(--bg-primary);
+    margin: 16px auto 0;
+    max-width: 440px;
+  }
+  & .refine-actions button {
+    font-size: 13px;
+    padding: 0 4px;
+    justify-content: center;
+  }
+  & .refine-actions button:nth-child(2) {
+    background: var(--primary);
+    color: var(--on-primary);
+    box-shadow: none;
+    padding: 8px;
+    font-weight: 600;
+  }
+  & .refine-actions button:disabled {
+    background: var(--bg-card);
+    color: var(--text-muted);
+    cursor: default;
+  }
+  & .refine-failure {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 12px;
+    text-align: center;
+    min-height: 100%;
+    padding: 20px;
+  }
+  & .refine-failure .primary-action {
+    padding: 0 24px;
+    color: var(--on-primary);
+  }
+  & .ask-results .curating > div[aria-hidden] {
+    display: none;
+  }
+  & .ask-results .curating {
+    background: radial-gradient(
+      ellipse at top,
+      #291a10,
+      var(--bg-primary) 60%
+    ) !important;
+  }
+  & .ask-results .curating p {
+    font-family: var(--font-editorial);
+    color: var(--text-primary);
+  }
+  & .pick-story {
+    position: relative;
+  }
+  & .pick-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  & .ask-results {
+    overflow-wrap: anywhere;
+    padding-bottom: 112px;
+    max-width: 1120px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  & .ask-results > div:first-child {
+    padding-bottom: 0;
+  }
+  & .ask-results > div:first-child > div:first-child {
+    padding-inline: 0;
+  }
+  & .results-nav,
+  & .pick-heading,
+  & .ask-again {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  & .results-nav {
+    border-bottom: 1px solid var(--border-subtle);
+    padding-bottom: 14px;
+  }
+  & .results-nav > *,
+  & .ask-results .result-list aside > div {
+    margin: 0;
+  }
+  & .ask-results button {
+    min-height: 44px;
+    cursor: pointer;
+  }
+  & .results-nav button,
+  & .results-nav button[aria-pressed],
+  & .pick-filters button {
+    font-size: 13px;
+  }
+  & .results-nav button[aria-pressed],
+  & .pick-filters button {
+    padding-inline: 12px;
+  }
+  & .results-query {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin: 18px 0 0;
+  }
+  & .ask-results aside {
+    position: static;
+    margin-bottom: 14px;
+    min-width: 0;
+  }
+  & .ask-results aside h2 {
+    font-size: clamp(24px, 4vw, 34px);
+    font-weight: 700;
+  }
+  & .ask-results aside p {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+  & .result-list aside div > p {
+    font: 12px var(--font-meta);
+    margin: 4px 0 12px;
+  }
+  & .ask-results aside button {
+    font-size: 13px;
+  }
+  & .ask-results aside button:not(.from-purple-500) {
+    color: var(--text-secondary);
+  }
+  & .save-actions {
+    flex-wrap: wrap;
+  }
+  & .result-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  & .refine-wrap:has(textarea) {
+    flex: 1 0 100%;
+    min-width: 0;
+  }
+  & .refine-tools > div {
+    gap: 12px;
+  }
+  & .refine-tools textarea {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  & .refine-tools p {
+    color: var(--text-secondary);
+  }
+  & .refine-tools button:hover {
+    color: var(--primary);
+  }
+  & .result-list {
+    margin-top: 16px;
+  }
+  & .results-query {
+    max-height: 6rem;
+    overflow: auto;
+  }
+  & .ask-results .result-list aside h2 {
+    margin-bottom: 6px;
+  }
+
+  & .result-journey .journey-pick > .bg-green-500\/90 {
+    background: var(--success);
+    color: #071708;
+  }
+  & .picks {
+    flex: 7;
+    min-width: 0;
+    container-type: inline-size;
+  }
+  & .pick-filters {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin: 0 0 16px;
+  }
+  & .pick-filters button {
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+  & .pick {
+    padding: 18px 0;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  & .pick-top {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    padding: 16px;
+    border-radius: 18px;
+  }
+  & .pick-label,
+  & .pick-meta,
+  & .pick-actions,
+  & .pick-actions button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  & .pick-label {
+    margin-bottom: 16px;
+  }
+  & .pick-story {
+    display: grid;
+    grid-template-columns: clamp(80px, 23%, 96px) minmax(0, 1fr);
+    gap: 14px;
+  }
+  & .pick-top .pick-story {
+    grid-template-columns: clamp(100px, 38%, 156px) minmax(0, 1fr);
+  }
+  & .pick-cover {
+    display: grid;
+    place-items: center;
+    align-self: start;
+    position: relative;
+    aspect-ratio: 2/3;
+    overflow: hidden;
+    border-radius: 10px;
+    background: var(--bg-glass-strong);
+    color: var(--text-muted);
+  }
+  & .pick-meta,
+  .pick-heading span {
+    font: 12px/1.5 var(--font-meta);
+    color: var(--text-secondary);
+    flex-wrap: wrap;
+    gap: 2px 8px;
+  }
+  & .pick-meta span:first-child,
+  & .pick a:hover,
+  & .ask-again button {
+    color: var(--primary);
+  }
+  & .pick h3 {
+    font-size: 20px;
+    line-height: 1.15;
+    font-weight: 700;
+    margin: 6px 0 8px;
+  }
+  & .pick-top h3 {
+    font-size: clamp(22px, 6cqw, 30px);
+  }
+  & .pick p {
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  & .pick-status {
+    font-size: 12px;
+    color: var(--success);
+  }
+  & .pick-actions {
+    margin-top: 14px;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  & .pick-actions button {
+    justify-content: center;
+    min-width: 44px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+    gap: 5px;
+  }
+  & .pick-actions button:not(.primary-action, .log-action) {
+    background: var(--bg-glass-strong);
+  }
+  & .pick-actions button[hidden] {
+    display: none;
+  }
+  & .pick-actions button:disabled {
+    color: var(--primary);
+  }
+  & .pick-actions > button:first-child {
+    margin-right: auto;
+    padding-inline: 12px;
+  }
+  & .pick-top .pick-actions button:first-child.primary-action {
+    flex: 1;
+  }
+  & .pick-more {
+    position: relative;
+  }
+  & .pick-more .similar-pick {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 4px);
+    width: max-content;
+    padding: 0 16px;
+    box-shadow: 0 8px 26px #0009;
+    border: 1px solid var(--border-glow);
+    z-index: 24;
+  }
+  & .pick-heading {
+    padding: 26px 0 14px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  & .pick-heading h2 {
+    font-size: 21px;
+  }
+  & .ask-again {
+    margin-top: 20px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  & .result-journey .journey-pick {
+    background: var(--bg-card);
+    border-radius: 16px;
+    opacity: 1;
+  }
+  & .result-journey .journey-pick > .absolute.top-3 {
+    background: var(--primary);
+    color: var(--on-primary);
+    letter-spacing: 0.05em;
+  }
+  & .result-journey .journey-pick h3 {
+    font-size: 21px;
+  }
+  & .result-journey .journey-pick button {
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+  @container (width < 335px) {
+    & .pick-top .pick-actions button:first-child.primary-action {
+      flex-basis: 100%;
+    }
+    & .pick-top .pick-actions {
+      justify-content: end;
+    }
+  }
+  @media (width < 370px) {
+    & .ask-edit .composer .primary-action {
+      padding-inline: 11px;
+      font-size: 13px;
+    }
+    & .refine-stage button[aria-pressed] {
+      font-size: 13px;
+      padding: 9px 11px;
+    }
+    & .results-nav button[aria-pressed] {
+      padding-inline: 9px;
+    }
+  }
+  @media (width >= 1024px) {
+    & .ask-results aside {
+      position: sticky;
+      top: 36px;
+    }
+    & .ask-results aside:has(textarea) {
+      position: static;
+    }
+    & .picks:has(.pick-top:only-child) {
+      max-width: 640px;
+    }
+  }
+
+  & .similar-dialog {
+    margin: auto;
+    max-width: none;
+    max-height: none;
+    height: 100dvh;
+    width: 100%;
+    color: var(--text-primary);
+    background: transparent;
+    border: 0;
+  }
+  & .similar-dialog .similar-picker > div.relative {
+    background: var(--bg-secondary);
+  }
+  & .similar-dialog .reference-types {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+  & .similar-dialog .choice-chip {
+    border-radius: 10px;
+    font-size: 12px;
+    padding-inline: 10px;
+  }
+  & .similar-dialog .reference-body {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  & .similar-dialog .reference-settings {
+    flex: 1 0 auto;
+    overflow: visible;
+  }
+  & .similar-dialog .reference-body input {
+    border-radius: 12px;
+    background: var(--bg-card);
+  }
+  & .similar-dialog .reference-body > div:last-child {
+    background: var(--bg-secondary);
+    position: sticky;
+    bottom: -16px;
+    padding-top: 12px;
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  & .similar-dialog button[aria-label] {
+    min-width: 44px;
+    min-height: 44px;
+    display: grid;
+    place-items: center;
+  }
+  @media (width < 420px) {
+    & .similar-dialog .reference-body {
+      padding-inline: 14px;
+    }
+    & .similar-dialog .reference-body > div:last-child {
+      margin-inline: -14px;
+      padding-inline: 14px;
+    }
+    & .similar-dialog .reference-types {
+      gap: 4px;
+    }
+    & .similar-dialog .reference-types button {
+      padding-inline: 8px;
+    }
+  }
+}

@@ -42,7 +42,7 @@ export default function JourneyItemCard({
 
   return (
     <div
-      className={`relative rounded-2xl overflow-hidden border transition-all duration-300 ${
+      className={`journey-pick relative rounded-2xl overflow-hidden border transition-all duration-300 ${
         isCurrent
           ? "border-purple-500/60 bg-purple-500/10 ring-2 ring-purple-500/30"
           : isCompleted
@@ -75,7 +75,7 @@ export default function JourneyItemCard({
                   src={item.posterUrl}
                   alt=""
                   fill
-                  unoptimized
+                  unoptimized={!item.posterUrl.startsWith("https://image.tmdb.org/t/p/")}
                   className="object-cover blur-md opacity-50 scale-110"
                   sizes="100vw"
                 />
@@ -85,7 +85,7 @@ export default function JourneyItemCard({
                 src={item.posterUrl}
                 alt={item.title}
                 fill
-                unoptimized
+                unoptimized={!item.posterUrl.startsWith("https://image.tmdb.org/t/p/")}
                 className="object-contain sm:object-cover relative z-10"
                 sizes="(max-width: 640px) 100vw, 128px"
               />
