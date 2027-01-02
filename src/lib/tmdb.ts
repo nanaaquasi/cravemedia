@@ -70,6 +70,7 @@ interface TMDBDetails {
 async function tmdbFetch<T>(
   endpoint: string,
   params: Record<string, string> = {},
+  signal?: AbortSignal,
 ): Promise<T> {
   const url = new URL(`${TMDB_BASE}${endpoint}`);
   url.searchParams.set("api_key", process.env.TMDB_API_KEY!);
@@ -77,7 +78,7 @@ async function tmdbFetch<T>(
     url.searchParams.set(key, value);
   }
 
-  const res = await fetch(url.toString());
+  const res = await fetch(url.toString(), signal ? { signal } : undefined);
   if (!res.ok) {
     throw new Error(`TMDB API error: ${res.status}`);
   }
@@ -1072,4 +1073,13 @@ export async function airedEpisodes(id: number) {
     },
   );
   return groups.flat();
+}
+
+export async function tmdbGenres(type: "movie" | "tv", id: number) {
+  const item = await tmdbFetch<{ id: number; genres?: { name: string }[] }>(
+    "/" + type + "/" + id,
+    {},
+    AbortSignal.timeout(4000),
+  );
+  return item.id === id ? (item.genres?.map((g) => g.name) ?? []) : [];
 }

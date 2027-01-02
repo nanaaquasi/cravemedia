@@ -1,3 +1,4 @@
+import { cleanGenres } from "@/lib/diary-genres";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { identityEnabled, defaults, type Genres } from "@/lib/identity";
@@ -101,14 +102,7 @@ export default async function Page() {
     for (const row of data) {
       const key = row.media_type + ":" + (row.externalId || row.media_id);
       if (Array.isArray(row.genres))
-        tags[key] = [
-          ...new Set([
-            ...(tags[key] || []),
-            ...row.genres.filter(
-              (s): s is string => typeof s === "string" && !!s.trim(),
-            ),
-          ]),
-        ];
+        tags[key] = cleanGenres([...(tags[key] ?? []), ...row.genres]);
     }
     if (data.length < 500) break;
   }

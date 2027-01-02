@@ -1,4 +1,6 @@
-import { useMemo, useState } from "react";
+import { diaryGenres } from "@/app/actions/diary-genres";
+import { missingGenres, genreBatchSize } from "@/lib/diary-genres";
+import { useMemo, useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { day, formats, asTitle, type Activity } from "@/lib/tracking";
 import { summarize, type Genres } from "@/lib/identity";
@@ -14,6 +16,31 @@ export default function Calendar({
   tags: Genres;
   genreError?: boolean;
 }) {
+  const [extra, setExtra] = useState<Genres>({});
+  const [attempt, retry] = useState(0);
+  const [finished, setFinished] = useState("");
+  const missing = useMemo(() => missingGenres(rows, tags), [rows, tags]);
+  const batchId = JSON.stringify([attempt, missing]);
+  const loading = missing.length > 0 && finished !== batchId;
+  useEffect(() => {
+    if (!missing.length) return;
+    let cancelled = false;
+    async function enrich() {
+      for (let offset = 0; offset < missing.length; offset += genreBatchSize) {
+        const labels = await diaryGenres(
+          missing.slice(offset, offset + genreBatchSize),
+        ).catch(() => null);
+        if (cancelled) return;
+        if (!labels) break;
+        setExtra((previous) => ({ ...previous, ...labels }));
+      }
+      setFinished(batchId);
+    }
+    void enrich();
+    return () => {
+      cancelled = true;
+    };
+  }, [missing, batchId]);
   const [filter, filterBy] = useState("All");
   const { days, genres, totals, undated, tagged } = useMemo(
     () =>
@@ -23,9 +50,9 @@ export default function Calendar({
             filter === "All" ||
             (a.media_type === "book") === (filter === "Reading"),
         ),
-        tags,
+        { ...tags, ...extra },
       ),
-    [rows, tags, filter],
+    [rows, tags, extra, filter],
   );
   const [period, setPeriod] = useState(() => day().slice(0, 7));
   const [selection, select] = useState("");
@@ -182,15 +209,27 @@ export default function Calendar({
                 <meter min="0" max={tagged} value={n} aria-label={g} />
               </div>
             ))}
-            <small>
-              {genreError
-                ? "Some genres could not load."
-                : "Based on " +
+            <small role="status">
+              {totals.titles === 0
+                ? "No finished titles or episodes yet."
+                : (loading ? "Loading genres… " : "") +
+                  "Based on " +
                   tagged +
                   " of " +
                   totals.titles +
-                  " titles with genre information in your Cravelists."}
+                  " titles."}
             </small>
+            {!loading && tagged < totals.titles && (
+              <>
+                <small>
+                  {genreError ? "Some Cravelist data could not load. " : ""}
+                  Titles without verified genres are excluded.
+                </small>
+                <button className="id-btn" onClick={() => retry((n) => n + 1)}>
+                  Retry missing genres
+                </button>
+              </>
+            )}
           </section>
         </div>
       </div>

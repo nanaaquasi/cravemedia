@@ -50,3 +50,42 @@ test("Profile payloads exclude notes, duplicate pins and unsafe covers", () => {
     }).success,
   );
 });
+import { cleanGenres, missingGenres, genreKey } from "../src/lib/diary-genres";
+test("Only enrich missing completed works once per provider and format", () => {
+  const episode = {
+    media_type: "tv",
+    media_id: "12",
+    kind: "episode",
+  } as const;
+  assert.deepEqual(
+    missingGenres(
+      [
+        episode,
+        episode,
+        { ...episode, kind: "caught_up" },
+        { ...episode, media_type: "movie", kind: "completed" },
+        { ...episode, media_id: "7", kind: "saved" },
+        { ...episode, media_id: "9", kind: "started" },
+        { ...episode, media_id: "bad" },
+        { ...episode, media_id: "99", kind: "rewatch" },
+      ],
+      { "movie:12": ["Drama"] },
+    ),
+    ["tv:12", "tv:99"],
+  );
+  assert.deepEqual(
+    cleanGenres([
+      " Sci-Fi ",
+      "Science Fiction",
+      "Drama",
+      "drama",
+      null,
+      1,
+      " ",
+    ]),
+    ["Science Fiction", "Drama"],
+  );
+  assert(genreKey("book:/works/OL123W"));
+  assert(!genreKey("book:book-fallback-1"));
+  assert(!genreKey("movie:../bad"));
+});

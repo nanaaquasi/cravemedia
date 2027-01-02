@@ -1,6 +1,6 @@
 # 1.3 · Your entertainment identity
 
-Start from the signed-in profile or CraveShelf and open My diary. The diary shows completed works, rewatches and individual episodes by experienced date. Saved and started items stay in tracking. Undated and catch-up records contribute only to lifetime counts. Genres count unique works with matching Cravelist metadata. A series counts once toward unique titles and each watched episode counts separately.
+Start from the signed-in profile or CraveShelf and open My diary. The diary shows completed works, rewatches and individual episodes by experienced date. Saved and started items stay in tracking. Undated and catch-up records contribute only to lifetime counts. Genres count unique works. Missing Cravelist tags are resolved in the background by provider ID for signed-in diary entries. Successful catalog matches are cached for 30 days without account details. The chart reports coverage and lets users retry incomplete results. A series counts once toward unique titles and each watched episode counts separately.
 
 ## Review
 

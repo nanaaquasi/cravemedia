@@ -58,13 +58,14 @@ async function searchGoogleBooks(
 async function fetchVolumeDetails(
   volumeId: string,
   apiKey?: string,
+  signal?: AbortSignal,
 ): Promise<GoogleBooksVolume | null> {
   try {
     const url = apiKey
       ? `https://www.googleapis.com/books/v1/volumes/${volumeId}?key=${apiKey}`
       : `https://www.googleapis.com/books/v1/volumes/${volumeId}`;
 
-    const res = await fetch(url);
+    const res = await fetch(url, signal ? { signal } : undefined);
     if (!res.ok) return null;
 
     return res.json();
@@ -425,4 +426,24 @@ export async function searchBooksForList(query: string) {
   } catch {
     return [];
   }
+}
+
+export async function bookGenres(id: string) {
+  const key = id.replace(/^\/works\//, "");
+  const signal = AbortSignal.timeout(4000);
+  if (/^OL\d+W$/i.test(key)) {
+    const res = await fetch("https://openlibrary.org/works/" + key + ".json", {
+      signal,
+      headers: { "User-Agent": "Craveo/1.0 (media-recommender)" },
+    });
+    if (!res.ok) return [];
+    const work: OpenLibraryWork = await res.json();
+    return work.subjects?.slice(0, 8) ?? [];
+  }
+  const volume = await fetchVolumeDetails(
+    key,
+    process.env.GOOGLE_BOOKS_API_KEY,
+    signal,
+  );
+  return volume?.volumeInfo?.categories ?? [];
 }

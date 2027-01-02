@@ -147,10 +147,12 @@ interface AnilistResponse<T> {
 async function anilistFetch<T>(
   query: string,
   variables: Record<string, unknown> = {},
+  signal?: AbortSignal,
 ): Promise<T> {
   return withRateLimit(async () => {
     const doFetch = async (retriesLeft = 2): Promise<T> => {
       const res = await fetch(ANILIST_API_URL, {
+        signal,
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -197,7 +199,7 @@ async function anilistFetch<T>(
       return json.data;
     };
 
-    return doFetch();
+    return doFetch(signal ? 0 : 2);
   });
 }
 
@@ -927,4 +929,15 @@ export async function enrichAnime(
     logAnilistFailure("Error enriching anime", error);
     return { posterUrl: null, rating: null, runtime: null, externalId: null };
   }
+}
+
+export async function animeGenres(ids: number[]) {
+  const data = await anilistFetch<{
+    Page: { media: { id: number; genres: string[] }[] };
+  }>(
+    "query($ids: [Int]) { Page(perPage: 50) { media(type: ANIME, id_in: $ids) { id genres } } }",
+    { ids },
+    AbortSignal.timeout(5500),
+  );
+  return data.Page.media;
 }
