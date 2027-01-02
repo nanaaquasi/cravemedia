@@ -73,6 +73,9 @@ const nextConfig: NextConfig = {
       NEXT_PUBLIC_TRACKING: releaseFlag(process.env.NEXT_PUBLIC_TRACKING),
       NEXT_PUBLIC_MADE_FOR_YOU: releaseFlag(process.env.NEXT_PUBLIC_MADE_FOR_YOU),
       NEXT_PUBLIC_CHALLENGES: releaseFlag(process.env.NEXT_PUBLIC_CHALLENGES),
+      ...(process.env.VERCEL_ENV === "production" && {
+        NEXT_PUBLIC_IDENTITY: releaseFlag(process.env.NEXT_PUBLIC_IDENTITY),
+      }),
     },
   }),
   async headers() {
