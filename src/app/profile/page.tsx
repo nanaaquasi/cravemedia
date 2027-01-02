@@ -1,3 +1,5 @@
+import { identityEnabled } from "@/lib/identity";
+import { loadIdentity } from "@/app/actions/identity";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { AccountView } from "@/components/account/AccountView";
@@ -21,6 +23,7 @@ export default async function ProfilePage() {
   }
 
   const userId = user.id;
+  const sections = identityEnabled ? loadIdentity(userId, false) : null;
 
   const [
     { data: profile },
@@ -225,6 +228,7 @@ export default async function ProfilePage() {
 
   return (
     <AccountView
+      identity={await sections}
       profile={profile}
       email={user.email}
       initialCollections={formattedCollections}

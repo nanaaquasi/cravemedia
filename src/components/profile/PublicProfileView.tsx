@@ -1,4 +1,6 @@
 "use client";
+import Showcase from "@/components/profile/Showcase";
+import type { Identity } from "@/lib/identity";
 
 import { useState } from "react";
 import { Profile } from "@/lib/supabase/types";
@@ -20,6 +22,7 @@ import { CRAVELIST_LABEL_PLURAL } from "@/config/labels";
 import type { Collection } from "@/lib/supabase/types";
 
 interface PublicProfileViewProps {
+  identity?: Identity | null;
   profile: Profile | null;
   stats: UserStats | null;
   followersCount: number;
@@ -62,6 +65,7 @@ interface PublicProfileViewProps {
 }
 
 export function PublicProfileView({
+  identity,
   profile,
   stats,
   followersCount: initialFollowersCount,
@@ -98,12 +102,14 @@ export function PublicProfileView({
     <div className="min-h-screen pb-20">
       <div className="max-w-7xl mx-auto mt-6">
         <ProfileHeader
+          banner={identity?.visible.banner ? identity.banner : undefined}
           profile={profile}
           stats={{ followers: followersCount, following: followingCount }}
           isPublicProfile
           isFollowing={isFollowing}
           onFollowChange={(_, newCount) => setFollowersCount(newCount)}
         />
+        {identity && <Showcase data={identity} />}
         <ProfileNav activeTab={activeTab} onTabChange={setActiveTab} />
 
         <div className="mt-8">

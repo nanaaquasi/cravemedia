@@ -1,3 +1,4 @@
+import { identityEnabled } from "@/lib/identity";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -99,10 +100,18 @@ export default function CraveShelf({
   const covers = [...progress, ...latest.values()].map((a) => a.poster);
   return (
     <main className="crave-shelf mx-auto w-full max-w-4xl pb-28 pt-3 sm:pt-8">
-      <header>
+      <header className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-3xl sm:text-5xl font-bold tracking-tight">
           Crave<span className="text-purple-400">Shelf</span>
         </h1>
+        {identityEnabled && (
+          <Link
+            href="/diary"
+            className="text-sm text-purple-400 inline-flex items-center gap-1 min-h-11"
+          >
+            My diary <ArrowRight size={16} />
+          </Link>
+        )}
       </header>
       <Link className="shelf-tracker" href="/library?tab=progress">
         <div>

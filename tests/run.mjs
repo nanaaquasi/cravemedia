@@ -31,6 +31,7 @@ execFileSync(
     "--test",
     "tests/tracking/migration.test.mjs",
     "tests/tracking/actions.test.mjs",
+    "tests/tracking/identity.test.mjs",
   ],
   options,
 );

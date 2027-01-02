@@ -91,6 +91,7 @@ export async function GET(
       .from("collection_items")
       .select("id, media_id, media_type, title, image_url, finished_at, item_rating, collections!inner(user_id)")
       .eq("collections.user_id", userId)
+      .eq("collections.is_public", true)
       .eq("status", "watched")
       .not("finished_at", "is", null)
       .order("finished_at", { ascending: false })
@@ -99,6 +100,7 @@ export async function GET(
       .from("collection_items")
       .select("id, media_id, media_type, title, image_url, item_rating, created_at, collections!inner(user_id)")
       .eq("collections.user_id", userId)
+      .eq("collections.is_public", true)
       .not("review_text", "is", null)
       .order("created_at", { ascending: false })
       .limit(6),

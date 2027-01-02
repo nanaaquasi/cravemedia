@@ -1,4 +1,6 @@
 "use client";
+import Showcase from "@/components/profile/Showcase";
+import type { Identity } from "@/lib/identity";
 
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
@@ -24,6 +26,7 @@ import { Clock, Plus, LayoutGrid, Loader2, Play, Sparkles } from "lucide-react";
 import { CRAVELIST_LABEL, CRAVELIST_LABEL_PLURAL } from "@/config/labels";
 
 interface AccountViewProps {
+  identity?: Identity | null;
   profile: Profile | null;
   email?: string;
   initialCollections: Collection[];
@@ -57,6 +60,7 @@ interface AccountViewProps {
 }
 
 export function AccountView({
+  identity,
   profile,
   email,
   initialCollections,
@@ -118,11 +122,13 @@ export function AccountView({
     <div className="min-h-screen pb-20">
       <div className="max-w-7xl mx-auto mt-6">
         <ProfileHeader
+          banner={identity?.banner}
           profile={profile}
           email={email}
           stats={finalStats}
           isNewUser={isNewUser}
         />
+        {identity && <Showcase data={identity} owner />}
         <ProfileNav activeTab={activeTab} onTabChange={setActiveTab} />
 
         <div className="mt-8">

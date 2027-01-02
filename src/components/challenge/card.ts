@@ -2,7 +2,7 @@ import { discoveryEdit } from "@/lib/theme";
 import { getImageProps } from "next/image";
 import type { Challenge, PickItem } from "@/lib/challenge";
 
-async function cover(item: PickItem) {
+export async function cover(item: Pick<PickItem, "poster">) {
   if (!item.poster) return null;
   try {
     const { props } = getImageProps({

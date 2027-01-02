@@ -4,11 +4,13 @@ import { Profile } from "@/lib/supabase/types";
 import Image from "next/image";
 import Link from "next/link";
 import { accountEdit } from "@/lib/theme";
+import { background, type Identity } from "@/lib/identity";
 import { Settings } from "lucide-react";
 import { SignOutButton } from "@/components/SignOutButton";
 import { FollowButton } from "@/components/FollowButton";
 
 interface ProfileHeaderProps {
+  banner?: Identity["banner"];
   profile: Profile | null;
   email?: string;
   stats: {
@@ -23,6 +25,7 @@ interface ProfileHeaderProps {
 }
 
 export function ProfileHeader({
+  banner,
   profile,
   email,
   stats,
@@ -33,7 +36,10 @@ export function ProfileHeader({
 }: ProfileHeaderProps) {
   const [failed, setFailed] = useState("");
   return (
-    <div className="profile-hero relative min-h-[200px] md:h-[160px] w-full bg-zinc-900/20 rounded-3xl overflow-hidden group mb-10 bg-center bg-[url('https://media.themoviedb.org/t/p/w1920_and_h800_multi_faces/zo8CIjJ2nfNOevqNajwMRO6Hwka.jpg')]">
+    <div
+      style={banner ? { background: background(banner) } : undefined}
+      className="profile-hero relative min-h-[200px] md:h-[160px] w-full bg-zinc-900/20 rounded-3xl overflow-hidden group mb-10 bg-center bg-[url('https://media.themoviedb.org/t/p/w1920_and_h800_multi_faces/zo8CIjJ2nfNOevqNajwMRO6Hwka.jpg')]"
+    >
       {/* Background Image with Overlay */}
 
       <div className="absolute inset-0 bg-black/70 backdrop-blur-[2px]" />

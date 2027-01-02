@@ -1,3 +1,5 @@
+import {identityEnabled} from "@/lib/identity";
+import {loadIdentity} from "@/app/actions/identity";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { PublicProfileView } from "@/components/profile/PublicProfileView";
@@ -23,6 +25,7 @@ export default async function UserProfilePage({ params }: PageProps) {
   if (!profile) notFound();
 
   const userId = profile.id;
+  const sections = identityEnabled ? loadIdentity(userId, true) : null;
 
   const [
     { data: stats },
@@ -84,6 +87,7 @@ export default async function UserProfilePage({ params }: PageProps) {
       .from("collection_items")
       .select("id, media_id, media_type, title, image_url, finished_at, item_rating, collections!inner(user_id)")
       .eq("collections.user_id", userId)
+      .eq("collections.is_public", true)
       .eq("status", "watched")
       .not("finished_at", "is", null)
       .order("finished_at", { ascending: false })
@@ -92,6 +96,7 @@ export default async function UserProfilePage({ params }: PageProps) {
       .from("collection_items")
       .select("id, media_id, media_type, title, image_url, item_rating, created_at, collections!inner(user_id)")
       .eq("collections.user_id", userId)
+      .eq("collections.is_public", true)
       .not("review_text", "is", null)
       .order("created_at", { ascending: false })
       .limit(6),
@@ -106,6 +111,7 @@ export default async function UserProfilePage({ params }: PageProps) {
 
   return (
     <PublicProfileView
+      identity={await sections}
       profile={profile}
       stats={stats}
       followersCount={followersCount ?? 0}
