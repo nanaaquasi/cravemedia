@@ -7,7 +7,13 @@ test("profile publication is section-specific, reversible and owner-only", async
   t.after(() => db.close());
   await db.exec(
     readFileSync(
-      "supabase/migrations/20270102033559_entertainment_identity.sql",
+      "supabase/migrations/20270102034646_entertainment_identity.sql",
+      "utf8",
+    ),
+  );
+  await db.exec(
+    readFileSync(
+      "supabase/migrations/20270102034730_profile_section_reads.sql",
       "utf8",
     ),
   );
@@ -31,6 +37,7 @@ test("profile publication is section-specific, reversible and owner-only", async
   await db.exec("set role anon");
   assert.deepEqual(await read(), [{ section: "pins" }]);
   await as(stranger);
+  assert.deepEqual(await read(), [{ section: "pins" }]);
   assert.deepEqual(
     await rows("update profile_sections set published=false returning section"),
     [],
